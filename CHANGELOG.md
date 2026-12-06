@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.1
+
+### What games need to do
+
+- Nothing. Games that listed keyboard keys in `_names` (SINGE) can take them out.
+
+### Changes
+
+- `edugame check`'s Title Case note leaves keyboard keys alone, as they're printed on the keyboard ("Tab or
+  Arrows", "Enter or Space", "Page Up", "Caps Lock"), found on SINGE's list of keys.
+
 ## 0.4.0
 
 ### What games need to do

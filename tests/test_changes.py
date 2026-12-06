@@ -84,6 +84,17 @@ def test_title_case_is_noticed_and_names_are_not():
     assert not look("Play: Sierra Leone", ["Sierra Leone"])
 
 
+def test_key_names_are_names():
+    # SINGE's list of keys: "Tab or Arrows", "Enter or Space", "Home, End", "+ Page Up"
+    words = {"title": "Game", "k1": "Tab or Arrows", "k2": "Enter or Space", "k3": "Home, End", "k4": "+ Page Up",
+             "k5": "Tab, Shift+Tab", "k6": "Play Again"}
+
+    class P:
+        languages = ["en"]
+        strings = {"en": words}
+    assert projects.title_case_words(P) == {"en": ["k6"]}
+
+
 def test_check_mentions_title_case(tmp_path, capsys):
     folder = copy_game("scored", tmp_path)
     path = os.path.join(folder, "lang", "en.json")

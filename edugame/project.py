@@ -558,6 +558,10 @@ def looks_title_case(text, names=()):
 # Names of languages are names: "Words in English" is sentence case.
 LANGUAGE_NAMES = {"English", "French", "Spanish", "Portuguese", "Krio", "Arabic", "Swahili", "Kiswahili", "German",
                   "Italian", "Chinese", "Japanese", "Korean", "Hindi", "Bengali", "Russian", "Latin", "Gallium"}
+# Keys are named as they're printed on the keyboard: "Tab or Arrows", "Shift+Tab", "Page Up" (lists of keys).
+KEY_NAMES = {"Enter", "Return", "Space", "Tab", "Shift", "Ctrl", "Control", "Alt", "Option", "Cmd", "Command", "Esc",
+             "Escape", "Backspace", "Delete", "Del", "Insert", "Home", "End", "Page Up", "Page Down", "PgUp", "PgDn",
+             "Arrows", "Arrow", "Caps Lock", "AltGr", "Fn"}
 
 
 def _texts(words):
@@ -592,7 +596,7 @@ def title_case_words(project):
             continue
         words = project.strings.get(code, {})
         names = [n for n in words.get("_names", []) if isinstance(n, str)]
-        names += sorted(_capitalised_in_sentences(words) | LANGUAGE_NAMES, key=len, reverse=True)
+        names += sorted(_capitalised_in_sentences(words) | LANGUAGE_NAMES | KEY_NAMES, key=len, reverse=True)
         found = []
         for key, value in words.items():
             if key.startswith("_") or key == "title":
