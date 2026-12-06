@@ -35,6 +35,26 @@ request for all of them.
 To be told about every kit release yourself, choose **Watch > Custom > Releases** on the kit's
 GitHub page.
 
+## Moving to 0.4.0
+
+0.4.0 changes the starter's `build.yml`, which Dependabot doesn't touch (it only moves the `@vX.Y.Z`). Once, by hand
+(or ask for a pull request), copy these from the starter ([`edugame/templates/github/build.yml`](../edugame/templates/github/build.yml)):
+
+1. `push:` only for `main` (`branches: [main]`): pull requests run the checks themselves, so they ran twice.
+2. The `concurrency:` section: a newer push to a pull request stops the older run's checks.
+3. `games-page: true`, to play the game on the Kolibri Games games page too (its play steps may need
+   `game.where == "games-page"`: see [platforms/KOLIBRI.md](platforms/KOLIBRI.md)).
+4. A game with many packages: `kolibri-jobs: N` to play them in N jobs at once. Pull requests that change only
+   some packages already play only those.
+5. A browser test of its own job: use the `browser-tests:` input instead, and `edugame.testing` (`open_game`
+   waits for the test page to settle: tests that clicked straight after changing its controls could fail now and
+   then).
+
+A game's own slow jobs (SINGE's Geodata, Plenty Heaps' Map maker) can skip pull requests that change only
+documents too: check out with `fetch-depth: 2`, run
+`git diff --name-only HEAD^1 HEAD > changed.txt && edugame changes --files changed.txt`, and skip the rest when
+it prints `game=false`. (Waiting for the kit's job with `needs: kit` would make them wait for every kit job.)
+
 ## Moving a game made before 0.3.0
 
 Games made before 0.3.0 have the kit's steps in their own `build.yml` and `pages.yml`, with

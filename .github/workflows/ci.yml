@@ -6,6 +6,11 @@ on:
   pull_request:
   workflow_dispatch:
 
+# A newer push to the same pull request stops the checks still running for the older one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
@@ -15,12 +20,34 @@ env:
   KOLIBRI_GAMES: "kolibri-games @ git+https://github.com/togetherings/kolibri-games@main"
 
 jobs:
+  # On a pull request: does it change anything but documents? (Every other event: yes.) A pull request that
+  # changes only documents (*.md, docs/) skips the browser and Kolibri jobs; the unit tests always run.
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      game: ${{ steps.what.outputs.game }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - id: what
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then echo "game=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git diff --name-only HEAD^1 HEAD | tee changed.txt
+          python -m edugame changes --files changed.txt >> "$GITHUB_OUTPUT"
+
   unit:
     name: Unit tests (Python ${{ matrix.python }})
     runs-on: ubuntu-latest
     # Python's own images, so old versions keep working after GitHub's runners drop them
     # (ubuntu-latest, Ubuntu 26.04, has no Python 3.8 or 3.9).
     container: python:${{ matrix.python }}
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -36,6 +63,7 @@ jobs:
     name: Unit tests (the kit alone)
     runs-on: ubuntu-latest
     container: python:3.8          # the oldest Python the kit supports
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - run: pip install pytest -e .
@@ -49,12 +77,21 @@ jobs:
 
   browser:
     name: Browser test
+    needs: changes
+    if: needs.changes.outputs.game == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.cache/ms-playwright
+          key: kit-browser-${{ runner.os }}-${{ hashFiles('pyproject.toml') }}
       - run: pip install playwright -e . "$KOLIBRI_GAMES"
       - run: python -m playwright install --with-deps chromium
       - run: tools/ci_run.sh "Browser test" python -m tests.e2e_browser --screenshots screenshots
@@ -70,7 +107,10 @@ jobs:
   # own Build workflow.
   kolibri:
     name: Real Kolibri (${{ matrix.game }})
+    needs: changes
+    if: needs.changes.outputs.game == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -80,6 +120,12 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.cache/ms-playwright
+          key: kit-kolibri-${{ runner.os }}-${{ hashFiles('pyproject.toml') }}
       - name: Install Kolibri, the kit and a browser
         run: |
           pip install kolibri playwright -e .
@@ -110,16 +156,18 @@ jobs:
       kit: "."
       each-language: true
       release-bundles: true
+      games-page: true
 
   # The one check the "Protect main" ruleset requires in every togetherings repository: it passes only when
-  # every job above passed, so tests can be added or renamed without changing the ruleset.
+  # every job above passed, so tests can be added or renamed without changing the ruleset. A job may be
+  # skipped only when What changed says the pull request changes documents only.
   checks-passed:
     name: Checks passed
     if: always()
-    needs: [unit, without-kolibri-games, browser, kolibri, game-workflow]
+    needs: [changes, unit, without-kolibri-games, browser, kolibri, game-workflow]
     runs-on: ubuntu-latest
     steps:
       - name: Every check passed
         run: |
           echo '${{ toJSON(needs) }}'
-          test "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}" = "false"
+          test "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || (contains(needs.*.result, 'skipped') && needs.changes.outputs.game != 'false') }}" = "false"

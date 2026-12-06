@@ -56,6 +56,7 @@ def cmd_new(args):
     with open(lang, "w", encoding="utf-8") as f:
         json.dump(words, f, indent=2, ensure_ascii=False)
         f.write("\n")
+    _repository_files(args, words, data)
     if args.github:
         workflows = os.path.join(args.folder, ".github", "workflows")
         os.makedirs(workflows, exist_ok=True)
@@ -67,9 +68,51 @@ def cmd_new(args):
     print("  edugame build %s      make the zip" % args.folder)
     print("Change the id in edugame.json to one of your own before you share the game.")
     if args.github:
-        print("On GitHub: make the folder a repository and push it. The Build workflow makes the zips (and attaches")
-        print("them to each release); for the web page, choose GitHub Actions in Settings > Pages. Dependabot opens")
-        print("a pull request when there's a new kit release.")
+        print("On GitHub: make the folder a repository and push it. The Build workflow checks the game, makes the zips")
+        print("(and attaches them to each release), and Dependabot opens a pull request when there's a new kit release.")
+        print("Set up the repository once (README.md says the same):")
+        for step in SETUP_STEPS:
+            print("  - " + step)
+    if not args.repo:
+        print("README.md links to https://OWNER.github.io/REPOSITORY/: put in yours (or use --repo owner/name).")
+
+
+SETUP_STEPS = (
+    "Settings > Pages > Source: GitHub Actions (the game's web page)",
+    "Settings > General > Pull Requests: tick Automatically delete head branches",
+    "Settings > Rules > Rulesets > New ruleset > Import a ruleset: protect-main.json from EduGame Kit's docs/rulesets",
+)
+
+
+def _repository_files(args, words, data):
+    """README.md, CHANGELOG.md, CLAUDE.md and .gitignore for the game's repository (templates/repo). The game's
+    edugame.json keeps them out of its zips ("exclude")."""
+    owner, _, repo = (args.repo or "OWNER/REPOSITORY").partition("/")
+    fill = {
+        "title": words["title"],
+        "description": words.get("description", ""),
+        "type": "Saved" if data.get("type") == "saved" else "Scored",
+        "site": "https://%s.github.io/%s/" % (owner.lower(), repo),
+        "releases": "https://github.com/%s/%s/releases/latest" % (owner, repo),
+        "languages": ", ".join(_language_name(args.folder, code) for code in data.get("languages", ["en"])),
+    }
+    src = os.path.join(TEMPLATES, "repo")
+    for name, dest in (("README.md", "README.md"), ("CHANGELOG.md", "CHANGELOG.md"),
+                       ("CLAUDE.md", "CLAUDE.md"), ("gitignore", ".gitignore")):
+        with open(os.path.join(src, name), encoding="utf-8") as f:
+            text = f.read()
+        for key, value in fill.items():
+            text = text.replace("{{%s}}" % key, value)
+        with open(os.path.join(args.folder, dest), "w", encoding="utf-8") as f:
+            f.write(text)
+
+
+def _language_name(folder, code):
+    try:
+        with open(os.path.join(folder, "lang", code + ".json"), encoding="utf-8") as f:
+            return json.load(f).get("_language", {}).get("name") or code
+    except (OSError, ValueError):
+        return code
 
 
 def cmd_menu(args):
@@ -113,6 +156,10 @@ def cmd_check(args):
         print("  lang/%s.json is missing %d words: %s" % (code, len(keys), ", ".join(keys[:8]) + (" ..." if len(keys) > 8 else "")))
     for key, files in sorted(projects.unknown_keys(p).items()):
         print("  %s uses the word '%s', which lang/%s.json doesn't have" % (", ".join(files[:3]), key, p.language))
+    for code, keys in sorted(projects.title_case_words(p).items()):
+        print("  note: lang/%s.json has words in Title Case, where players see sentence case (\"Play again\"): %s"
+              % (code, ", ".join(keys[:8]) + (" ..." if len(keys) > 8 else "")))
+        print("        Names keep their capitals: list them in \"_names\" in lang/%s.json." % code)
     print("No problems found.")
 
 
@@ -298,7 +345,23 @@ def cmd_kolibri_test(args):
     from . import kolibri_test
     sys.exit(kolibri_test.run(args.folder, play_file=args.play, port=args.port,
                               shots=args.screenshots, keep=args.keep, package=args.package,
-                              packages=args.packages))
+                              packages=args.packages, only_changed=args.only_changed, part=args.part))
+
+
+def cmd_games_page_test(args):
+    from . import games_page_test
+    sys.exit(games_page_test.run(args.folder, play_file=args.play, package=args.package, shots=args.screenshots))
+
+
+def cmd_changes(args):
+    """Prints game=true or game=false: whether a change reaches learners (for GitHub's GITHUB_OUTPUT)."""
+    from . import changes
+    paths = changes.read_list(args.files)
+    patterns = args.skip_for.split() if args.skip_for is not None else list(changes.DOCS)
+    docs = bool(patterns) and changes.docs_only(paths, patterns)
+    print("game=%s" % ("false" if docs else "true"))
+    print("%d file(s) changed: %s" % (len(paths), "documents only, so the game's slow checks are skipped" if docs
+                                      else "the game's checks all run"), file=sys.stderr)
 
 
 def cmd_preview(args):
@@ -328,6 +391,7 @@ def main(argv=None):
     p.add_argument("--id", help="the game's id, like org.example.my-game")
     p.add_argument("--title")
     p.add_argument("--github", action="store_true", help="also add workflows that build the zips and publish the game to GitHub Pages")
+    p.add_argument("--repo", help="the game's repository on GitHub, like owner/name: README.md links to its page and releases")
     p.set_defaults(func=cmd_new)
 
     p = sub.add_parser("check", help="find problems and missing translations")
@@ -388,7 +452,25 @@ def main(argv=None):
     p.add_argument("--packages", default="all",
                    help='for a game with packages: how many to play, from the first ("all", the default, or a number)')
     p.add_argument("--package", help="play only this package")
+    p.add_argument("--only-changed", metavar="FILE",
+                   help="a list of changed files (git diff --name-only): play only the packages whose own files "
+                        "changed, or as usual when the change is shared by every package")
+    p.add_argument("--part", help='play one part of the packages, like 2/3 (for parallel jobs)')
     p.set_defaults(func=cmd_kolibri_test)
+
+    p = sub.add_parser("games-page-test", help="play the game on the Kolibri Games games page, with the same play "
+                                               "steps (needs kolibri-games and playwright)")
+    p.add_argument("folder")
+    p.add_argument("--play", help="the game's play steps (default: tests/kolibri_play.py in the folder)")
+    p.add_argument("--package", help="the package to play (default: the first, for a game with packages)")
+    p.add_argument("--screenshots", default="games-page-screenshots", help="folder for screenshots ('' for none)")
+    p.set_defaults(func=cmd_games_page_test)
+
+    p = sub.add_parser("changes", help="for workflows: whether a change reaches learners (prints game=true or false)")
+    p.add_argument("--files", required=True, help="a list of changed files, one per line (git diff --name-only)")
+    p.add_argument("--skip-for", help="patterns of files that never reach learners, separated by spaces "
+                                      "(default: *.md docs/* LICENSE ...); \"\" to never skip")
+    p.set_defaults(func=cmd_changes)
 
     args = parser.parse_args(argv)
     args.func(args)

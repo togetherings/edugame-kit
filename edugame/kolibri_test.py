@@ -35,7 +35,9 @@ wrong; with them it checks saving and coming back. tests/kolibri_play.py in the 
 `game` has: page and frame (Playwright), visit (1 or 2), package (the package's id, or None for a
 game without packages), data (a dict kept between visits, one for each package),
 js(expression), wait_for(expression), click(selector), fill(selector, text), text(selector),
-press(*keys), hold(key, ms), check(condition, what), shot(name), expect_complete.
+press(*keys), hold(key, ms), check(condition, what), shot(name), expect_complete, and where: "kolibri" here,
+"games-page" when `edugame games-page-test` plays the same steps on the Kolibri Games games page (which
+counts some games' attempts its own way), "test-page" in a game's own tests on the kit's test page.
 
 Standard library only, apart from Playwright (imported when this runs). Kolibri runs as its own
 command; setup_channel.py in edugame/kolibri/ runs inside it (kolibri manage shell) before Kolibri starts.
@@ -54,7 +56,7 @@ import tempfile
 import time
 import urllib.request
 
-from . import build, project as projects
+from . import build, changes, project as projects
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCRIPTS = os.path.join(HERE, "kolibri")
@@ -213,6 +215,7 @@ class Game:
         self.visit = 0
         self.data = data
         self.package = None        # the package's id, for a game with packages
+        self.where = "kolibri"     # "kolibri" (Learn), "games-page" (edugame games-page-test) or "test-page"
         self.expect_complete = False
         self._report = report
         self._shots = shots
@@ -453,7 +456,31 @@ def packages_to_play(project, packages="all", package=None):
     return [(project.variant(i), i) for i in ids]
 
 
-def run(folder, play_file=None, port=8080, shots="kolibri-screenshots", keep=False, package=None, packages="all"):
+def choose_packages(project, packages="all", package=None, changed=None, part=None):
+    """packages_to_play, then (for a pull request) only the packages its changes touch, then one part of
+    them for one of several parallel jobs. `changed` is the list of changed files (from the top of the
+    repository), or None to play as usual; `part` is like "2/3". Returns (to_play, why) where why says in
+    words what was chosen and why, or "" when it's the usual choice."""
+    to_play = packages_to_play(project, packages, package)
+    why = ""
+    if changed is not None and not package and project.packages():
+        ids = changes.changed_packages(project, changed)
+        if ids is None:
+            why = "the change is shared by every package, so playing them as usual"
+        elif ids:
+            to_play = [(project.variant(i), i) for i in ids]
+            why = "only these packages' own files changed"
+        else:
+            to_play = to_play[:1]
+            why = "nothing a package ships changed, so playing the first only"
+    if part:
+        to_play = changes.shard(to_play, part)
+        why = (why + "; " if why else "") + "part %s of the packages" % part
+    return to_play, why
+
+
+def run(folder, play_file=None, port=8080, shots="kolibri-screenshots", keep=False, package=None, packages="all",
+        only_changed=None, part=None):
     if not shutil.which("kolibri"):
         sys.exit("This needs Kolibri: pip install kolibri playwright && python -m playwright install chromium")
     try:
@@ -463,9 +490,14 @@ def run(folder, play_file=None, port=8080, shots="kolibri-screenshots", keep=Fal
 
     try:
         game = projects.load(folder)
-        to_play = packages_to_play(game, packages, package)
-    except projects.ProjectError as e:
-        sys.exit("%s can't be built yet:\n  - %s" % (folder, "\n  - ".join(e.problems)))
+        changed = changes.read_list(only_changed) if only_changed else None
+        to_play, why = choose_packages(game, packages, package, changed, part)
+    except (projects.ProjectError, ValueError) as e:
+        problems = e.problems if isinstance(e, projects.ProjectError) else [str(e)]
+        sys.exit("%s can't be built yet:\n  - %s" % (folder, "\n  - ".join(problems)))
+    if not to_play:
+        print("Nothing to play in this part (%s): every package is played by another part." % part)
+        return 0
     play_file = play_file or os.path.join(folder, PLAY_FILE)
     play_steps = load_play(play_file)
     ids = [i for _, i in to_play if i]
@@ -473,6 +505,8 @@ def run(folder, play_file=None, port=8080, shots="kolibri-screenshots", keep=Fal
         game.title,
         " as %d of its %d packages (%s)" % (len(ids), len(game.packages()), ", ".join(ids)) if ids else "",
         " with %s" % play_file if play_steps else " (no play steps)"), flush=True)
+    if why:
+        print("Chose the packages: %s." % why, flush=True)
     if shots:
         os.makedirs(shots, exist_ok=True)
 

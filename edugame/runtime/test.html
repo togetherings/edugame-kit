@@ -110,6 +110,16 @@
   languages.forEach(function (code) { var o = document.createElement("option"); o.value = o.textContent = code; $("lang").appendChild(o); });
   try { $("mode").value = localStorage.getItem("edugame-test-mode") || "scorm"; } catch (e) { /* default */ }
 
+  // <body data-game="..."> says where the game is, for browser tests (edugame.testing.open_game waits for
+  // "open"): "opening" while the newest game loads, "closing" while it closes before a change, "open" once the
+  // game this page opened last has loaded. Each control reopens the game, some only after it has closed, so
+  // a test that clicks before "open" may click in a page on its way out.
+  var wanted = null, closing = false;
+  function state(s) { document.body.setAttribute("data-game", s); }
+  $("game").addEventListener("load", function () {
+    if (!closing && wanted && $("game").getAttribute("src") === wanted) state("open");
+  });
+
   function start() {
     var mode = $("mode").value;
     // Kolibri puts its own "kolibri" object on the page around the game: the helper then sends no score.
@@ -117,7 +127,9 @@
     try { localStorage.setItem("edugame-test-mode", mode); } catch (e) { /* fine */ }
     if (mode === "scorm") window.API = scormApi; else delete window.API;
     var sep = gameUrl.indexOf("?") < 0 ? "?" : "&";
-    $("game").src = gameUrl + sep + "lang=" + encodeURIComponent($("lang").value) + "&t=" + Date.now();
+    wanted = gameUrl + sep + "lang=" + encodeURIComponent($("lang").value) + "&t=" + Date.now();
+    state("opening");
+    $("game").setAttribute("src", wanted);
     note("opened as " + (mode === "scorm" ? "a learning system" : "a website"));
     setTimeout(show, 500);
   }
@@ -128,8 +140,11 @@
   // Closes the game first: as it closes it may save (on "leave"), which would undo the change.
   function withGameClosed(change) {
     var frame = $("game");
+    closing = true;
+    state("closing");
     frame.addEventListener("load", function done() {
       frame.removeEventListener("load", done);
+      closing = false;
       change();
       start();
     });

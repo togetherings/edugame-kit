@@ -22,6 +22,11 @@ def first_visit(game):
 
 
 def came_back(game):
+    if game.where == "games-page":
+        # The games page counts the first attempt for its scoreboard: the game says so.
+        game.check(game.wait_for("document.getElementById('intro-rule').textContent.indexOf('already played') >= 0"),
+                   "came back to: the counted attempt is played")
+        return
     best = "Your best: %d guesses." % game.data["guesses"]
     game.check(game.wait_for("document.getElementById('intro-rule').textContent.indexOf(%r) >= 0" % best),
                "came back to: %s" % best)
