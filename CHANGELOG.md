@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.3.12
+
+### What games need to do
+
+- **The offline copy is now the standalone copy**: `<game>-standalone-<version>.zip`, whatever `pages.menu.offline`
+  says. That setting does nothing now, so you can remove it from `edugame.json` (it's still allowed). If a page of
+  your own reads `EduGame.site().links.offline`, it still works; `links.standalone` is the new name.
+- If your `lang/` files change the word `kit.get_offline`, rename it `kit.get_standalone`.
+- If a game has a language with packages of its own, list it in `separate_languages` (below).
+
+### Changes
+
+- **The standalone copy** (was "the offline copy"): the site in one zip, to use without Kolibri or another learning
+  system, is always named `<game>-standalone-<version>.zip`, so every game's release reads the same way:
+  `<game>-all-languages-...`, `<game>-<language>-...` and `<game>-standalone-...`. "Use it in your school" says
+  "To use it without Kolibri or the internet, download ..." (the word `kit.get_standalone`), and now always
+  names the file when the game has a menu, since `edugame bundle` always makes it.
+- **Separate languages**: `"separate_languages": ["en-gallium"]` in `edugame.json` is for a language that has packages
+  of its own, never offered for the others (LIT's Gallium keyboard). A package without `languages` is in every
+  language but those; the all-languages bundle leaves them out, so they have only their own bundle; and on the site
+  `EduGame.site().languages` marks them `separate`, so the starter menu never suggests one for another language's
+  packages, or the other way round. `edugame check` makes sure each is one of the game's languages, not the
+  default, and listed by some package.
+
 ## 0.3.11
 
 ### What games need to do

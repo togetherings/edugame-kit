@@ -79,14 +79,15 @@ write your own (LIT has its own menu, in its own look).
 To use a menu page of your own, add it to the game and name it in `edugame.json`:
 
 ```json
-"pages": { "menu": { "page": "menu.html", "files": ["js/menu.js"], "offline": "all-lessons" } }
+"pages": { "menu": { "page": "menu.html", "files": ["js/menu.js"] } }
 ```
 
 - `page`: the menu page, at the top of the game folder. Like the start page, it loads
   `edugame-config.js` and `edugame.js`.
 - `files`: files only the menu uses. They, and the menu page, are never in a zip.
-- `offline` (optional): the name of the offline copy below (`<game>-all-lessons-<version>.zip`;
-  `all` if left out).
+
+(`offline`, which named the standalone copy before 0.3.12, is still allowed but does nothing: the copy is
+always `<game>-standalone-<version>.zip`.)
 
 On every page of the site, `EduGame.site()` says where the others are (it's `null` in a zip):
 
@@ -95,21 +96,23 @@ On every page of the site, `EduGame.site()` says where the others are (it's `nul
   language: "en", package: "lesson-03",       // this page (package is null on the menu)
   home: "../../en/",                          // this language's menu
   next: "../../en/lesson-04/",                // the next package in this language, or null
-  languages: [{code: "fr", name: "Français", url: "../../fr/", packages: 1}, ...],
+  languages: [{code: "fr", name: "Français", url: "../../fr/", packages: 1, separate: false}, ...],
   packages: [{id: "lesson-01", title: "...", description: "...", url: "../../en/lesson-01/",
               config: {lesson: "01"}, done: true}, ...],   // the packages in this language, in order
   links: {release: "https://github.com/owner/game/releases/latest",   // with --repo (game-pages.yml
           code: "https://github.com/owner/game",                      // gives it), else null
-          offline: "my-game-all-lessons-1.0.0.zip"}                   // with pages.menu.offline
+          standalone: "my-game-standalone-1.0.0.zip"}                 // the standalone copy
 }
 ```
 
-A package is `done` once its page called `EduGame.complete()` (kept in the site's shared save); ask
+A language is `separate` when it's in `separate_languages` (it has packages of its own:
+[LANGUAGES.md](../LANGUAGES.md)): the starter menu never suggests it for another language's packages,
+or the other way round. A package is `done` once its page called `EduGame.complete()` (kept in the site's shared save); ask
 for `EduGame.site()` after `EduGame.ready()` to see it.
 
 **"Use it in your school"**: put `<section data-eg="get"></section>` in the menu, and the helper fills
 it in, in the page's language: where to download the game (the latest release), that the same zip
-works in Kolibri, Moodle and other SCORM systems, and RACHEL, the offline copy, and the game's code.
+works in Kolibri, Moodle and other SCORM systems, and RACHEL, the standalone copy, and the game's code.
 Its words are `kit.get_*`, which the game's `lang/` files can change (LIT says "Each lesson is its own
 zip"). Without a release link (no `--repo`), it's hidden.
 
@@ -123,10 +126,12 @@ them. The helper also:
   if the package isn't in it.
 - gives each page its own title in the browser's tab: the package's title (or the game's, on the menu).
 
-### The offline copy
+### The standalone copy
 
-Pages opened from a folder (`file://`) can't share a save in every browser (Firefox keeps one for
-each file), so the offline copy is one page: `index.html` shows the menu at `#en` and a package at
+`<game>-standalone-<version>.zip` is the whole site in one zip, to use without Kolibri or another
+learning system (and without the internet): unzip it and open `index.html`. Pages opened from a folder
+(`file://`) can't share a save in every browser (Firefox keeps one for each file), so the standalone
+copy is one page: `index.html` shows the menu at `#en` and a package at
 `#en/lesson-03`, with every package's files in one folder. `edugame bundle` makes it with the
 bundles, so `release-bundles: true` attaches it to releases. `site.home`, `site.next` and the
 languages' `url`s are then `#` addresses, and `EduGame.goTo()` loads them.

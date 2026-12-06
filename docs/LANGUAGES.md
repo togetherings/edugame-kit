@@ -203,12 +203,25 @@ or per set of maps), so schools can choose what to put on their devices:
 - `files`: the package's own files. `exclude`: files to leave out of it.
 - `title` and `description` are words in `lang/`, so they're translated; they name the package's
   zip on every platform.
-- `languages`: the package's languages (the first is its default). Without it, all of the game's.
+- `languages`: the package's languages (the first is its default). Without it, all of the game's
+  but the separate ones (below).
 - `config` reaches the game as `EduGame.config.package.config`. `EduGame.config.package.id` says
   which package is playing.
 
 Every package is the same game, with the same `id`, so the Kolibri Games plugin puts their scores
 together.
+
+**Separate languages.** A language that has packages of its own, never offered for the others (LIT's
+Gallium keyboard, `en-gallium`, with its own lessons), goes in `separate_languages`:
+
+```json
+"languages": ["en", "en-GB", "fr", "en-gallium"],
+"separate_languages": ["en-gallium"]
+```
+
+A package without `languages` is then in every language but `en-gallium`, and only the packages that
+list `en-gallium` are in it. The all-languages bundle leaves it out, so it has only its own bundle
+(`<game>-en-gallium-<version>.zip`), and the starter menu never suggests it for the other packages.
 
 ```bash
 edugame build my-game                        # dist/my-game-lesson-01-1.0.0.zip, dist/my-game-french-1.0.0.zip
@@ -228,7 +241,9 @@ builds one zip per package and language.
 **Bundles for releases.** With many packages in several languages, a release would have a file for
 every package and language (15 lessons in 4 languages: 75). `edugame bundle` makes zips of zips
 instead: one with every package's zip in every language (`<game>-all-languages-<version>.zip`), and
-one for each language with the packages that have it (`<game>-fr-<version>.zip`). Each holds the
+one for each language with the packages that have it (`<game>-fr-<version>.zip`). The all-languages
+bundle leaves out the separate languages. With a menu page, there is also the standalone copy of the
+site (`<game>-standalone-<version>.zip`: [platforms/GITHUB_PAGES.md](platforms/GITHUB_PAGES.md)). Each holds the
 package zips as they are, since a learning system still needs each one on its own, and a README.txt
 listing them. In the Build workflow, `release-bundles: true` attaches the bundles to a release
 instead of the separate zips (which stay in each run's Artifacts, game-zips).

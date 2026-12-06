@@ -62,7 +62,7 @@ EduGame.config.package;                          // {id, title, config} in a pac
 
 // A site with a menu (see platforms/GITHUB_PAGES.md): null in a zip
 EduGame.site();                 // {language, package, home, next, links, languages: [...], packages: [...]}
-EduGame.goTo(EduGame.site().next);   // another page of the site (also in its one-page offline copy)
+EduGame.goTo(EduGame.site().next);   // another page of the site (also in its one-page standalone copy)
 // <section data-eg="get"></section> on a site's page: the helper fills in "Use it in your school"
 
 // Accessibility (see ACCESSIBILITY.md)

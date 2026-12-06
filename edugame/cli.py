@@ -93,7 +93,7 @@ def cmd_menu(args):
         shutil.copy(from_, dest)
     pages_cfg = data.setdefault("pages", {})
     if "menu" not in pages_cfg:
-        pages_cfg["menu"] = {"page": "menu.html", "files": ["menu/*"], "offline": "all"}
+        pages_cfg["menu"] = {"page": "menu.html", "files": ["menu/*"]}
         with open(path, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
             f.write("\n")
@@ -149,7 +149,7 @@ def cmd_bundle(args):
     try:
         made = build.build_bundles(p, args.out_dir, languages=_languages(args))
         if p.menu and p.packages():
-            made.append(pages.offline_zip(p, args.out_dir, languages=_languages(args), repo=args.repo))
+            made.append(pages.standalone_zip(p, args.out_dir, languages=_languages(args), repo=args.repo))
     except (projects.ProjectError, ValueError) as e:
         sys.exit(str(e))
     for path in made:
@@ -347,11 +347,11 @@ def main(argv=None):
     p.set_defaults(func=cmd_build)
 
     p = sub.add_parser("bundle", help="for a game with packages: a zip of every package's zip, one for each language "
-                                      "and, with a menu page, the offline copy of the site")
+                                      "and, with a menu page, the standalone copy of the site")
     p.add_argument("folder")
     p.add_argument("-o", "--out-dir", default="bundles")
     p.add_argument("--lang", help="only these languages, like fr or fr,en")
-    p.add_argument("--repo", help="owner/name on GitHub: the offline copy's menu links to the latest release")
+    p.add_argument("--repo", help="owner/name on GitHub: the standalone copy's menu links to the latest release")
     p.set_defaults(func=cmd_bundle)
 
     p = sub.add_parser("menu", help="for a game with packages: add a starter menu page for its website (pages.menu)")
