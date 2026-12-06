@@ -11,14 +11,28 @@ my-game/
   game.js          your game
   style.css, icon.svg, pictures, sounds ...
   lessons/ maps/ ...   content, if it has a lot (see LANGUAGES.md)
+  tests/kolibri_play.py   how a learner plays it, for the Kolibri and games page tests
+  tests/e2e_browser.py    the browser test (Playwright), on the kit's test page
+  README.md, CHANGELOG.md, CLAUDE.md, .gitignore   for the repository: never in the zip ("exclude")
 ```
 
 The kit adds a header to the top of the page, with the game's title and an **Options** button
 (appearance, language, and options of your own). Don't put the title in your page too. See
 [LANGUAGES.md](LANGUAGES.md).
 
-`edugame new my-game --type saved` (or `--type scored`) makes one from a template. The start page
-must load the two files the build makes, before your own script:
+`edugame new my-game --type saved` (or `--type scored`) makes one from a template, with the files its repository
+needs (README, CHANGELOG, CLAUDE.md, .gitignore, a browser test); `--github` adds the workflows, and
+`--repo owner/name` puts the game's web page and releases at the top of the README.
+
+- **The Saved Game starter** keeps a level to reach.
+- **The Scored Game starter** has the three screens most Scored Games need: the **levels** (each its own
+  scoreboard, with the learner's best, a ✓ once passed and **Next** on the first not passed yet), a **round**,
+  and the **result** (**Next level** only after a pass, **Play again**, **Levels**, and "That's your best yet!"
+  only when an earlier result was beaten). A round below the pass mark is `finish(..., {passed: false})`, so it
+  stays off the scoreboard. It shows a hint until the learner knows a level (`EduGame.addHelpOption`, in
+  [HELPER.md](HELPER.md)).
+
+The start page must load the two files the build makes, before your own script:
 
 ```html
 <script src="edugame-config.js"></script>
@@ -40,6 +54,17 @@ Don't add `edugame.js`, `edugame-config.js`, `kolibri-game.json`, `imsmanifest.x
 - **Keep it light.** Games run on old phones and laptops, often from a Raspberry Pi.
 - **Make it playable by everyone:** with a keyboard alone, with a screen reader, with colour blindness. See
   [ACCESSIBILITY.md](ACCESSIBILITY.md).
+- **0 is a value, not "nothing".** Times, indexes, levels and scores are often 0 (12 o'clock was time 0 in
+  WICK, and its answer button for 12 o'clock did nothing because of `if (!value) return;`). Test for
+  `=== undefined` or `=== null`, never for truth.
+
+## The words players see
+
+Plain words, active voice, and **sentence case** for everything: titles, headings, buttons, menu entries and
+labels, not only sentences ("Play again", "Next level", "Choose a level"). Only the first word and names take a
+capital. English lists of three or more take the Oxford comma ("read, write, and count"); French doesn't use it.
+`edugame check` warns about English words that look like Title Case ("Play Again"); names and acronyms
+(LIT, Kolibri) are fine. Each starter's `lang/en.json` has these rules in its `_notes`.
 
 ## `edugame.json`
 
@@ -118,7 +143,27 @@ edugame pages my-game -o site # a GitHub Pages site (see platforms/GITHUB_PAGES.
 
 You can also switch the language, reload the game to check it carries on where it left off, and
 delete the save to start again. To try a game on the Kolibri Games games page, build it, unzip it
-into a folder and run `kolibri-games-preview <that folder's parent>` (from kolibri-games).
+into a folder and run `kolibri-games-preview <that folder's parent>` (from kolibri-games), or let
+`edugame games-page-test my-game` play it there (see [KOLIBRI.md](platforms/KOLIBRI.md)).
+
+### Browser tests
+
+The starter's `tests/e2e_browser.py` plays the game in Chromium on the test page (`python -m tests.e2e_browser`;
+the Build workflow runs it): every language opens and fits a phone, the play steps in `tests/kolibri_play.py`
+work, and the browser shows no errors. Add the game's own checks to it. `edugame.testing` has the parts:
+
+```python
+from edugame import testing
+server, base = testing.serve("my-game")
+errors = testing.watch(context)                       # errors and warnings, but the test page's sandbox warning
+frame = testing.open_game(page, base, lang="fr")      # fresh, as Kolibri; waits for the game to be ready
+cmi, record = testing.saved(page, "org.example.my-game")
+assert testing.fits(frame)
+```
+
+Every control on the test page reopens the game, and "Delete the save" only after the game has closed, so a
+test that clicks straight after changing them can click in a page on its way out. The page says when the game
+it opened last is ready (`<body data-game="open">`), and `testing.open_game` waits for it.
 
 ## Making an existing game a kit game
 

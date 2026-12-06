@@ -46,6 +46,16 @@ coaches' challenges. Studio is the way to give games to learners.)
 the games page, unzip the built zip into a folder (say `games/my-game`) and run
 `kolibri-games-preview games` from kolibri-games.
 
+## Testing on the games page
+
+`edugame games-page-test my-game` plays the same play steps (`tests/kolibri_play.py`, below) on the Kolibri
+Games games page, with the plugin's preview server: the save helper must use the plugin, the save must come
+back on a second visit, and for a Scored Game whose first visit finishes a round (`game.expect_complete`), the
+learner must be on a scoreboard. It needs kolibri-games and Playwright
+(`pip install playwright "kolibri-games @ git+https://github.com/togetherings/kolibri-games"`). In the Build
+workflow it's `games-page: true` (a job called **Games page**; the starter has it on). The games page counts
+some attempts its own way (Number Hunt's first attempt), so play steps can check `game.where == "games-page"`.
+
 ## Testing in a real Kolibri
 
 `edugame kolibri-test` plays the game in a real Kolibri, the way a learner gets it from a
@@ -74,6 +84,29 @@ workflow it's the `kolibri-packages` input:
 Play all of them when packages differ in ways that can break (other maps, other levels, a much
 bigger zip); each one adds a few minutes. The play steps get `game.package`, the package's id, so
 they can play each one its own way.
+
+**Many packages.** Two things keep the checks quick as a game grows:
+
+- **On a pull request, only the packages it changes.** When a pull request changes only some packages'
+  own files (a map, a lesson: the files named in `package_files` and a package's `files`), only those
+  packages are played. A change shared by every package (the game's code, its words, `edugame.json`, the
+  play steps, the workflows, which name the kit's version) plays them as `kolibri-packages` says. Changes to
+  `main` and releases always play as `kolibri-packages` says. `kolibri-changed-only: false` turns it off.
+  On your own computer: `git diff --name-only main > changed.txt`, then
+  `edugame kolibri-test my-game --only-changed changed.txt`.
+- **Several jobs at once.** `kolibri-jobs: 3` splits the packages between three jobs that run at the same
+  time (each plays every third package: `edugame kolibri-test my-game --part 2/3` plays the second part).
+
+```yaml
+    with:
+      kolibri-packages: all
+      kolibri-jobs: 3          # 14 maps: about a third of the time
+```
+
+**Documents only.** A pull request that changes only documents (README, CHANGELOG, anything in
+`docs/`, LICENSE: game.yml's `skip-for` input, as patterns) skips the Browser, Real Kolibri and Games page
+jobs, since nothing learners get has changed. Build still runs, and **Checks passed** passes: the ruleset
+needs no change.
 Then it checks that:
 
 1. the game opens, and the save helper finds Kolibri's SCORM connection;
@@ -104,6 +137,13 @@ def came_back(game):            # check the game carried on where the learner le
 `game` has `click(selector)`, `fill(selector, text)`, `text(selector)`, `press(*keys)`,
 `hold(key, ms)`, `js(expression)`, `wait_for(expression)`, `check(condition, what)`, `shot(name)`,
 `page` and `frame` (Playwright, for anything else), and `data`, which is kept from the first visit
-to the second. For a game drawn on a canvas, click it first so it gets the keys
+to the second. `game.where` says where the steps are played: `"kolibri"`, `"games-page"` (below) or
+`"test-page"` (the starter's browser test plays them there first, so they're right before Kolibri runs them).
+
+**After a finished round, stop.** When the first visit sets the status to `passed` (a Scored Game's passed
+round, a Saved Game's last level), Kolibri puts its own **Resource completed** window over the game. Any
+click after that fails ("subtree intercepts pointer events"), so make the round that completes the game the
+last thing `first_visit` does, and read what you need (`game.text(...)`) before it finishes. `came_back`
+starts in a fresh page, without the window. For a game drawn on a canvas, click it first so it gets the keys
 (`game.click("canvas")`), then `press` and `hold` keys. `edugame kolibri-test my-game --play other.py`
 uses another file.

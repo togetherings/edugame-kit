@@ -40,12 +40,14 @@
   function answer(value) {
     if (value !== question.right) {
       $("feedback").textContent = t("wrong");
+      $("feedback").className = "feedback";
       return;
     }
     level += 1;
     EduGame.save({ level: level });          // save after every step
     if (level > LEVELS) EduGame.complete();  // tell the platform the activity is done
     $("feedback").textContent = level > LEVELS ? "" : t("right", { n: level });
+    $("feedback").className = "feedback good";
     newQuestion();
     show();
   }

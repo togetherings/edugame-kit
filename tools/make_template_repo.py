@@ -7,7 +7,6 @@ the starter game from "edugame new --github", and the README in tools/template-r
 The workflow .github/workflows/template.yml runs this whenever the starter changes on main,
 and pushes the result to the template repository. Standard library only.
 """
-import json
 import os
 import shutil
 import sys
@@ -22,15 +21,9 @@ def make(out):
     if os.path.exists(out):
         shutil.rmtree(out)
     cli.main(["new", out, "--github", "--id", "org.example.my-game", "--title", "My game"])
+    # The template repository's own README (how to use the template) instead of a game's. The starter's
+    # edugame.json already keeps README.md and the other repository files out of the zips.
     shutil.copy(os.path.join(ROOT, "tools", "template-repo", "README.md"), os.path.join(out, "README.md"))
-    # The README is for the repository, not part of the game's zips.
-    path = os.path.join(out, "edugame.json")
-    with open(path, encoding="utf-8") as f:
-        data = json.load(f)
-    data["exclude"] = ["README.md"]
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
-        f.write("\n")
     return out
 
 

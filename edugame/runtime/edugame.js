@@ -159,6 +159,7 @@
   // replace any of them by using the same key.
   var KIT_WORDS = {
     en: { "kit.keys_button": "Keyboard keys", "kit.keys_title": "Keyboard", "kit.keys_help": "? /", "kit.keys_help_does": "This list", "kit.keys_close": "Close",
+          "kit.help": "Help", "kit.help_auto": "Until I know it", "kit.help_on": "Always", "kit.help_off": "Never",
           "kit.options": "Options", "kit.options_title": "Options", "kit.appearance": "Appearance",
           "kit.theme_light": "Light", "kit.theme_dark": "Dark", "kit.theme_auto": "Auto",
           "kit.theme_auto_hint": "(follows this device's light or dark setting)", "kit.language": "Language",
@@ -177,6 +178,7 @@
           "kit.save_newer": "Your progress was saved by a newer version of this game. Play it on a device that has the newer version, or ask your teacher to update it.",
           "kit.save_play_without": "Play without saving", "kit.save_start_over": "Start over" },
     fr: { "kit.keys_button": "Touches du clavier", "kit.keys_title": "Clavier", "kit.keys_help": "? /", "kit.keys_help_does": "Cette liste", "kit.keys_close": "Fermer",
+          "kit.help": "Aide", "kit.help_auto": "Tant que je ne le connais pas", "kit.help_on": "Toujours", "kit.help_off": "Jamais",
           "kit.options": "Options", "kit.options_title": "Options", "kit.appearance": "Apparence",
           "kit.theme_light": "Clair", "kit.theme_dark": "Sombre", "kit.theme_auto": "Auto",
           "kit.theme_auto_hint": "(suit le réglage clair ou sombre de cet appareil)", "kit.language": "Langue",
@@ -195,6 +197,7 @@
           "kit.save_newer": "Ta progression a été enregistrée par une version plus récente de ce jeu. Joue sur un appareil qui a la nouvelle version, ou demande à ton enseignant de le mettre à jour.",
           "kit.save_play_without": "Jouer sans enregistrer", "kit.save_start_over": "Recommencer" },
     es: { "kit.keys_button": "Teclas del teclado", "kit.keys_title": "Teclado", "kit.keys_help": "? /", "kit.keys_help_does": "Esta lista", "kit.keys_close": "Cerrar",
+          "kit.help": "Ayuda", "kit.help_auto": "Hasta que lo sepa", "kit.help_on": "Siempre", "kit.help_off": "Nunca",
           "kit.options": "Opciones", "kit.options_title": "Opciones", "kit.appearance": "Apariencia",
           "kit.theme_light": "Claro", "kit.theme_dark": "Oscuro", "kit.theme_auto": "Automático",
           "kit.theme_auto_hint": "(sigue el ajuste claro u oscuro de este dispositivo)", "kit.language": "Idioma",
@@ -209,6 +212,7 @@
           "kit.menu_heading": "Lecciones", "kit.menu_done": "{n} de {total} terminadas", "kit.menu_next": "Siguiente",
           "kit.menu_more": "Hay más en: {names}. Elige un idioma en Opciones." },
     pt: { "kit.keys_button": "Teclas do teclado", "kit.keys_title": "Teclado", "kit.keys_help": "? /", "kit.keys_help_does": "Esta lista", "kit.keys_close": "Fechar",
+          "kit.help": "Ajuda", "kit.help_auto": "Até eu saber", "kit.help_on": "Sempre", "kit.help_off": "Nunca",
           "kit.options": "Opções", "kit.options_title": "Opções", "kit.appearance": "Aparência",
           "kit.theme_light": "Claro", "kit.theme_dark": "Escuro", "kit.theme_auto": "Automático",
           "kit.theme_auto_hint": "(segue a configuração clara ou escura deste dispositivo)", "kit.language": "Idioma",
@@ -1026,6 +1030,27 @@
     }]);
   }
 
+  // Help that steps back as the learner learns: an option with three choices, kept with the learner.
+  //   EduGame.addHelpOption();                      // "Help: Until I know it / Always / Never" in Options
+  //   if (EduGame.helpOn(bestRight >= 9)) ...        // show the game's hints (true while not known yet)
+  // "auto" (until I know it) is the default: helpOn(known) is then true until known is. A game can name its own
+  // key and label: addHelpOption({key: "clockHelp", label: "option.clock_help"}).
+  function addHelpOption(o) {
+    o = o || {};
+    addOption({
+      key: o.key || "help", label: o.label || "kit.help", keep: "learner", "default": "auto",
+      choices: [{ value: "auto", label: o.auto || "kit.help_auto" }, { value: "on", label: o.on || "kit.help_on" },
+                { value: "off", label: o.off || "kit.help_off" }]
+    });
+  }
+
+  function helpOn(known, key) {
+    var choice = option(key || "help");
+    if (choice === "on") return true;
+    if (choice === "off") return false;
+    return !known;
+  }
+
   // ------------------------------------------------ the Options button and panel
   // By default the kit puts a header at the top of the page: the game's title, and
   // an Options button beside it. "options": {"header": false} in edugame.json leaves
@@ -1732,6 +1757,8 @@
     setTheme: setTheme,
     addOption: addOption,
     option: option,
+    addHelpOption: addHelpOption,
+    helpOn: helpOn,
     openOptions: openOptions,
     // accessibility
     say: say,

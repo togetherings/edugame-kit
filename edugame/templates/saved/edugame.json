@@ -6,6 +6,18 @@
   "languages": ["en", "fr"],
   "icon": "icon.svg",
   "color": "#2f6f5e",
-  "authors": ["Your name"],
+  "exclude": [
+    "README.md",
+    "CHANGELOG.md",
+    "CLAUDE.md",
+    "LICENSE",
+    "tests/*",
+    "screenshots/*",
+    "kolibri-screenshots/*",
+    "games-page-screenshots/*"
+  ],
+  "authors": [
+    "Your name"
+  ],
   "license": "CC-BY-4.0"
 }

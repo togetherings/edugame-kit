@@ -60,6 +60,7 @@ def test_page(page, base, mode, lang=None):
     page.select_option("#mode", mode)
     if lang:
         page.select_option("#lang", lang)
+    page.locator("body[data-game=open]").wait_for(state="attached")     # the game the page opened last
     return page.frame_locator("#game")
 
 
@@ -619,6 +620,7 @@ def check_play_steps(browser, folder, shots):
     page = browser.new_page(viewport={"width": 1200, "height": 860})
     report = kolibri_test.Report()
     game = kolibri_test.Game(page, report, shots, {})
+    game.where = "test-page"
     try:
         test_page(page, base, "scorm")
         for visit, step in ((1, steps.first_visit), (2, steps.came_back)):

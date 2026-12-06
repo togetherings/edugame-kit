@@ -1,5 +1,82 @@
 # Changelog
 
+## 0.4.0
+
+### What games need to do
+
+- **Copy three things from the starter's `build.yml`** (Dependabot only moves the `@v...`; see "Moving to 0.4.0" in
+  docs/UPDATING.md): `push:` only for `main`, so pull requests no longer run every check twice; the
+  `concurrency:` section, so a newer push stops the older run; and `games-page: true`, to play the game on the
+  Kolibri Games games page too.
+- A game with many packages can add `kolibri-jobs: N` to play them in N jobs at once.
+- A game with its own browser job (Sparkle, Bobo na Mi) can move it to the `browser-tests:` input, and its test
+  to `edugame.testing` (`open_game`, `watch`, `saved`, `fits`, `play_steps`).
+- Nothing else: a pull request that changes only documents now skips the slow checks by itself, and pull requests
+  that change only some packages play only those.
+
+### Checks (game.yml and the kit's own)
+
+- **What changed:** a first job looks at a pull request's files. When they're all documents (`*.md`, `docs/`,
+  `LICENSE`, `NOTICE`, `.github/dependabot.yml`: the `skip-for` input; `""` never skips), the Browser, Real Kolibri
+  and Games page jobs are skipped; Build still runs, and **Checks passed** passes, so the ruleset doesn't change.
+  `edugame changes --files changed.txt` does the deciding (it prints `game=true` or `game=false`).
+- **Only the packages a pull request changes** are played in Kolibri (`kolibri-changed-only`, on by default): a
+  change to a map or a lesson plays that package; a change shared by every package (the game's code, words,
+  `edugame.json`, the play steps, the workflows) plays them as `kolibri-packages` says, as do changes to `main`
+  and releases. `edugame kolibri-test --only-changed changed.txt`.
+- **Several Kolibri jobs at once:** `kolibri-jobs: 3` splits the packages into three parts
+  (`edugame kolibri-test --part 2/3`), shown as "Real Kolibri (2 of 3)".
+- **Games page:** `games-page: true` plays the game's `tests/kolibri_play.py` on the Kolibri Games games page
+  (`edugame games-page-test`): the save helper must use the plugin, the save must come back, and after a finished
+  round of a Scored Game the learner must be on a scoreboard. Play steps get `game.where` ("kolibri",
+  "games-page" or "test-page"). Number Hunt's play steps check its "already played" message there.
+- Every job has a time limit (`timeout-minutes`), and pip's and Playwright's downloads are cached.
+- The kit's own Tests workflow: the same "What changed" job (the unit tests always run), a newer push to a pull
+  request stops the older run, and its Game workflow job plays Number Hunt on the games page.
+
+### Browser tests
+
+- **The test page says when the game is ready:** `<body data-game="open">` once the game it opened last has
+  loaded ("opening", "closing" before). Each control reopens the game, and "Delete the save" only after the game
+  has closed, so a test that clicked straight after changing them could click in a page on its way out (WICK's
+  test failed now and then this way).
+- **`edugame.testing`** has the parts of a browser test: `serve(folder)`, `watch(page_or_context)` (errors, and
+  warnings but the test page's sandbox one), `open_game(page, base, mode, lang, kolibri, fresh)` (waits for the
+  game), `saved(page, id)`, `fits(frame)` and `play_steps(page, base, folder)` (the Kolibri play steps on the test
+  page first).
+- **The starters have `tests/e2e_browser.py`:** every language opens and fits a phone, the play steps work, and
+  the browser shows no errors. The starter's `build.yml` runs it (`browser-tests:`).
+
+### Starters (`edugame new`)
+
+- **Repository files:** `README.md` (starting with **Play it**, the game's web page, and **Download it for your
+  school**, its latest release; `--repo owner/name` fills them in), `CHANGELOG.md` (from `## 0.1.0`), `CLAUDE.md`
+  (the rules a game runs under), and `.gitignore`. `edugame.json`'s `exclude` keeps them, the tests and
+  screenshots out of the zips. `edugame new --github` lists the repository's settings to make once (Pages,
+  automatically delete head branches, the `protect-main.json` ruleset); so does the README.
+- **The Scored Game starter has levels:** sums to 10, 20 and 100, each its own scoreboard, with a total board.
+  The three screens most Scored Games need: the levels (best result, ✓ once passed, **Next** on the first not
+  passed), a round, and the result (**Next level** only after a pass, **Play again**, **Levels**; "That's your
+  best yet!" only when an earlier result was beaten). A round below the pass mark (8 of 10) isn't kept.
+- **Help that steps back:** `EduGame.addHelpOption()` adds **Help: Until I know it / Always / Never** to Options
+  (kept with the learner; words in English, French, Spanish and Portuguese), and `EduGame.helpOn(known)` says
+  whether to show it. The Scored Game starter shows a hint until a level's best has 9 right.
+- **Style:** the starters' `style.css` lists the kit's colour-blind-safe colours (Okabe-Ito: `--eg-good`,
+  `--eg-bad` ...) with a dark theme; their `lang/en.json` has the writing style (`_style`): sentence case for
+  everything players see, plain words, active voice, and the Oxford comma. `edugame check` notes English words
+  in Title Case ("Play Again"); names keep their capitals (`_names` in the lang file, language names, and
+  words the file capitalises in its sentences).
+
+### Docs
+
+- MAKING_GAMES.md: the starters, the words players see, browser tests, and "0 is a value" (WICK's 12 o'clock
+  button did nothing because 12 o'clock was time 0).
+- platforms/KOLIBRI.md: testing on the games page, many packages, documents-only pull requests, and Kolibri's
+  "Resource completed" window, which covers the game after a round that completes it (play steps must stop
+  there).
+- HELPER.md: help that steps back. UPDATING.md: moving to 0.4.0. GITHUB_PAGES.md: the README's link and the
+  repository's settings.
+
 ## 0.3.12
 
 ### What games need to do

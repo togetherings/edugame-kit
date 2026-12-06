@@ -10,6 +10,9 @@
 # so it shows whether the new kit works for the game before anyone merges it.
 #
 # Jobs:
+#   * What changed: on a pull request, whether anything learners get changed. A pull request that
+#     changes only documents (README, CHANGELOG, docs/ ...: the "skip-for" input) skips the slow
+#     jobs below; Build still runs. Skipped jobs count as passed in the game's "Checks passed".
 #   * Build: the game's own tests (the "tests" input), edugame check, edugame build. The zips
 #     are in the run's Artifacts (game-zips); on a published release they're attached to it.
 #   * Releases get the zips, or with "release-bundles" (games with packages) a few bundles of them:
@@ -18,8 +21,12 @@
 #   * Browser: the game's own browser tests (the "browser-tests" input), if it has any.
 #   * Real Kolibri: edugame kolibri-test, with the game's tests/kolibri_play.py. A game with
 #     packages (one zip per lesson, map or level pack) is played as each package's zip: all of
-#     them, or the first few with "kolibri-packages". Screenshots are in the run's Artifacts
-#     (kolibri-screenshots).
+#     them, or the first few with "kolibri-packages". On a pull request that changes only some
+#     packages' own files (a map, a lesson), only those are played. "kolibri-jobs" splits the
+#     packages between several jobs that run at the same time. Screenshots are in the run's
+#     Artifacts (kolibri-screenshots).
+#   * Games page: the same play steps on the Kolibri Games games page (its scoreboards and saves),
+#     with "games-page: true".
 name: EduGame Kit game
 
 on:
@@ -53,6 +60,22 @@ on:
         description: For a game with packages, how many to play in Kolibri, from the first ("all", or a number like 1 or 3)
         type: string
         default: "all"
+      kolibri-jobs:
+        description: How many jobs play the packages in Kolibri, at the same time (each plays a part of them)
+        type: number
+        default: 1
+      kolibri-changed-only:
+        description: On a pull request, play only the packages whose own files changed (all of them as usual when the change is shared)
+        type: boolean
+        default: true
+      games-page:
+        description: Also play the game (its tests/kolibri_play.py) on the Kolibri Games games page
+        type: boolean
+        default: false
+      skip-for:
+        description: Files that never reach learners, separated by spaces; a pull request that changes only these skips the slow checks ("" to never skip)
+        type: string
+        default: "*.md docs/* LICENSE LICENSE.* NOTICE NOTICE.* .github/dependabot.yml"
       kit:
         description: What to pip install instead of this release of the kit (the kit's own tests use ".")
         type: string
@@ -61,13 +84,45 @@ on:
 env:
   # This release of the kit. Always v + __version__ in edugame/__init__.py (a test checks), so a
   # game calling game.yml@vX.Y.Z builds with kit X.Y.Z. tools/bump_version.py changes it.
-  KIT_REF: v0.3.12
+  KIT_REF: v0.4.0
   KIT: ${{ inputs.kit }}
 
 jobs:
+  # On a pull request: did anything learners get change? (Every other event: yes.) The checkout is the
+  # pull request merged into its base, so its first parent is the base: the diff is the pull request.
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      game: ${{ steps.what.outputs.game }}
+      parts: ${{ steps.parts.outputs.parts }}
+    steps:
+      - uses: actions/checkout@v7
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v7
+        if: github.event_name == 'pull_request'
+        with:
+          python-version: "3.11"
+      - name: The files this pull request changes
+        id: what
+        env:
+          SKIP_FOR: ${{ inputs.skip-for }}
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then echo "game=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          pip install --no-deps "${KIT:-edugame-kit @ git+https://github.com/togetherings/edugame-kit@$KIT_REF}" > /dev/null
+          git diff --name-only HEAD^1 HEAD | tee changed.txt
+          edugame changes --files changed.txt --skip-for "$SKIP_FOR" >> "$GITHUB_OUTPUT"
+      - name: The parts for the Kolibri jobs
+        id: parts
+        run: python3 -c "import json; print('parts=' + json.dumps(list(range(1, max(1, int('${{ inputs.kolibri-jobs }}')) + 1))))" >> "$GITHUB_OUTPUT"
+
   build:
     name: Build
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -116,13 +171,21 @@ jobs:
   # they put in screenshots/ is in the run's Artifacts (browser-screenshots).
   browser:
     name: Browser
-    if: inputs.browser-tests != ''
+    needs: changes
+    if: inputs.browser-tests != '' && needs.changes.outputs.game == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.cache/ms-playwright
+          key: edugame-browser-${{ runner.os }}-${{ env.KIT_REF }}
       - name: Install EduGame Kit and a browser
         run: |
           pip install playwright "${KIT:-edugame-kit @ git+https://github.com/togetherings/edugame-kit@$KIT_REF}"
@@ -139,24 +202,78 @@ jobs:
   # Adds the zip to a channel in a real Kolibri and plays it in Learn as a learner: the game
   # must save through Kolibri's SCORM connection and carry on after the learner leaves.
   kolibri:
-    name: Real Kolibri
-    if: inputs.kolibri
+    name: Real Kolibri${{ inputs.kolibri-jobs > 1 && format(' ({0} of {1})', matrix.part, inputs.kolibri-jobs) || '' }}
+    needs: changes
+    if: inputs.kolibri && needs.changes.outputs.game == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.changes.outputs.parts) }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2          # on a pull request, to see which packages it changes
       - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.cache/ms-playwright
+          key: edugame-kolibri-${{ runner.os }}-${{ env.KIT_REF }}
       - name: Install Kolibri, EduGame Kit and a browser
         run: |
           pip install kolibri playwright "${KIT:-edugame-kit @ git+https://github.com/togetherings/edugame-kit@$KIT_REF}"
           python -m playwright install --with-deps chromium
           echo "::notice title=Kolibri version::$(python -c 'import kolibri; print(kolibri.__version__)')"
       - name: Play the game in Kolibri
-        run: edugame kolibri-test "${{ inputs.folder }}" --packages "${{ inputs.kolibri-packages }}" --screenshots kolibri-screenshots
+        run: |
+          args=(--packages "${{ inputs.kolibri-packages }}" --screenshots kolibri-screenshots)
+          if [ "${{ inputs.kolibri-jobs }}" -gt 1 ]; then args+=(--part "${{ matrix.part }}/${{ inputs.kolibri-jobs }}"); fi
+          if [ "${{ github.event_name }}" = "pull_request" ] && [ "${{ inputs.kolibri-changed-only }}" = "true" ]; then
+            git diff --name-only HEAD^1 HEAD > "$RUNNER_TEMP/changed.txt"
+            args+=(--only-changed "$RUNNER_TEMP/changed.txt")
+          fi
+          edugame kolibri-test "${{ inputs.folder }}" "${args[@]}"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: kolibri-screenshots
+          name: kolibri-screenshots${{ inputs.kolibri-jobs > 1 && format('-{0}', matrix.part) || '' }}
           path: kolibri-screenshots
+          if-no-files-found: ignore
+
+  # The same play steps on the Kolibri Games games page: the plugin's saves and, for a Scored Game,
+  # its scoreboards.
+  games-page:
+    name: Games page
+    needs: changes
+    if: inputs.games-page && needs.changes.outputs.game == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.cache/ms-playwright
+          key: edugame-games-page-${{ runner.os }}-${{ env.KIT_REF }}
+      - name: Install Kolibri Games, EduGame Kit and a browser
+        run: |
+          pip install playwright "kolibri-games @ git+https://github.com/togetherings/kolibri-games@main" \
+            "${KIT:-edugame-kit @ git+https://github.com/togetherings/edugame-kit@$KIT_REF}"
+          python -m playwright install --with-deps chromium
+      - name: Play the game on the games page
+        run: edugame games-page-test "${{ inputs.folder }}" --screenshots games-page-screenshots
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: games-page-screenshots
+          path: games-page-screenshots
           if-no-files-found: ignore

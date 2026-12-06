@@ -87,8 +87,11 @@ def test_kolibri_games_accepts_every_kit_manifest():
         m = mf.validate(projects.load(folder).kolibri_manifest())
         assert m.in_channels
         if m.type == "scored":
-            # In a channel, the plugin reads the kit's board "main" with the scoreboard built from scoring.
-            assert [f["key"] for f in m.channel_spec["fields"]][:2] == ["score", "time"]
+            # In a channel, the plugin reads the kit's boards with the scoreboard built from scoring: the short
+            # form's one score and time, or the fields in order (the scored starter: right, then time).
+            scoring = projects.load(folder).data["scoring"]
+            first = [f["key"] for f in scoring["fields"]][:2] if "fields" in scoring else ["score", "time"]
+            assert [f["key"] for f in m.channel_spec["fields"]][:2] == first
 
 
 # How each of our existing games scores, written as an edugame.json scoring section.

@@ -50,6 +50,8 @@ EduGame.on("languagechange", function (e) { /* make your own text again */ });
 // Options (see LANGUAGES.md): the panel the header's Options button opens
 EduGame.addOption({ key: "speed", label: "option_speed", choices: [{ value: "normal", label: "speed_normal" }] });
 EduGame.option("speed");
+EduGame.addHelpOption();                       // "Help: Until I know it / Always / Never", kept with the learner
+EduGame.helpOn(best >= 9);                     // show hints? true until known (with "Until I know it")
 EduGame.on("optionchange", function (e) {});   // e.key, e.value
 EduGame.theme(); EduGame.setTheme("dark");     // <html data-theme="light|dark">
 EduGame.openOptions();
@@ -169,6 +171,23 @@ it, so the learner's progress isn't lost:
 
 A game with its own save format should do the same with it: check it when it loads (a checksum
 helps), and never save over one it couldn't read without asking the learner.
+
+## Help that steps back
+
+Many games show more help while a level is new: hints, colours, numbers round a clock face, a few words after a
+wrong answer. `EduGame.addHelpOption()` adds a **Help** option to the Options panel, kept with the learner, with
+three choices in the kit's words (English, French, Spanish and Portuguese): **Until I know it** (the default),
+**Always** and **Never**. The game decides what "knowing it" means, and asks:
+
+```js
+EduGame.addHelpOption();                         // or {key: "clockHelp", label: "option.clock_help"}
+var known = results[level] && results[level].right >= 9;
+if (EduGame.helpOn(known)) showHints();          // true while not known, always with Always, never with Never
+EduGame.on("optionchange", function (e) { if (e.key === "help") redraw(); });
+```
+
+The Scored Game starter shows a hint under each sum until the learner's best on that level has 9 right. WICK
+colours the clock's hands and numbers the minutes until then.
 
 ## Things to know
 

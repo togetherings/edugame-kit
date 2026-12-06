@@ -533,6 +533,78 @@ def missing_strings(project):
     return out
 
 
+# Short words a Title Case label leaves small ("Choose a Level"), so they don't count either way.
+SMALL_WORDS = {"a", "an", "and", "as", "at", "but", "by", "for", "from", "in", "into", "of", "on", "or", "the",
+               "to", "with", "vs"}
+
+
+def looks_title_case(text, names=()):
+    """True for English words that look like Title Case ("Play Again", "Choose Your Level") rather than sentence
+    case ("Play again"). Sentences, single words, ALL-CAPS acronyms and the names given are left alone."""
+    t = re.sub(r"\{[^}]*\}", " ", text)
+    for name in names:
+        t = t.replace(name, " ")
+    if re.search(r"[.!?](\s|$)", t.strip()):
+        return False                       # a sentence: its capitals are its own business
+    # Each part between ":", "·", "|", "/", dashes and brackets is a label of its own ("1 to 4: Choose · Tab: Move")
+    for part in re.split(r"[:\u00b7|/()\[\]\u2013\u2014]", t):
+        words = re.findall(r"[A-Za-z][A-Za-z'\u2019-]*", part)
+        rest = [w for w in words[1:] if w.lower() not in SMALL_WORDS and len(w) > 1 and not w.isupper()]
+        if rest and all(w[0].isupper() for w in rest):
+            return True
+    return False
+
+
+# Names of languages are names: "Words in English" is sentence case.
+LANGUAGE_NAMES = {"English", "French", "Spanish", "Portuguese", "Krio", "Arabic", "Swahili", "Kiswahili", "German",
+                  "Italian", "Chinese", "Japanese", "Korean", "Hindi", "Bengali", "Russian", "Latin", "Gallium"}
+
+
+def _texts(words):
+    for key, value in words.items():
+        if key.startswith("_"):
+            continue
+        for x in (value if isinstance(value, list) else list(value.values()) if isinstance(value, dict) else [value]):
+            if isinstance(x, str):
+                yield x
+
+
+def _capitalised_in_sentences(words):
+    """Words a lang file capitalises in the middle of its sentences: names ("English", "Africa", "Kolibri")."""
+    out = set()
+    for text in _texts(words):
+        if not re.search(r"[.!?]$", text.strip()):
+            continue
+        for sentence in re.split(r"[.!?:]\s+", text):
+            for w in re.findall(r"[A-Za-z][A-Za-z'\u2019-]*", sentence)[1:]:
+                if w[0].isupper() and not w.isupper():
+                    out.add(w)
+    return out
+
+
+def title_case_words(project):
+    """{language: [keys]}: English words that look like Title Case. The kit's style is sentence case for
+    everything players see (docs/MAKING_GAMES.md); a lang file's "_names" lists names that keep their capitals,
+    and the game's title is always fine."""
+    out = {}
+    for code in project.languages:
+        if code.split("-")[0] != "en":
+            continue
+        words = project.strings.get(code, {})
+        names = [n for n in words.get("_names", []) if isinstance(n, str)]
+        names += sorted(_capitalised_in_sentences(words) | LANGUAGE_NAMES, key=len, reverse=True)
+        found = []
+        for key, value in words.items():
+            if key.startswith("_") or key == "title":
+                continue
+            texts = value if isinstance(value, list) else list(value.values()) if isinstance(value, dict) else [value]
+            if any(isinstance(x, str) and looks_title_case(x, names) for x in texts):
+                found.append(key)
+        if found:
+            out[code] = sorted(found)
+    return out
+
+
 KEY_PATTERNS = [
     re.compile(r"""(?:EduGame\.t|EduGame\.lines|\bt)\(\s*["']([A-Za-z0-9_.-]+)["']"""),
     re.compile(r"""data-t=["']([A-Za-z0-9_.-]+)["']"""),

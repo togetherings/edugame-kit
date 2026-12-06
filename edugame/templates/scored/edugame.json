@@ -7,12 +7,30 @@
   "icon": "icon.svg",
   "color": "#8a4b14",
   "scoring": {
-    "order": "desc",
-    "tiebreak": "seconds",
+    "fields": [
+      { "key": "right", "label": "score_label", "unit": "score_unit", "order": "desc", "min": 0, "max": 10, "total": "sum" },
+      { "key": "time", "label": "time_label", "source": "time", "order": "asc", "total": "sum" },
+      { "key": "plays", "label": "plays_label", "source": "plays" }
+    ],
+    "rank_by": ["right", "time"],
     "counts": "best",
-    "min": 0,
-    "max": 10
+    "boards": {
+      "label": "level_label",
+      "names": { "to-10": "level.to_10", "to-20": "level.to_20", "to-100": "level.to_100" },
+      "total": { "label": "all_levels", "count_label": "levels_passed" }
+    },
+    "grade": { "field": "right", "full": 10, "zero": 0 }
   },
+  "exclude": [
+    "README.md",
+    "CHANGELOG.md",
+    "CLAUDE.md",
+    "LICENSE",
+    "tests/*",
+    "screenshots/*",
+    "kolibri-screenshots/*",
+    "games-page-screenshots/*"
+  ],
   "authors": ["Your name"],
   "license": "CC-BY-4.0"
 }

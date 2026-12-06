@@ -8,22 +8,37 @@
 </head>
 <body>
   <main>
-    <section id="intro">
+    <!-- The levels: each is a scoreboard of its own, with the learner's best, a tick once passed, and "Next". -->
+    <section id="levels">
       <p data-t="intro"></p>
-      <p class="muted" id="best"></p>
-      <button type="button" id="start" data-t="start">Start</button>
+      <ol class="levels" id="level-list" data-t-attr="aria-label:levels_label"></ol>
     </section>
+
+    <!-- A round of ten sums. -->
     <section id="play" hidden>
-      <p class="question" id="question" aria-live="polite"></p>
+      <div class="bar">
+        <span class="muted" id="progress"></span>
+        <button type="button" class="quiet small" id="quit" data-t="levels_button">Levels</button>
+      </div>
+      <p class="question" id="question" tabindex="-1"></p>
       <form id="form" autocomplete="off">
         <input id="answer" type="number" inputmode="numeric" required aria-labelledby="question">
-        <button type="submit">OK</button>
+        <button type="submit" data-t="ok">OK</button>
       </form>
+      <p class="hint" id="hint"></p>
+      <p class="feedback" id="feedback" role="status"></p>
     </section>
+
+    <!-- The result: "Next level" only after a pass, "That's your best yet!" only when it beat an earlier one. -->
     <section id="done" hidden>
       <p class="result" id="result" role="status"></p>
+      <p id="pass-text"></p>
       <p id="new-best" data-t="new_best" hidden></p>
-      <button type="button" id="again" data-t="again">Play again</button>
+      <div class="buttons">
+        <button type="button" id="next-level" data-t="next_level" hidden>Next level</button>
+        <button type="button" id="again" data-t="again">Play again</button>
+        <button type="button" class="quiet" id="to-levels" data-t="levels_button">Levels</button>
+      </div>
     </section>
   </main>
   <!-- edugame-config.js and edugame.js are made by "edugame build"; keep these two lines. -->

@@ -40,12 +40,13 @@ its web page for you.
 
 ```bash
 pip install git+https://github.com/togetherings/edugame-kit
-edugame new my-game --type scored    # or --type saved; add --github for the GitHub workflows
+edugame new my-game --type scored    # or --type saved; add --github (and --repo owner/name) for GitHub
 edugame preview my-game              # play it in the test page
 edugame build my-game                # dist/my-game-0.1.0.zip
 edugame build my-game --all          # also the Sugarizer activity and, with libzim, the ZIM file
 edugame pages my-game -o site        # a GitHub Pages site for the game
 edugame kolibri-test my-game         # play it in a real Kolibri (needs kolibri and playwright)
+edugame games-page-test my-game      # play it on the Kolibri Games games page (needs kolibri-games and playwright)
 edugame bundle my-game               # a game with packages: a zip of zips for each language, for releases
 edugame menu my-game                 # a game with packages: a starter menu page for its website
 ```

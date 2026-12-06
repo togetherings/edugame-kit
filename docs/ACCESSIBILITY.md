@@ -79,7 +79,9 @@ The kit's styles give every page these, to use or to change:
 | `.eg-sr-only` | text that only screen readers read |
 
 ### Checks for your browser test
-`edugame.testing` has checks for Playwright tests (`pip install playwright`):
+`edugame.testing` has checks for Playwright tests (`pip install playwright`), and the parts of a browser test
+(the test page, the save, errors in the browser: see "Browser tests" in [MAKING_GAMES.md](MAKING_GAMES.md)).
+The starter's `tests/e2e_browser.py` uses them.
 
 ```python
 from edugame import testing

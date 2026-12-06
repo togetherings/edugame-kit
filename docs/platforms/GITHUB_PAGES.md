@@ -40,8 +40,17 @@ The kit publishes one of its own examples this way: Number Hunt, at
 
 The `.github` folder is never put in the game's zips.
 
-To keep `main` safe, import the ruleset [`docs/rulesets/protect-main.json`](../rulesets/README.md): changes then
-reach `main` through pull requests, and only when the Build workflow's **Checks passed** job passes.
+Put the site's address at the top of the game's README, where people look first: `edugame new --repo
+owner/name` writes a README that starts with **Play it** (the site) and **Download it for your school** (the
+latest release).
+
+Once, in the repository's **Settings** (the starter's README lists them too):
+
+- **General > Pull Requests:** tick **Automatically delete head branches**, so merged branches go away.
+- **Rules > Rulesets > New ruleset > Import a ruleset:** [`docs/rulesets/protect-main.json`](../rulesets/README.md).
+  Changes then reach `main` through pull requests, and only when the Build workflow's **Checks passed** job
+  passes. A pull request that changes only documents skips the slow checks and still passes, so the ruleset
+  never needs changing.
 
 ## A site with a menu (games with packages)
 
