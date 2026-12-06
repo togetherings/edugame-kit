@@ -50,7 +50,12 @@
       list.appendChild(li);
     });
     el("egMenuDone").textContent = t("kit.menu_done", { n: done, total: counted });
-    var more = site.languages.filter(function (l) { return l.packages > site.packages.length; });
+    // Other languages with more (a separate language, separate_languages in edugame.json, has packages of its own:
+    // never suggested for these, or the other way round)
+    var mine = site.languages.filter(function (l) { return l.code === site.language; })[0] || {};
+    var more = site.languages.filter(function (l) {
+      return l.packages > site.packages.length && !l.separate && !mine.separate;
+    });
     el("egMenuMore").hidden = !more.length;
     el("egMenuMore").textContent = t("kit.menu_more", { names: more.map(function (l) { return l.name; }).join(", ") });
   }
@@ -59,6 +64,6 @@
   // Home and End to the first and last, and 1-9 open the package with that number.
   EduGame.arrowNav(el("egMenuList"), ".eg-menu-item", { numbers: true, start: ".next" });
 
-  if (!site) { return; }                     // only on the website and in the offline copy
+  if (!site) { return; }                     // only on the website and in the standalone copy
   EduGame.ready().then(render);
 })();

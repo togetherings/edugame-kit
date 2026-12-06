@@ -61,9 +61,9 @@
  * Each page is one package (or the menu) in one language, at its own address.
  *
  *   EduGame.site()              null in a zip; on a site page {language, package, home, next, links,
- *                               languages: [{code, name, url, packages}], packages: [{id, title,
+ *                               languages: [{code, name, url, packages, separate}], packages: [{id, title,
  *                               description, url, config, done}]} (done: after ready(), once that
- *                               package's page called complete()). links: {release, code, offline}.
+ *                               package's page called complete()). links: {release, code, standalone}.
  *                               An element with data-eg="get" gets "Use it in your school". The header gets a link to the menu
  *                               (the word kit.menu), and Options changes language by going to
  *                               the same package (or the menu) in that language.
@@ -168,7 +168,7 @@
           "kit.get_kolibri": "**Kolibri**: upload it to a channel in Kolibri Studio",
           "kit.get_scorm": "**Moodle** and other learning systems: add it as a SCORM package",
           "kit.get_rachel": "**RACHEL**: unzip it into the modules folder",
-          "kit.get_offline": "To use it on a computer without the internet, download {file}, unzip it and open index.html.",
+          "kit.get_standalone": "To use it without Kolibri or the internet, download {file}, unzip it and open index.html.",
           "kit.get_code": "{link} is on GitHub.", "kit.get_code_link": "{game}'s code",
           "kit.menu_heading": "Lessons", "kit.menu_done": "{n} of {total} done", "kit.menu_next": "Next",
           "kit.menu_more": "More are ready in: {names}. Choose a language in Options.",
@@ -186,7 +186,7 @@
           "kit.get_kolibri": "**Kolibri** : importez-le dans une chaîne de Kolibri Studio",
           "kit.get_scorm": "**Moodle** et les autres plateformes d'apprentissage : ajoutez-le comme paquet SCORM",
           "kit.get_rachel": "**RACHEL** : décompressez-le dans le dossier des modules",
-          "kit.get_offline": "Pour l'utiliser sur un ordinateur sans internet, téléchargez {file}, décompressez-le et ouvrez index.html.",
+          "kit.get_standalone": "Pour l'utiliser sans Kolibri ni internet, téléchargez {file}, décompressez-le et ouvrez index.html.",
           "kit.get_code": "{link} est sur GitHub.", "kit.get_code_link": "Le code de {game}",
           "kit.menu_heading": "Leçons", "kit.menu_done": "{n} sur {total} terminées", "kit.menu_next": "Suivante",
           "kit.menu_more": "D'autres existent en : {names}. Choisissez une langue dans Options.",
@@ -204,7 +204,7 @@
           "kit.get_kolibri": "**Kolibri**: súbelo a un canal en Kolibri Studio",
           "kit.get_scorm": "**Moodle** y otras plataformas de aprendizaje: agrégalo como paquete SCORM",
           "kit.get_rachel": "**RACHEL**: descomprímelo en la carpeta de módulos",
-          "kit.get_offline": "Para usarlo en una computadora sin internet, descarga {file}, descomprímelo y abre index.html.",
+          "kit.get_standalone": "Para usarlo sin Kolibri ni internet, descarga {file}, descomprímelo y abre index.html.",
           "kit.get_code": "{link} está en GitHub.", "kit.get_code_link": "El código de {game}",
           "kit.menu_heading": "Lecciones", "kit.menu_done": "{n} de {total} terminadas", "kit.menu_next": "Siguiente",
           "kit.menu_more": "Hay más en: {names}. Elige un idioma en Opciones." },
@@ -218,7 +218,7 @@
           "kit.get_kolibri": "**Kolibri**: envie-o para um canal no Kolibri Studio",
           "kit.get_scorm": "**Moodle** e outras plataformas de aprendizagem: adicione-o como pacote SCORM",
           "kit.get_rachel": "**RACHEL**: descompacte-o na pasta de módulos",
-          "kit.get_offline": "Para usá-lo em um computador sem internet, baixe {file}, descompacte-o e abra index.html.",
+          "kit.get_standalone": "Para usá-lo sem o Kolibri nem a internet, baixe {file}, descompacte-o e abra index.html.",
           "kit.get_code": "{link} está no GitHub.", "kit.get_code_link": "O código de {game}",
           "kit.menu_heading": "Lições", "kit.menu_done": "{n} de {total} concluídas", "kit.menu_next": "Próxima",
           "kit.menu_more": "Há mais em: {names}. Escolha um idioma em Opções." }
@@ -869,7 +869,7 @@
   // (or the menu) in one language. config.site says where the other pages are.
   var SITE = config.site || null;
 
-  /** Go to another page of the site. In the one-page offline copy, pages are #addresses. */
+  /** Go to another page of the site. In the one-page standalone copy, pages are #addresses. */
   function goTo(url) {
     if (SITE && SITE.mode === "hash" && url.charAt(0) === "#") {
       if (location.hash === url) location.reload();
@@ -883,7 +883,7 @@
 
   /** "Use it in your school": the helper fills any element with data-eg="get" on a site's pages (a menu), in the
    *  current language: where to download the game (the latest release, as site.links.release), what the zips work
-   *  in, the offline copy (site.links.offline) and the game's code (site.links.code). Words: kit.get_*, which a
+   *  in, the standalone copy (site.links.standalone) and the game's code (site.links.code). Words: kit.get_*, which a
    *  game's lang/ files can replace. Without a release link (no --repo), the element is hidden. */
   function fillGetSections() {
     var boxes = document.querySelectorAll("[data-eg=get]");
@@ -918,7 +918,7 @@
         ul.appendChild(li);
       });
       box.appendChild(ul);
-      if (links.offline) box.appendChild(make("p", { text: t("kit.get_offline", { file: links.offline }) }));
+      if (links.standalone) box.appendChild(make("p", { text: t("kit.get_standalone", { file: links.standalone }) }));
       if (links.code) box.appendChild(linked("kit.get_code", links.code, { game: game }));
     }
   }

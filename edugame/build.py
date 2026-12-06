@@ -231,11 +231,20 @@ def read_zip(path, name):
 
 
 
-def variants(project, package=None, languages=None, each_language=False):
-    """The builds to make: every package (or the one asked for), each in every language or one at a time."""
+def variants(project, package=None, languages=None, each_language=False, together=False):
+    """The builds to make: every package (or the one asked for), each in every language or one at a time.
+    together: for the all-languages bundle, without the separate languages (a package only in those is left out)."""
     pkgs = [package] if package else ([p["id"] for p in project.packages()] or [None])
     out = []
     for pkg in pkgs:
+        if together and pkg and project.separate_languages:
+            own = project.package_languages(next(p for p in project.packages() if p["id"] == pkg))
+            keep = [c for c in own if c not in project.separate_languages and (not languages or c in languages)]
+            if not keep:
+                continue
+            v = project.variant(pkg, keep if len(keep) < len(own) else languages)
+            out.append(v)
+            continue
         v = project.variant(pkg, languages)
         if each_language:
             for code in v.languages:
@@ -252,14 +261,16 @@ def build_bundles(project, out_dir, languages=None):
     release has a few files however many packages there are. A learning system still needs each package's own
     zip, so a bundle holds them as they are (stored, not compressed again):
 
-      <game>-all-languages-<version>.zip    each package's zip with every language
+      <game>-all-languages-<version>.zip    each package's zip with every language (but the separate languages)
       <game>-<language>-<version>.zip       each package's zip in that language, for the packages that have it
+
+(and cli's bundle adds <game>-standalone-<version>.zip, the site's standalone copy, when there's a menu page).
 
     Each bundle has a README.txt listing its zips. Returns the paths made."""
     import tempfile
     work = tempfile.mkdtemp(prefix="edugame-bundle-")
     try:
-        groups = [("all-languages", "every language", variants(project, languages=languages))]
+        groups = [("all-languages", "every language", variants(project, languages=languages, together=True))]
         by_language = {}
         for v in variants(project, languages=languages, each_language=True):
             by_language.setdefault(v.language, []).append(v)

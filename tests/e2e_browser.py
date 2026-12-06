@@ -5,7 +5,7 @@ Plays the example games in Chromium, the way each platform runs them:
 * in the test page as a website (RACHEL, Kiwix: saves in the browser)
 * in French, with ?lang=fr, and with the kit's Options panel
 * on the Kolibri Games games page (when kolibri-games is installed)
-* as a site of pages with a menu (edugame pages with pages.menu), and its offline copy from a folder
+* as a site of pages with a menu (edugame pages with pages.menu), and its standalone copy from a folder
 
     python -m tests.e2e_browser [--screenshots DIR]
 
@@ -347,7 +347,7 @@ def check_pages_counting(browser, shots):
 
 def check_site(browser, shots):
     """A game with packages and a menu: each page at its own address, Options going to the other language's page,
-    the header's link back to the menu, and the offline copy opened from a folder (file://)."""
+    the header's link back to the menu, and the standalone copy opened from a folder (file://)."""
     import functools
     import shutil
     import zipfile
@@ -357,7 +357,7 @@ def check_site(browser, shots):
     from tests.test_site import with_menu
 
     work = tempfile.mkdtemp(prefix="edugame-site-")
-    p = projects.load(with_menu(__import__("pathlib").Path(work), offline="all-lessons"))
+    p = projects.load(with_menu(__import__("pathlib").Path(work)))
     pages.build_pages(p, os.path.join(work, "root", "game"))
 
     class Quiet(SimpleHTTPRequestHandler):
@@ -400,9 +400,9 @@ def check_site(browser, shots):
         page.wait_for_url("**/game/fr/")
         context.close()
 
-        # The offline copy, from a folder: one page, every page at a #address.
-        folder = os.path.join(work, "offline")
-        zipfile.ZipFile(pages.offline_zip(p, work)).extractall(folder)
+        # The standalone copy, from a folder: one page, every page at a #address.
+        folder = os.path.join(work, "standalone")
+        zipfile.ZipFile(pages.standalone_zip(p, work)).extractall(folder)
         context = browser.new_context(locale="en-US")
         page = context.new_page()
         page.on("pageerror", lambda e: errors.append(str(e)))
@@ -464,7 +464,7 @@ def check_starter_menu(browser, shots):
         get = page.locator("[data-eg=get]")
         assert get.locator("h2").inner_text() == "L'utiliser dans votre école"
         assert get.locator("a").first.get_attribute("href") == "https://github.com/owner/game/releases/latest"
-        assert "my-game-all-0.1.0.zip" in get.inner_text()
+        assert "my-game-standalone-0.1.0.zip" in get.inner_text() and "sans Kolibri" in get.inner_text()
         items.first.click()
         page.wait_for_url("**/game/fr/lesson-01/")
         page.wait_for_function("window.EduGame && EduGame.site()")

@@ -31,6 +31,7 @@ edugame.json::
       "content": ["words", "maps"],      folders of content JSON, loaded when needed
       "exclude": ["tools/*", "docs/*"],  files in the folder that aren't part of the game
       "packages": [...], "package_files": [...],      several zips from one folder (see packages())
+      "separate_languages": ["en-gallium"],          languages with packages of their own (see below)
       "authors": ["..."], "license": "MIT"
     }
 
@@ -42,6 +43,11 @@ Packages: a game can be built as several zips, each with part of its content
       {"id": "lesson-01", "title": "package.lesson_01", "files": ["lessons/01/*"],
        "config": {"lesson": "01"}, "languages": ["en", "fr"]}
     ]
+
+A package without "languages" is in every language of the game except the
+separate languages: those are only in the packages that list them, and the
+all-languages bundle leaves them out (LIT's Gallium keyboard has lessons of its
+own, so its lessons get their own bundle and the other lessons never offer it).
 
 A package's title and description are words in lang/; its config reaches the
 game as EduGame.config.package.config. Every package is the same game (the
@@ -120,6 +126,7 @@ class Project(object):
         self.color = data.get("color", "#3b6e8f")
         self.authors = data.get("authors", [])
         self.license = data.get("license", "")
+        self.separate_languages = [c for c in data.get("separate_languages", []) if c in self.languages]
 
     def text(self, key, language=None, default=""):
         """A word, as text: in ``language`` (or the default), then its base language, then the default."""
@@ -144,6 +151,12 @@ class Project(object):
         """The game's packages ([] when it's built as one zip)."""
         return self.data.get("packages", [])
 
+    def package_languages(self, pkg):
+        """The languages a package is in: its own "languages", or every language of the game but the separate ones."""
+        if pkg.get("languages"):
+            return [c for c in pkg["languages"] if c in self.languages]
+        return [c for c in self.languages if c not in self.separate_languages]
+
     def variant(self, package=None, languages=None):
         """This game as one package and/or in some of its languages (the first is the default)."""
         data = copy.deepcopy(self.data)
@@ -153,8 +166,7 @@ class Project(object):
             if pkg is None:
                 raise ProjectError(["There's no package '%s' (packages: %s)." % (
                     package, ", ".join(p["id"] for p in self.packages()) or "none")])
-            if pkg.get("languages"):
-                data["languages"] = [c for c in pkg["languages"] if c in self.languages]
+            data["languages"] = self.package_languages(pkg)
         if languages:
             unknown = [c for c in languages if c not in self.languages]
             if unknown:
@@ -334,6 +346,14 @@ def load(folder):
     if not isinstance(languages, list) or not languages or not all(isinstance(c, str) and LANG_RE.match(c) for c in languages):
         problems.append("languages must list language codes like 'en' or 'pt-BR', the default first.")
         languages = []
+    separate = data.get("separate_languages", [])
+    if not isinstance(separate, list) or not all(isinstance(c, str) and c in (languages or []) for c in separate):
+        problems.append("separate_languages must list some of the game's languages, like [\"en-gallium\"].")
+    elif languages and languages[0] in separate:
+        problems.append("separate_languages can't hold the default language (%s): every package is in it." % languages[0])
+    elif separate and not any(set(p.get("languages") or []) & set(separate)
+                              for p in data.get("packages", []) if isinstance(p, dict)):
+        problems.append("separate_languages: no package lists %s in its \"languages\"." % ", ".join(separate))
     if data.get("type") == "scored":
         if "scoring" not in data:
             problems.append("Scored Games need a scoring section (is a lower or higher score better?).")
@@ -462,11 +482,11 @@ def _check_more(data, folder, problems, languages):
             problems.append("%s.config must be an object." % where)
 
 
-MENU_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
 
 
 def _check_pages(data, folder, problems):
-    """The pages section: {"goatcounter": "code", "menu": {"page": "menu.html", "files": [...], "offline": "all-lessons"}}."""
+    """The pages section: {"goatcounter": "code", "menu": {"page": "menu.html", "files": [...]}}. (pages.menu.offline,
+    which named the standalone copy before 0.3.12, is still allowed: the copy is always <game>-standalone-<version>.zip.)"""
     cfg = data.get("pages", {})
     if not isinstance(cfg, dict) or not isinstance(cfg.get("goatcounter", ""), str) \
             or [k for k in cfg if k not in ("goatcounter", "menu")]:
@@ -476,7 +496,7 @@ def _check_pages(data, folder, problems):
     if menu is None:
         return
     if not isinstance(menu, dict) or [k for k in menu if k not in ("page", "files", "offline")]:
-        problems.append('pages.menu must be like {"page": "menu.html", "files": ["js/menu.js"], "offline": "all-lessons"}.')
+        problems.append('pages.menu must be like {"page": "menu.html", "files": ["js/menu.js"]}.')
         return
     if not data.get("packages"):
         problems.append("pages.menu is for games with packages: the menu lists them.")
@@ -494,8 +514,6 @@ def _check_pages(data, folder, problems):
     files = menu.get("files", [])
     if not isinstance(files, list) or not all(isinstance(x, str) for x in files):
         problems.append('pages.menu.files must list file patterns only the menu uses, like ["js/menu.js"].')
-    if "offline" in menu and not (isinstance(menu["offline"], str) and MENU_NAME_RE.match(menu["offline"])):
-        problems.append('pages.menu.offline names the offline copy\'s zip, like "all-lessons" (lower-case letters, digits and -).')
 
 
 def missing_strings(project):

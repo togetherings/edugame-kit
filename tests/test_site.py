@@ -70,8 +70,8 @@ def test_each_package_in_each_language_has_its_own_address(tmp_path):
     assert menu["site"]["packages"][0] == {"id": "lesson-01", "title": "Lesson one", "description": p.text("description"),
                                            "url": "../en/lesson-01/", "config": {"lesson": "01"}}
     assert menu["site"]["languages"] == [
-        {"code": "en", "name": "English", "url": "../en/", "packages": 1},
-        {"code": "fr", "name": "Français", "url": "../fr/", "packages": 2}]
+        {"code": "en", "name": "English", "url": "../en/", "packages": 1, "separate": False},
+        {"code": "fr", "name": "Français", "url": "../fr/", "packages": 2, "separate": False}]
 
     one = config_of(os.path.join(site, "fr", "lesson-01", "edugame-config.js"))["site"]
     assert one["home"] == "../../fr/" and one["next"] == "../../fr/lesson-02/" and one["package"] == "lesson-01"
@@ -123,10 +123,11 @@ def test_counting_is_on_every_page_but_the_redirects(tmp_path):
         assert "goatcounter" not in f.read()
 
 
-def test_offline_copy_is_one_page_with_every_page_at_an_address(tmp_path):
-    p = projects.load(with_menu(tmp_path, offline="all-lessons"))
-    path = pages.offline_zip(p, str(tmp_path / "out"))
-    assert os.path.basename(path) == "my-game-all-lessons-0.1.0.zip"
+def test_standalone_copy_is_one_page_with_every_page_at_an_address(tmp_path):
+    p = projects.load(with_menu(tmp_path))
+    path = pages.standalone_zip(p, str(tmp_path / "out"))
+    assert os.path.basename(path) == "my-game-standalone-0.1.0.zip"
+    assert pages.offline_zip is pages.standalone_zip                 # the name before 0.3.12
     z = zipfile.ZipFile(path)
     names = z.namelist()
     for name in ("index.html", "README.txt", "edugame.js", "site/pages.js", "site/router.js", "js/menu.js",
@@ -142,19 +143,78 @@ def test_offline_copy_is_one_page_with_every_page_at_an_address(tmp_path):
     assert cfg["package"]["id"] == "lesson-01"
 
 
-def test_bundle_makes_the_offline_copy_too(tmp_path, capsys):
-    folder = with_menu(tmp_path, offline="all-lessons")
+def test_bundle_makes_the_standalone_copy_too(tmp_path, capsys):
+    folder = with_menu(tmp_path, offline="all-lessons")              # the old setting: still allowed, and the name is fixed
     out = str(tmp_path / "bundles")
     cli.main(["bundle", folder, "-o", out])
-    assert sorted(os.listdir(out)) == ["my-game-all-languages-0.1.0.zip", "my-game-all-lessons-0.1.0.zip",
-                                       "my-game-en-0.1.0.zip", "my-game-fr-0.1.0.zip"]
+    assert sorted(os.listdir(out)) == ["my-game-all-languages-0.1.0.zip", "my-game-en-0.1.0.zip",
+                                       "my-game-fr-0.1.0.zip", "my-game-standalone-0.1.0.zip"]
+
+
+def separate(tmp_path):
+    """The packaged game with a third language, fr-CA, that has a package of its own (lesson-03)."""
+    folder = with_menu(tmp_path)
+    for code in ("fr-CA",):
+        with open(os.path.join(folder, "lang", code + ".json"), "w", encoding="utf-8") as f:
+            json.dump({"_language": {"name": "Fran\u00e7ais (Canada)", "dir": "ltr"}}, f)
+    os.makedirs(os.path.join(folder, "lessons", "03"), exist_ok=True)
+    with open(os.path.join(folder, "lessons", "03", "fr-CA.json"), "w", encoding="utf-8") as f:
+        json.dump({"title": "Trois"}, f)
+
+    def change(d):
+        d["languages"].append("fr-CA")
+        d["separate_languages"] = ["fr-CA"]
+        d["packages"].append({"id": "lesson-03", "title": "Lesson 3", "files": ["lessons/03/*"],
+                              "config": {"lesson": "03"}, "languages": ["fr-CA"]})
+    edit(folder, change)
+    return folder
+
+
+def test_a_separate_language_has_its_own_packages_and_bundle(tmp_path, capsys):
+    folder = separate(tmp_path)
+    p = projects.load(folder)
+    assert [p.package_languages(x) for x in p.packages()] == [["en", "fr"], ["fr"], ["fr-CA"]]
+    out = str(tmp_path / "bundles")
+    cli.main(["bundle", folder, "-o", out])
+    assert sorted(os.listdir(out)) == ["my-game-all-languages-0.1.0.zip", "my-game-en-0.1.0.zip",
+                                       "my-game-fr-0.1.0.zip", "my-game-fr-CA-0.1.0.zip", "my-game-standalone-0.1.0.zip"]
+    together = zipfile.ZipFile(os.path.join(out, "my-game-all-languages-0.1.0.zip")).namelist()
+    assert not [n for n in together if "lesson-03" in n], together
+    own = zipfile.ZipFile(os.path.join(out, "my-game-fr-CA-0.1.0.zip")).namelist()
+    assert [n for n in own if n.endswith(".zip")] == ["my-game-lesson-03-fr-CA-0.1.0.zip"], own
+    site = str(tmp_path / "site")
+    pages.build_pages(p, site)
+    made = json.load(open(os.path.join(site, "site.json")))["pages"]
+    assert "fr-ca/lesson-03/" in made and "fr-ca/lesson-01/" not in made and "fr/lesson-03/" not in made
+    langs = config_of(os.path.join(site, "fr", "edugame-config.js"))["site"]["languages"]
+    assert [(l["code"], l["separate"]) for l in langs] == [("en", False), ("fr", False), ("fr-CA", True)]
+
+
+def test_separate_languages_are_checked(tmp_path):
+    folder = separate(tmp_path)
+    for bad, says in [(["de"], "some of the game's languages"), (["en"], "the default language"),
+                      ("fr-CA", "some of the game's languages")]:
+        edit(folder, lambda d: d.update(separate_languages=bad))
+        try:
+            projects.load(folder)
+            assert False, bad
+        except projects.ProjectError as e:
+            assert any(says in x for x in e.problems), (bad, e.problems)
+    def unlisted(d):
+        d["separate_languages"] = ["fr-CA"]
+        del d["packages"][2]["languages"]
+    edit(folder, unlisted)
+    try:
+        projects.load(folder)
+        assert False
+    except projects.ProjectError as e:
+        assert any("no package lists fr-CA" in x for x in e.problems), e.problems
 
 
 def test_menu_settings_are_checked(tmp_path):
     folder = with_menu(tmp_path)
     for bad, says in [({"page": "menus/menu.html"}, "top of the game folder"),
                       ({"page": "nothere.html"}, "isn't in the game folder"),
-                      ({"page": "menu.html", "offline": "All Lessons"}, "pages.menu.offline"),
                       ({"page": "menu.html", "colour": "red"}, "pages.menu must be like")]:
         edit(folder, lambda d: d.update(pages={"menu": bad}))
         try:
@@ -188,12 +248,12 @@ def test_a_site_built_inside_the_game_never_ends_up_in_its_pages(tmp_path):
 
 
 def test_links_to_the_release_and_the_code_with_a_repo(tmp_path):
-    p = projects.load(with_menu(tmp_path, offline="all-lessons"))
+    p = projects.load(with_menu(tmp_path))
     site = str(tmp_path / "site")
     pages.build_pages(p, site, repo="owner/game")
     links = config_of(os.path.join(site, "en", "edugame-config.js"))["site"]["links"]
     assert links == {"release": "https://github.com/owner/game/releases/latest", "code": "https://github.com/owner/game",
-                     "offline": "my-game-all-lessons-0.1.0.zip"}
+                     "standalone": "my-game-standalone-0.1.0.zip", "offline": "my-game-standalone-0.1.0.zip"}
     pages.build_pages(p, site)
     assert config_of(os.path.join(site, "en", "edugame-config.js"))["site"]["links"]["release"] is None
 
@@ -204,7 +264,7 @@ def test_the_starter_menu(tmp_path, capsys):
     for name in ("menu.html", "menu/menu.js", "menu/menu.css"):
         assert os.path.exists(os.path.join(folder, name)), name
     p = projects.load(folder)
-    assert p.menu == {"page": "menu.html", "files": ["menu/*"], "offline": "all"}
+    assert p.menu == {"page": "menu.html", "files": ["menu/*"]}
     for path in build.build_all(p, str(tmp_path / "dist")):
         assert not [n for n in zipfile.ZipFile(path).namelist() if n.startswith("menu")]
     site = str(tmp_path / "site")

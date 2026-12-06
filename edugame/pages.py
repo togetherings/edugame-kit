@@ -29,9 +29,10 @@ its own address, and the game's menu for each language.
       en-gb/lesson-03/      the same package in British English
       play/lesson-03/       old addresses: go to the new one
 
-The same pages also come as one offline copy (``offline_zip``): a single
-index.html that shows each page at #en/lesson-03, since pages opened from a
-folder (file://) can't share a save in every browser.
+The same pages also come as one standalone copy (``standalone_zip``,
+<game>-standalone-<version>.zip): a single index.html that shows each page at
+#en/lesson-03, to use without Kolibri or the internet, since pages opened from
+a folder (file://) can't share a save in every browser.
 """
 import json
 import os
@@ -248,7 +249,7 @@ def site_plan(project, languages=None):
     unknown = [c for c in codes if c not in project.languages]
     if unknown:
         raise ValueError("This game isn't in %s (it's in %s)." % (", ".join(unknown), ", ".join(project.languages)))
-    return [(code, [p for p in project.packages() if not p.get("languages") or code in p["languages"]]) for code in codes]
+    return [(code, [p for p in project.packages() if code in project.package_languages(p)]) for code in codes]
 
 
 def _page_path(code, pkg=None):
@@ -256,10 +257,12 @@ def _page_path(code, pkg=None):
 
 
 def site_links(project, repo=None):
-    """Where to get the game: the latest release and the code on GitHub (with --repo), and the offline copy's file."""
+    """Where to get the game: the latest release and the code on GitHub (with --repo), and the standalone copy's file.
+    (links.offline is the same file, for menus written before 0.3.12.)"""
     base = "https://github.com/%s" % repo if repo else None
+    standalone = standalone_name(project) if project.menu and project.packages() else None
     return {"release": base + "/releases/latest" if base else None, "code": base,
-            "offline": offline_name(project) if project.menu and project.menu.get("offline") else None}
+            "standalone": standalone, "offline": standalone}
 
 
 def site_config(project, plan, code, pkg, mode, repo=None):
@@ -276,7 +279,7 @@ def site_config(project, plan, code, pkg, mode, repo=None):
     for other, pkgs in plan:
         same = pkg and next((p for p in pkgs if p["id"] == pkg["id"]), None)
         langs.append({"code": other, "name": _language_name(project, other), "url": url(other, same),
-                      "packages": len(pkgs)})
+                      "packages": len(pkgs), "separate": other in project.separate_languages})
     listed = []
     for p in mine:
         v = project.variant(p["id"], [code])
@@ -409,12 +412,12 @@ def _script_src(html, name, new):
     return out
 
 
-def offline_name(project):
-    return "%s-%s-%s.zip" % (project.slug, project.menu.get("offline") or "all", project.version)
+def standalone_name(project):
+    return "%s-standalone-%s.zip" % (project.slug, project.version)
 
 
-def offline_entries(project, languages=None, repo=None):
-    """The offline copy: [(name, bytes)]. One index.html shows every page, chosen by #address:
+def standalone_entries(project, languages=None, repo=None):
+    """The standalone copy: [(name, bytes)]. One index.html shows every page, chosen by #address:
     #en (the menu in English), #en/lesson-03 (a package). Every page's files are in one folder."""
     plan = site_plan(project, languages)
     files = {}
@@ -461,7 +464,7 @@ def offline_entries(project, languages=None, repo=None):
   document.write(page);
 })();
 """
-    out.append(("site/pages.js", ("/* Made by EduGame Kit: every page of the offline copy. */\nwindow.EDUGAME_SITE = %s;\n"
+    out.append(("site/pages.js", ("/* Made by EduGame Kit: every page of the standalone copy. */\nwindow.EDUGAME_SITE = %s;\n"
                                   % json.dumps(data, ensure_ascii=False)).encode("utf-8")))
     out.append(("site/router.js", router.encode("utf-8")))
     index = """<!doctype html>
@@ -486,7 +489,11 @@ def offline_entries(project, languages=None, repo=None):
     return out
 
 
-def offline_zip(project, out_dir, languages=None, repo=None):
-    """<game>-<offline>-<version>.zip, the offline copy of the site. Returns its path."""
-    path = os.path.join(out_dir, offline_name(project))
-    return build._write_zip(path, offline_entries(project, languages, repo))
+def standalone_zip(project, out_dir, languages=None, repo=None):
+    """<game>-standalone-<version>.zip, the standalone copy of the site. Returns its path."""
+    path = os.path.join(out_dir, standalone_name(project))
+    return build._write_zip(path, standalone_entries(project, languages, repo))
+
+
+# The names before 0.3.12 (a game's own tests may use them)
+offline_name, offline_entries, offline_zip = standalone_name, standalone_entries, standalone_zip
