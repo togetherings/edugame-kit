@@ -64,7 +64,7 @@
  *                               languages: [{code, name, url, packages, separate}], packages: [{id, title,
  *                               description, url, config, done}]} (done: after ready(), once that
  *                               package's page called complete()). links: {release, code, standalone}.
- *                               An element with data-eg="get" gets "Use it in your school". The header gets a link to the menu
+ *                               An element with data-eg="get" gets "Download {game}". The header gets a link to the menu
  *                               (the word kit.menu), and Options changes language by going to
  *                               the same package (or the menu) in that language.
  *
@@ -157,14 +157,26 @@
 
   // The kit's own words (the Options button and panel). A game's lang/ files can
   // replace any of them by using the same key.
+  // Agreed names: words with one name in each language, which translators don't word their own way and which keep
+  // their capitals (docs/LANGUAGES.md, "Names"). English lists them in groups; each other language gives its name for
+  // the English one, or nothing when it's the same. A game's "_names" in lang/ adds to these and can change them.
+  // Plain JSON between the markers: edugame check and edugame review read it.
+  var KIT_NAMES = /* <names> */{
+    "en": {"Keys": ["Enter", "Return", "Space", "Tab", "Shift", "Ctrl", "Control", "Alt", "Option", "Cmd", "Command", "Esc", "Escape", "Backspace", "Delete", "Del", "Insert", "Home", "End", "Page Up", "Page Down", "PgUp", "PgDn", "Arrows", "Arrow", "Caps Lock", "AltGr", "Fn"], "Languages": ["English", "French", "Spanish", "Portuguese", "Krio", "Arabic", "Swahili", "Kiswahili", "German", "Italian", "Chinese", "Japanese", "Korean", "Hindi", "Bengali", "Russian", "Latin"], "Keyboards": ["Gallium"], "Games and apps": ["EduGame Kit", "Kolibri", "Kolibri Games", "Moodle", "RACHEL", "LIT", "SINGE", "WICK", "FLAME", "Sparkle", "BoBo Na Mi", "Plenty Heaps"]},
+    "fr": {"Enter": "Entrée", "Space": "Espace", "Shift": "Maj", "Esc": "Échap", "Escape": "Échap", "Backspace": "Retour arrière", "Delete": "Suppr", "Home": "Début", "End": "Fin", "Page Up": "Page préc.", "Page Down": "Page suiv.", "Arrows": "Flèches", "Arrow": "Flèche", "Caps Lock": "Verr. maj", "English": "anglais", "French": "français", "Spanish": "espagnol", "Portuguese": "portugais", "Krio": "krio", "Arabic": "arabe", "Swahili": "swahili", "Kiswahili": "kiswahili", "German": "allemand", "Italian": "italien", "Chinese": "chinois", "Japanese": "japonais", "Korean": "coréen", "Hindi": "hindi", "Bengali": "bengali", "Russian": "russe", "Latin": "latin"},
+    "es": {"Space": "Espacio", "Backspace": "Retroceso", "Delete": "Supr", "Home": "Inicio", "End": "Fin", "Page Up": "Re Pág", "Page Down": "Av Pág", "Arrows": "Flechas", "Arrow": "Flecha", "Caps Lock": "Bloq Mayús", "English": "inglés", "French": "francés", "Spanish": "español", "Portuguese": "portugués", "Krio": "krio", "Arabic": "árabe", "Swahili": "suajili", "Kiswahili": "kiswahili", "German": "alemán", "Italian": "italiano", "Chinese": "chino", "Japanese": "japonés", "Korean": "coreano", "Hindi": "hindi", "Bengali": "bengalí", "Russian": "ruso", "Latin": "latín"},
+    "pt": {"Space": "Espaço", "Backspace": "Retrocesso", "Arrows": "Setas", "Arrow": "Seta", "English": "inglês", "French": "francês", "Spanish": "espanhol", "Portuguese": "português", "Krio": "krio", "Arabic": "árabe", "Swahili": "suaíli", "Kiswahili": "kiswahili", "German": "alemão", "Italian": "italiano", "Chinese": "chinês", "Japanese": "japonês", "Korean": "coreano", "Hindi": "híndi", "Bengali": "bengali", "Russian": "russo", "Latin": "latim"}
+  }/* </names> */;
+
   var KIT_WORDS = {
     en: { "kit.keys_button": "Keyboard keys", "kit.keys_title": "Keyboard", "kit.keys_help": "? /", "kit.keys_help_does": "This list", "kit.keys_close": "Close",
+          "kit.about": "About", "kit.about_title": "About {game}", "kit.about_credits": "Credits", "kit.about_version": "Version {version}", "kit.about_license": "License: {license}", "kit.about_authors": "Made by {authors}", "kit.about_kit": "Made with {link}.", "kit.about_more": "More games", "kit.about_more_where": "Each is on the web and can be added to Kolibri, Moodle and RACHEL:", "kit.text_size": "Text size", "kit.text_normal": "Normal", "kit.text_larger": "Larger", "kit.text_largest": "Largest", "kit.game.lit": "Learn to touch type, one lesson at a time.", "kit.game.singe": "Find regions, capitals, and flags on maps.", "kit.game.wick": "Learn to read a clock with hands, one step at a time.", "kit.game.flame": "Learn to read music and play what you read.", "kit.game.sparkle": "Guess the hidden word from letter clues: a new word every day.", "kit.game.bobo-na-mi": "Push Krio words to change the rules, then reach the flag.", "kit.game.plenty-heaps": "Grow crops on heaps, sell your harvest, and get to know a seaside village.",
           "kit.help": "Help", "kit.help_auto": "Until I know it", "kit.help_on": "Always", "kit.help_off": "Never",
           "kit.options": "Options", "kit.options_title": "Options", "kit.appearance": "Appearance",
           "kit.theme_light": "Light", "kit.theme_dark": "Dark", "kit.theme_auto": "Auto",
           "kit.theme_auto_hint": "(follows this device's light or dark setting)", "kit.language": "Language",
           "kit.apply": "Apply", "kit.back": "Back", "kit.menu": "Menu",
-          "kit.get_title": "Use it in your school",
+          "kit.get_title": "Download {game}",
           "kit.get_download": "Download {game} from the {link}. The same zip works in:", "kit.get_download_link": "latest release",
           "kit.get_kolibri": "**Kolibri**: upload it to a channel in Kolibri Studio",
           "kit.get_scorm": "**Moodle** and other learning systems: add it as a SCORM package",
@@ -175,15 +187,16 @@
           "kit.menu_more": "More are ready in: {names}. Choose a language in Options.",
           "kit.save_problem_title": "Your progress couldn't be loaded",
           "kit.save_unreadable": "Your saved progress is damaged, so this game can't read it. It's kept as it is until you choose to start over.",
-          "kit.save_newer": "Your progress was saved by a newer version of this game. Play it on a device that has the newer version, or ask your teacher to update it.",
+          "kit.save_newer": "Your progress was saved by a newer version of this game. Play it on a device that has the newer version, or ask whoever looks after this one to update it.",
           "kit.save_play_without": "Play without saving", "kit.save_start_over": "Start over" },
     fr: { "kit.keys_button": "Touches du clavier", "kit.keys_title": "Clavier", "kit.keys_help": "? /", "kit.keys_help_does": "Cette liste", "kit.keys_close": "Fermer",
+          "kit.about": "À propos", "kit.about_title": "À propos de {game}", "kit.about_credits": "Crédits", "kit.about_version": "Version {version}", "kit.about_license": "Licence : {license}", "kit.about_authors": "Créé par {authors}", "kit.about_kit": "Fait avec {link}.", "kit.about_more": "D'autres jeux", "kit.about_more_where": "Chacun est sur le web et peut être ajouté à Kolibri, Moodle et RACHEL :", "kit.text_size": "Taille du texte", "kit.text_normal": "Normale", "kit.text_larger": "Plus grande", "kit.text_largest": "La plus grande", "kit.game.lit": "Apprends à taper sans regarder, une leçon à la fois.", "kit.game.singe": "Trouve des régions, des capitales et des drapeaux sur des cartes.", "kit.game.wick": "Apprends à lire l'heure sur une horloge à aiguilles, pas à pas.", "kit.game.flame": "Apprends à lire la musique et joue ce que tu lis.", "kit.game.sparkle": "Trouve le mot caché grâce aux indices des lettres : un nouveau mot chaque jour.", "kit.game.bobo-na-mi": "Pousse des mots en krio pour changer les règles, puis atteins le drapeau.", "kit.game.plenty-heaps": "Cultive sur des buttes, vends ta récolte et fais connaissance avec un village au bord de la mer.",
           "kit.help": "Aide", "kit.help_auto": "Tant que je ne le connais pas", "kit.help_on": "Toujours", "kit.help_off": "Jamais",
           "kit.options": "Options", "kit.options_title": "Options", "kit.appearance": "Apparence",
           "kit.theme_light": "Clair", "kit.theme_dark": "Sombre", "kit.theme_auto": "Auto",
           "kit.theme_auto_hint": "(suit le réglage clair ou sombre de cet appareil)", "kit.language": "Langue",
           "kit.apply": "Appliquer", "kit.back": "Retour", "kit.menu": "Menu",
-          "kit.get_title": "L'utiliser dans votre école",
+          "kit.get_title": "Télécharger {game}",
           "kit.get_download": "Téléchargez {game} depuis la {link}. Le même zip fonctionne dans :", "kit.get_download_link": "dernière version",
           "kit.get_kolibri": "**Kolibri** : importez-le dans une chaîne de Kolibri Studio",
           "kit.get_scorm": "**Moodle** et les autres plateformes d'apprentissage : ajoutez-le comme paquet SCORM",
@@ -194,15 +207,16 @@
           "kit.menu_more": "D'autres existent en : {names}. Choisissez une langue dans Options.",
           "kit.save_problem_title": "Ta progression n'a pas pu être chargée",
           "kit.save_unreadable": "Ta progression enregistrée est abîmée, alors ce jeu ne peut pas la lire. Elle est gardée telle quelle jusqu'à ce que tu choisisses de recommencer.",
-          "kit.save_newer": "Ta progression a été enregistrée par une version plus récente de ce jeu. Joue sur un appareil qui a la nouvelle version, ou demande à ton enseignant de le mettre à jour.",
+          "kit.save_newer": "Ta progression a été enregistrée par une version plus récente de ce jeu. Joue sur un appareil qui a la nouvelle version, ou demande à la personne qui s'occupe de celui-ci de le mettre à jour.",
           "kit.save_play_without": "Jouer sans enregistrer", "kit.save_start_over": "Recommencer" },
     es: { "kit.keys_button": "Teclas del teclado", "kit.keys_title": "Teclado", "kit.keys_help": "? /", "kit.keys_help_does": "Esta lista", "kit.keys_close": "Cerrar",
+          "kit.about": "Acerca de", "kit.about_title": "Acerca de {game}", "kit.about_credits": "Créditos", "kit.about_version": "Versión {version}", "kit.about_license": "Licencia: {license}", "kit.about_authors": "Hecho por {authors}", "kit.about_kit": "Hecho con {link}.", "kit.about_more": "Más juegos", "kit.about_more_where": "Cada uno está en la web y se puede agregar a Kolibri, Moodle y RACHEL:", "kit.text_size": "Tamaño del texto", "kit.text_normal": "Normal", "kit.text_larger": "Más grande", "kit.text_largest": "El más grande", "kit.game.lit": "Aprende a escribir sin mirar, una lección a la vez.", "kit.game.singe": "Encuentra regiones, capitales y banderas en mapas.", "kit.game.wick": "Aprende a leer un reloj de agujas, paso a paso.", "kit.game.flame": "Aprende a leer música y toca lo que lees.", "kit.game.sparkle": "Adivina la palabra oculta con pistas de letras: una palabra nueva cada día.", "kit.game.bobo-na-mi": "Empuja palabras en krio para cambiar las reglas y llega a la bandera.", "kit.game.plenty-heaps": "Cultiva en montículos, vende tu cosecha y conoce un pueblo junto al mar.",
           "kit.help": "Ayuda", "kit.help_auto": "Hasta que lo sepa", "kit.help_on": "Siempre", "kit.help_off": "Nunca",
           "kit.options": "Opciones", "kit.options_title": "Opciones", "kit.appearance": "Apariencia",
           "kit.theme_light": "Claro", "kit.theme_dark": "Oscuro", "kit.theme_auto": "Automático",
           "kit.theme_auto_hint": "(sigue el ajuste claro u oscuro de este dispositivo)", "kit.language": "Idioma",
           "kit.apply": "Aplicar", "kit.back": "Volver", "kit.menu": "Menú",
-          "kit.get_title": "Úsalo en tu escuela",
+          "kit.get_title": "Descargar {game}",
           "kit.get_download": "Descarga {game} desde la {link}. El mismo zip funciona en:", "kit.get_download_link": "versión más reciente",
           "kit.get_kolibri": "**Kolibri**: súbelo a un canal en Kolibri Studio",
           "kit.get_scorm": "**Moodle** y otras plataformas de aprendizaje: agrégalo como paquete SCORM",
@@ -212,12 +226,13 @@
           "kit.menu_heading": "Lecciones", "kit.menu_done": "{n} de {total} terminadas", "kit.menu_next": "Siguiente",
           "kit.menu_more": "Hay más en: {names}. Elige un idioma en Opciones." },
     pt: { "kit.keys_button": "Teclas do teclado", "kit.keys_title": "Teclado", "kit.keys_help": "? /", "kit.keys_help_does": "Esta lista", "kit.keys_close": "Fechar",
+          "kit.about": "Sobre", "kit.about_title": "Sobre {game}", "kit.about_credits": "Créditos", "kit.about_version": "Versão {version}", "kit.about_license": "Licença: {license}", "kit.about_authors": "Feito por {authors}", "kit.about_kit": "Feito com {link}.", "kit.about_more": "Mais jogos", "kit.about_more_where": "Cada um está na web e pode ser adicionado ao Kolibri, ao Moodle e ao RACHEL:", "kit.text_size": "Tamanho do texto", "kit.text_normal": "Normal", "kit.text_larger": "Maior", "kit.text_largest": "O maior", "kit.game.lit": "Aprenda a digitar sem olhar, uma lição por vez.", "kit.game.singe": "Encontre regiões, capitais e bandeiras em mapas.", "kit.game.wick": "Aprenda a ler um relógio de ponteiros, passo a passo.", "kit.game.flame": "Aprenda a ler música e toque o que você lê.", "kit.game.sparkle": "Descubra a palavra escondida com pistas das letras: uma palavra nova por dia.", "kit.game.bobo-na-mi": "Empurre palavras em krio para mudar as regras e chegue à bandeira.", "kit.game.plenty-heaps": "Cultive em montes, venda sua colheita e conheça uma vila à beira-mar.",
           "kit.help": "Ajuda", "kit.help_auto": "Até eu saber", "kit.help_on": "Sempre", "kit.help_off": "Nunca",
           "kit.options": "Opções", "kit.options_title": "Opções", "kit.appearance": "Aparência",
           "kit.theme_light": "Claro", "kit.theme_dark": "Escuro", "kit.theme_auto": "Automático",
           "kit.theme_auto_hint": "(segue a configuração clara ou escura deste dispositivo)", "kit.language": "Idioma",
           "kit.apply": "Aplicar", "kit.back": "Voltar", "kit.menu": "Menu",
-          "kit.get_title": "Use na sua escola",
+          "kit.get_title": "Baixar {game}",
           "kit.get_download": "Baixe {game} da {link}. O mesmo zip funciona em:", "kit.get_download_link": "versão mais recente",
           "kit.get_kolibri": "**Kolibri**: envie-o para um canal no Kolibri Studio",
           "kit.get_scorm": "**Moodle** e outras plataformas de aprendizagem: adicione-o como pacote SCORM",
@@ -312,6 +327,9 @@
     }
     return fill(v, vars);
   }
+
+  /** True when the game (or the kit) has this word in some language. */
+  function hasWord(key) { return lookup(key) !== undefined; }
 
   /** A list of paragraphs (a value that's a list), as an array of text. */
   function lines(key, vars) {
@@ -885,7 +903,7 @@
 
   if (SITE && SITE.mode === "hash") window.addEventListener("hashchange", function () { location.reload(); });
 
-  /** "Use it in your school": the helper fills any element with data-eg="get" on a site's pages (a menu), in the
+  /** "Download {game}": the helper fills any element with data-eg="get" on a site's pages (a menu), in the
    *  current language: where to download the game (the latest release, as site.links.release), what the zips work
    *  in, the standalone copy (site.links.standalone) and the game's code (site.links.code). Words: kit.get_*, which a
    *  game's lang/ files can replace. Without a release link (no --repo), the element is hidden. */
@@ -909,7 +927,7 @@
       while (box.firstChild) box.removeChild(box.firstChild);
       box.hidden = !links.release;
       if (!links.release) continue;
-      box.appendChild(make("h2", { text: t("kit.get_title") }));
+      box.appendChild(make("h2", { text: t("kit.get_title", { game: game }) }));
       box.appendChild(linked("kit.get_download", links.release, { game: game }));
       var ul = document.createElement("ul");
       ["kit.get_kolibri", "kit.get_scorm", "kit.get_rachel"].forEach(function (key) {
@@ -980,6 +998,29 @@
   }
 
   applyTheme(theme());   // as early as possible, so the page doesn't flash the wrong theme
+
+  // Text size (Options): kept on this device for this game, like the theme. It scales the page's root font size, so
+  // everything sized in rem or em grows (the kit's own panels, and the starters' styles); sizes in px don't.
+  var SIZE_KEY = "edugame:" + config.id + ":text-size";
+  var SIZES = { normal: "", larger: "118.75%", largest: "137.5%" };
+  function textSize() {
+    var saved = null;
+    try { saved = window.localStorage.getItem(SIZE_KEY); } catch (e) { /* storage blocked */ }
+    return SIZES.hasOwnProperty(saved) ? saved : "normal";
+  }
+  function applyTextSize(size) {
+    document.documentElement.style.fontSize = SIZES[size] || "";
+    document.documentElement.setAttribute("data-text-size", size);
+  }
+  function setTextSize(size, remember) {
+    if (!SIZES.hasOwnProperty(size)) return;
+    applyTextSize(size);
+    if (remember !== false) {
+      try { window.localStorage.setItem(SIZE_KEY, size); } catch (e) { /* storage blocked */ }
+    }
+    emit("textsizechange", { size: size });
+  }
+  applyTextSize(textSize());
   if (darkQuery) {
     var follow = function () { if (theme() === "auto") applyTheme("auto"); };
     if (darkQuery.addEventListener) darkQuery.addEventListener("change", follow);
@@ -1061,29 +1102,55 @@
   // Appearance and the game's options change as they're clicked; the language changes
   // on Apply. Back (or Escape) puts back what was there before.
 
+  // The kit's symbol font (tools/symbol_font.py): ⓘ ⚙ ⌨ ✓ ✗ ★ arrows ..., the same on every device, in the text's colour.
+  // Use it with class="eg-symbol" (and aria-hidden="true" when a word says the same).
+  // <symbol-fonts>
+  // Made by tools/symbol_font.py (don't edit): Noto fonts (SIL Open Font License 1.1, edugame/runtime/OFL.txt;
+  // Copyright 2022 The Noto Project Authors), cut to the symbols the kit uses.
+  var SYMBOL_FONTS = [
+    // NotoSansSymbols-Regular.ttf: ⓘ ⚙ ← ↑ → ↓ ⌂
+    { range: "U+2190,U+2191,U+2192,U+2193,U+2302,U+24D8,U+2699", data: "d09GMgABAAAAAAUcAA8AAAAACpgAAATGAAIAxQAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbIAZgAFQRCAqEeIQeATYCJAMgCxIABCAFiigHIBckGBIbJwlRVHCiCb44sBt/Zoh8VsWqZkB4GF4sYPGKleE5xFFRjH08PL8O+nPfm1kADHFL30SE4mxEs8n/z+k0nW5C2j/Yaf8aqHvCSnZyHlkXxc4PxMtAxUtoEQe3ByBpzFFUARYOzE1Et4tlzGRDbCOqhwgVGvyhmzdLok08pMc3v2e/WRGLn0jTQyIhkjKlHKKHJ3iHNaok3k+IZxqh0QhJbKp1SxqpS2tbKGsLdWbL1foP34McE6BmeyNQD5AEagqBOtrZE02bMW+ZHQVUFaDIa2KLkrQ5rcLMFS8QG3RjCpbqlqkoi5QKYNoBzOyFM/123tJjb3n9vzOGfyGNwQSkVukmOmFIyGhmXaCZDZMwddSSpM7bu6ZuD3h7q4rOW9DePY3H/R7WROoAKNVUQwhRVRqCWqARpj7OE60xUABClhTxixr0ajZRls2aAUUD5eXq3lsRN3qXdYvDcxXepXLYBzRmSz6gABZ8TCfs8cc0FsTcI0lr7B4BMcBdKm5J3KUw6PBREaL/INQZ3Al691deOTiO/knd4RGHdfGVEq49iUdTuUEw+t3/IcHdIsXdtmVJbhy0SHy2FZZX4UFc4QHFPqbBbcm0qQ1lZ088FdOrKvAugrlLgcTlQBA6nxRzJSJ8ZvqCFvbfl1/k//pjBywsH+bAE6oCMRfyj7hiQBX2wEDFFYfVUWcNCHvCFJmzlKCWQxE6as0VfUTcVQFCzJGpIIJgYd5oEhVgKC80GgtCjAhtbJIQRKk0nLbeW4w3tf4G6LdMvaKid7YrNN8T/PF2iE8dsmTvdu1LCGpftBGhHVnE+kUUsS9JFhfooZ4ul9P1IEjHBtEoCB8SnBDw+YKZ/MJCXtZBm6YoV7f7wjZ7Wucmni4TAl2fbc/sM/PEM//i43GQOf6x608MQEqoc2ja/yqIbyd09jTp4pk1YV1ijl/qI66cO9x/mWk47nuthvkD3Pl+9xbej49Dhlan8pZcEzUkEFxrjEKSRk8jmpWjaqVVvvPNfMLQdJua/WB02Xr8PyNQyywbIChnNXRSFkVtHABB6OIHkgbOQjbNHxSGRCMoLcsUqGFA7IKapuUy1NIn1YLaeqUhUMeUWgN1TUgHoJ5x6RHUjy65xWdvYEQxyjlSWak5hhWArrauLvDBQuAJCQh4USMpFAvAqUZgkZoH9llBUPGmBMFwAquhcDFSEErm39RIKfAEb6WgkJx3kL32nVTyoJl6lTfIaOSkWhfX1ux7Zq49h66bIJt/aDWMOKm7zT0KRv6CW0BuQcMwGYItqdGkRsOWW/RfB+yb6+DGuD5u5MRAYkA5mDq5aZLML65JCVRQHWQA0Xe/RoiRQ+DBg3PcIzoaXqkIdMtAZuJk8ORSHMEXcBvkZvYHJBXer0IJoKwAj3OiDAl+oXwDLbQyZyyj8VppDQxer3EIlqFiEs1Mjl7QSLj8B7ul+St0cPS+jRwstjWBm74t58RQyS+XG+XSqF4UW8givvUAPKtimjMMPzBJjltfLUnHq3sfZvv8wSuw1Zzk5CR11LHFQ2QgWz71iqYHU/Bs2Ys/Baoep4R7WYk/9HkwhGdXHqLZOsVldcAQ3x+NRN/+r5c/kC78/qxR/9OtDNL/uRmpKlXpWv5PizQDAAAA" },
+    // NotoSansSymbols2-Regular.ttf: ⌨ ✓ ✔ ✗ ✘ ★ ☆ ⏎ ⇧ ⌫
+    { range: "U+21E7,U+2328,U+232B,U+23CE,U+2605,U+2606,U+2713,U+2714,U+2717,U+2718", data: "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" },
+    // NotoSansMath-Regular.ttf: ⇄
+    { range: "U+21C4", data: "d09GMgABAAAAAAOsAA8AAAAACSwAAANYAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhobIBwqH4F6BmAANBEICoEUgRYBNgIkAwwLCgAEIAWJZgcgGxsIEZWcDQm+SLBNk3byS++gzhcN98oNs9j35Ajq9wvrefsDBOywfFhHhjWqKGJFRHebWJDB3SL1uGlTZzQtGh/tJ5jKPKuxTMGzleQaAP9zOW0s7ADXb+ARB5jQNdavjW0Kx1qWJ9A70Ap7Ho9tE7CXSCTZZiMH7tNjUlJyyJAh4p0IFAcEMgFCoKjqaor+A4ePV1gG+TwgUFRDjSWbo2RfplQ2twOlj7zTXdvC/8SftV1UJDUnXcQVYj+2iQ1EZWzgE3aJ/WiM+fiG+aTVpDKk40Rv0m4cFqPxjdQK8zH/bh6E7QzSQMxEF4NgCo7ebhDa8X9POiussIooifmKKgoCWToSKUDakmDYk1/MNCj6WgC1lQwaNWqQ43VOi61m/D9F8TpFfhCQKqeLqC0hIYfycoK0M7WR5QZ1TufzHH3QS8Hc11FKgQwURkJtNEdpFAd0ytKl5125MTQu3RxX7FrvUkqemLCq6M1+JaPUyYnFLl8f4vy1kvYopmyrvm3l1O6/rZZ8uz3o9rPWSz0b22XYn73avo14l/mKqT/fYcUUqZEg310hCSdLQ7t8udMCOcod/vluVqnu3wsXyr2CR2Wb9oSXPWIHspyCEgjy8ua+mRTacXD7kiOlyWYRJ0yN1y4t1JbahklfV9L+nMiKYCYahOpmQlLSesjpaRNkmjsLBYz3BQpqHAOhkP6xEgobHoehiMXxPxTTMy2E4rqnfVAi6qZHm5bUMUvkemV1Cc5YhreXN0HCqGSbjGDO7gnoZFHYwhjVa1Ok0JASy5JL2GERYYFst2TqDMO7eCHyf7SKjv59LGzhCc9X7/smwfz2SCG6soAAi4BZY82Edb83w13zKn7Eh/h+/lSf5/u46KISCGRAhbmVfwqlLoGcFAku4ueWfKkMRof5xhUGWPQEfcoaxiFFOVba0dOIGTMSG/57wtwxeHJnusJuJZdGs3CK+gicYcKMzC1XV39StiIhzJmcKkzIXJowy3izlNJlLD+h3YkduVZu/t66mEIQdjk3c4uBStlG5hIqIimoC0UB2JLLF5M5rCoqNozPnQRPnVsneDVKhIBd91s7srJBl+G5C642/yDgCHY2WpL/IC9XnMGYFIVV9WwRXSY+RTByNZzDgdtFX34zAg==" }
+  ];
+  // </symbol-fonts>
+  function symbolFontCss() {
+    return SYMBOL_FONTS.map(function (f) {
+      return "@font-face{font-family:'EduGame Symbols';src:url(data:font/woff2;base64," + f.data +
+        ") format('woff2');unicode-range:" + f.range + ";font-display:block}";
+    }).join("");
+  }
+
   var STYLE = [
+    ".eg-symbol{font-family:'EduGame Symbols',system-ui,sans-serif;font-style:normal;font-weight:400;line-height:1}",
     ".eg-header{display:flex;align-items:center;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap;",
     "padding:.5rem 1rem;border-bottom:1px solid var(--eg-line,rgba(127,127,127,.3))}",
     ".eg-header .eg-title{margin:0;font-size:1.25rem;line-height:1.3;font-weight:700}",
     ".eg-header.eg-no-title{justify-content:flex-end;border-bottom:0;padding-bottom:0}",
     ".eg-header.eg-no-title .eg-title{display:none}",
     ".eg-header .eg-buttons{display:flex;gap:.5rem;align-items:center}",
-    ".eg-options-button,.eg-keys-button,.eg-menu-link{font:inherit;cursor:pointer;padding:.35rem .9rem;border-radius:8px;",
+    ".eg-options-button,.eg-keys-button,.eg-about-button,.eg-menu-link{font:inherit;cursor:pointer;padding:.35rem .9rem;border-radius:8px;",
     "border:2px solid var(--eg-accent);background:transparent;color:inherit}",
     ".eg-menu-link{text-decoration:none;display:inline-block}",
     ".eg-menu-link:before{content:'\\2039\\00a0'}",
     ".eg-header .eg-menu-link+.eg-title{flex:1}",
     ".eg-menu-link:focus-visible{outline:3px solid var(--eg-accent);outline-offset:2px}",
-    ".eg-keys-button{min-width:2.4em;padding:.35rem .6rem;font-weight:700}",
+    // the header's buttons are symbols only: their names are for screen readers (aria-label) and the tooltip (title)
+    ".eg-keys-button,.eg-about-button,.eg-options-button{min-width:2.4em;padding:.35rem .6rem;font-size:1.15rem;line-height:1.2}",
+    // a game's own styles for input (width, padding, text-align) mustn't reach the panels' choices
+    ".eg-card input[type=radio],.eg-card input[type=checkbox]{width:auto;height:auto;margin:0 .35em 0 0;padding:0;vertical-align:middle;font:inherit}",
     ".eg-card input:focus-visible{outline:3px solid var(--eg-accent);outline-offset:2px}",
     // hover and the keyboard look the same: filled with the accent colour
     ".eg-options-button:hover,.eg-options-button:focus-visible,.eg-keys-button:hover,.eg-keys-button:focus-visible,",
+    ".eg-about-button:hover,.eg-about-button:focus-visible,",
     ".eg-menu-link:hover,.eg-menu-link:focus-visible,.eg-actions button:hover,.eg-actions button:focus-visible,",
-    ".eg-keys-close:hover,.eg-keys-close:focus-visible{background:var(--eg-accent);color:#fff;outline:none}",
+    ".eg-keys-close:hover,.eg-keys-close:focus-visible,.eg-about-close:hover,.eg-about-close:focus-visible{background:var(--eg-accent);color:#fff;outline:none}",
     ".eg-overlay{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-start;justify-content:center;",
     "padding:5vh 16px;background:rgba(0,0,0,.45);overflow:auto}",
     ".eg-card{width:100%;max-width:28rem;padding:1rem 1.25rem;border-radius:12px;background:var(--eg-panel,#fff);",
-    "color:var(--eg-text,#1d232b);box-shadow:0 10px 40px rgba(0,0,0,.35);font:16px/1.45 system-ui,sans-serif}",
+    "color:var(--eg-text,#1d232b);box-shadow:0 10px 40px rgba(0,0,0,.35);font:1rem/1.45 system-ui,sans-serif}",
     "[data-theme=dark] .eg-card{background:var(--eg-panel-dark,#20252c);color:var(--eg-text-dark,#e9edf1)}",
     ".eg-card h2{margin:.2rem 0 .6rem;font-size:1.3rem}",
     ".eg-card fieldset{border:2px solid rgba(127,127,127,.35);border-radius:8px;margin:.6rem 0;padding:.4rem .9rem .7rem}",
@@ -1099,12 +1166,30 @@
     ".eg-card label{border-radius:6px;padding-left:.35rem;padding-right:.35rem}",
     ".eg-card label:hover,.eg-card label:focus-within{background:rgba(127,127,127,.18)}",
     ".eg-overlay[hidden]{display:none}",
+    // A game's own styles for button (a filled accent, dark text in the dark theme) mustn't reach the kit's header
+    // and panels: these rules are more specific than "button" or ":root[data-theme=dark] button".
+    "[data-theme] .eg-header .eg-buttons button,[data-theme] .eg-header .eg-menu-link,[data-theme] .eg-overlay .eg-card button{background:transparent;color:inherit}",
+    "[data-theme] .eg-header .eg-buttons button:hover,[data-theme] .eg-header .eg-buttons button:focus-visible,",
+    "[data-theme] .eg-header .eg-menu-link:hover,[data-theme] .eg-header .eg-menu-link:focus-visible,",
+    "[data-theme] .eg-overlay .eg-card button:hover,[data-theme] .eg-overlay .eg-card button:focus-visible,",
+    "[data-theme] .eg-overlay .eg-actions .eg-primary{background:var(--eg-accent);color:#fff}",
+    // the About panel (EduGame.openAbout)
+    ".eg-about .eg-card{position:relative;max-width:34rem}",
+    ".eg-about h2{margin-right:2.5rem}",
+    ".eg-about h3{font-size:1.05rem;margin:1rem 0 .3rem}",
+    ".eg-about p{margin:.4rem 0}",
+    ".eg-about ul{margin:.3rem 0;padding-left:1.2rem}",
+    ".eg-about .eg-facts{opacity:.85;font-size:.95rem}",
+    ".eg-about .eg-games li{margin:.35rem 0}",
+    ".eg-about .eg-games b{display:block}",
+    ".eg-about a{color:inherit;text-decoration:underline}",
+    ".eg-about .eg-address{display:block;overflow-wrap:anywhere;opacity:.85;font-size:.95rem}",
     // the list of keys (EduGame.addKeys)
     ".eg-keys .eg-card{position:relative;max-width:34rem}",
     ".eg-keys h2{margin-right:2.5rem}",
-    ".eg-keys-close{position:absolute;top:.6rem;right:.6rem;width:2em;font:inherit;font-size:1.1rem;line-height:1;cursor:pointer;",
+    ".eg-keys-close,.eg-about-close{position:absolute;top:.6rem;right:.6rem;width:2em;font:inherit;font-size:1.1rem;line-height:1;cursor:pointer;",
     "padding:.2rem 0;border-radius:6px;border:2px solid var(--eg-accent);background:transparent;color:inherit}",
-    "[dir=rtl] .eg-keys-close{right:auto;left:.6rem}",
+    "[dir=rtl] .eg-keys-close,[dir=rtl] .eg-about-close{right:auto;left:.6rem}",
     ".eg-keys dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;margin:0}",
     ".eg-keys dt{font-weight:700;white-space:nowrap}",
     ".eg-keys dd{margin:0}",
@@ -1112,12 +1197,18 @@
     ".eg-keys .eg-keys-part:first-child{margin-top:0}",
     ".eg-key-hint{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:2147482000;width:max-content;",
     "max-width:calc(100vw - 24px);white-space:pre-wrap;text-align:center;padding:.4rem .9rem;border-radius:8px;",
-    "background:#000;color:#fff;font:15px/1.4 system-ui,sans-serif;pointer-events:none}",
+    "background:#000;color:#fff;font:.95rem/1.4 system-ui,sans-serif;pointer-events:none}",
     "[data-theme=dark] .eg-key-hint{background:#fff;color:#000}",
     // Colour starting points (docs/ACCESSIBILITY.md): Okabe-Ito answer colours, a pointing outline that shows on any
     // colour, text only screen readers read, and a flash that stops when the device asks for less motion
-    ":root{--eg-good:#009E73;--eg-retry:#F0E442;--eg-bad:#D55E00;--eg-point:#fff;--eg-point-edge:#000}",
-    "[data-theme=dark]{--eg-point:#000;--eg-point-edge:#fff}",
+    // --eg-good-text and --eg-bad-text: the same colours made darker (light theme) or lighter (dark) for text, so they
+    // reach 4.5:1 on the page; the plain ones are for fills, edges and marks
+    ":root{--eg-good:#009E73;--eg-retry:#F0E442;--eg-bad:#D55E00;--eg-good-text:#007A58;--eg-bad-text:#B34E00;--eg-point:#fff;--eg-point-edge:#000}",
+    "[data-theme=dark]{--eg-good-text:#3CCF9F;--eg-bad-text:#FF8A4C;--eg-point:#000;--eg-point-edge:#fff}",
+    // in the dark theme the header's buttons are edged in the text's colour (a game's dark accent may not show on a
+    // dark page), unless the game gives --eg-accent-dark
+    "[data-theme=dark] .eg-options-button,[data-theme=dark] .eg-keys-button,[data-theme=dark] .eg-about-button,[data-theme=dark] .eg-menu-link,",
+    "[data-theme=dark] .eg-keys-close,[data-theme=dark] .eg-about-close,[data-theme=dark] .eg-actions button{border-color:var(--eg-accent-dark,currentColor)}",
     ".eg-point{box-shadow:0 0 0 1.5px var(--eg-point-edge),0 0 0 4.5px var(--eg-point),0 0 0 6px var(--eg-point-edge)}",
     ".eg-point-edge,.eg-point-band{fill:none;pointer-events:none;vector-effect:non-scaling-stroke;stroke-linejoin:round}",
     ".eg-point-edge{stroke:var(--eg-point-edge);stroke-width:6px}",
@@ -1132,7 +1223,7 @@
     if (document.getElementById("edugame-style")) return;
     var st = document.createElement("style");
     st.id = "edugame-style";
-    st.textContent = ":root{--eg-accent:" + (config.color || "#3b6e8f") + "}" + STYLE;
+    st.textContent = symbolFontCss() + ":root{--eg-accent:" + (config.color || "#3b6e8f") + "}" + STYLE;
     (document.head || document.documentElement).appendChild(st);
   }
 
@@ -1155,10 +1246,17 @@
       menu,
       make("h1", { className: "eg-title", "data-t": titleKey(), text: t(titleKey()) }),
       make("div", { className: "eg-buttons" }, [
-        make("button", { type: "button", className: "eg-options-button", "data-edugame-options": "", "data-t": "kit.options", text: t("kit.options") })
+        make("button", { type: "button", className: "eg-about-button", "aria-haspopup": "dialog",
+                         "data-t-attr": "title:kit.about,aria-label:kit.about", title: t("kit.about"), "aria-label": t("kit.about") },
+             [make("span", { className: "eg-symbol", "aria-hidden": "true", text: "\u24d8" })]),
+        make("button", { type: "button", className: "eg-options-button", "data-edugame-options": "",
+                         "data-t-attr": "title:kit.options,aria-label:kit.options", title: t("kit.options"),
+                         "aria-label": t("kit.options") },
+             [make("span", { className: "eg-symbol", "aria-hidden": "true", text: "\u2699" })])
       ])
     ]);
     document.body.insertBefore(header, document.body.firstChild);
+    header.querySelector(".eg-about-button").addEventListener("click", openAbout);
     if (keyParts.length) addKeysButton();
   }
 
@@ -1202,6 +1300,12 @@
       { value: "dark", label: t("kit.theme_dark") },
       { value: "auto", label: t("kit.theme_auto"), hint: t("kit.theme_auto_hint") }
     ], before.theme, function (v) { setTheme(v, false); picked.theme = v; })));
+    before.textSize = textSize();
+    var sizes = make("fieldset", {}, [make("legend", { text: t("kit.text_size") })].concat(radios("eg-text-size", [
+      { value: "normal", label: t("kit.text_normal") },
+      { value: "larger", label: t("kit.text_larger") },
+      { value: "largest", label: t("kit.text_largest") }
+    ], before.textSize, function (v) { setTextSize(v, false); picked.textSize = v; })));
 
     var langs = SITE ? SITE.languages.map(function (l) { return { code: l.code, name: l.name, dir: about(l.code).dir }; }) : languages();
     if (SITE) picked.language = before.language = SITE.language;
@@ -1223,7 +1327,7 @@
     var apply = make("button", { type: "button", className: "eg-primary", text: t("kit.apply") });
     var back = make("button", { type: "button", text: t("kit.back") });
     var card = make("div", { className: "eg-card" }, [
-      make("h2", { id: "eg-options-title", text: t("kit.options_title") }), appearance, language
+      make("h2", { id: "eg-options-title", text: t("kit.options_title") }), appearance, sizes, language
     ].concat(own).concat([make("div", { className: "eg-actions" }, [apply, back])]));
     panel = make("div", { className: "eg-overlay", role: "dialog", "aria-modal": "true", "aria-labelledby": "eg-options-title" }, [card]);
 
@@ -1235,6 +1339,7 @@
     }
     function cancel() {   // put back what was there before
       setTheme(before.theme, false);
+      setTextSize(before.textSize, false);
       gameOptions.forEach(function (o) { if (option(o.key) !== before.options[o.key] || picked["opt:" + o.key] !== undefined) setOption(o.key, before.options[o.key], false); });
       close();
     }
@@ -1260,6 +1365,7 @@
     }
     apply.addEventListener("click", function () {
       if (picked.theme) setTheme(picked.theme);
+      if (picked.textSize) setTextSize(picked.textSize);
       gameOptions.forEach(function (o) { if (picked["opt:" + o.key] !== undefined) setOption(o.key, picked["opt:" + o.key]); });
       var changed = picked.language !== before.language;
       close();
@@ -1661,7 +1767,8 @@
     if (!box || box.querySelector(".eg-keys-button")) return;
     var b = make("button", { type: "button", className: "eg-keys-button", "aria-haspopup": "dialog",
                              "data-t-attr": "title:kit.keys_button,aria-label:kit.keys_button",
-                             title: t("kit.keys_button"), "aria-label": t("kit.keys_button"), text: "\u2328\uFE0E" });
+                             title: t("kit.keys_button"), "aria-label": t("kit.keys_button") },
+                 [make("span", { className: "eg-symbol", "aria-hidden": "true", text: "\u2328" })]);
     b.addEventListener("click", openKeys);
     box.insertBefore(b, box.firstChild);
   }
@@ -1679,8 +1786,8 @@
       var placed = false;
       (p.keys || []).forEach(function (r) {
         if (r.help) { placed = true; list.appendChild(make("dt", { text: t("kit.keys_help") })); list.appendChild(make("dd", { text: t("kit.keys_help_does") })); return; }
-        if (!rowOn(r) || !r.label) return;
-        list.appendChild(make("dt", { text: t(r.label) }));
+        if (!rowOn(r) || (!r.label && !(r.keys || []).length)) return;
+        list.appendChild(make("dt", { text: r.label ? t(r.label) : r.keys.map(keyName).join(" / ") }));
         list.appendChild(make("dd", { text: r.does ? t(r.does) : "" }));
       });
       if (!placed && p === parts[parts.length - 1] && !help) { list.appendChild(make("dt", { text: t("kit.keys_help") })); list.appendChild(make("dd", { text: t("kit.keys_help_does") })); }
@@ -1694,6 +1801,94 @@
     keysPanel.open();
   }
   function closeKeys() { if (keysPanel) keysPanel.close(); }
+
+  // ------------------------------------------------------------- About (ⓘ in the header)
+  // What the game is (its "about" word: text or a list of paragraphs), its credits ("credits": a list), its
+  // version, licence and authors (edugame.json), "Made with EduGame Kit", and for togetherings' games, the others
+  // (MORE_GAMES; config.about.more_games, from edugame.json's "about": {"more_games": ...}). On a site the games
+  // are links; in a zip (Kolibri, Moodle, RACHEL) the game runs offline in a frame that can't open links, so their
+  // addresses are written out instead.
+  var MORE_GAMES = [
+    { id: "org.togetherings.lit", name: "LIT", words: "kit.game.lit", site: "https://togetherings.github.io/lit/" },
+    { id: "org.togetherings.singe", name: "SINGE", words: "kit.game.singe", site: "https://togetherings.github.io/singe/" },
+    { id: "org.togetherings.wick", name: "WICK", words: "kit.game.wick", site: "https://togetherings.github.io/wick/" },
+    { id: "org.togetherings.flame", name: "FLAME", words: "kit.game.flame", site: "https://togetherings.github.io/flame/" },
+    { id: "org.togetherings.sparkle", name: "Sparkle", words: "kit.game.sparkle", site: "https://togetherings.github.io/sparkle/" },
+    { id: "org.togetherings.bobo-na-mi", name: "Bobo na Mi", words: "kit.game.bobo-na-mi", site: "https://togetherings.github.io/bobo-na-mi/" },
+    { id: "org.togetherings.plenty-heaps", name: "Plenty Heaps", words: "kit.game.plenty-heaps", site: "https://togetherings.github.io/plenty-heaps/" }
+  ];
+  var aboutPanel = null, aboutBox = null;
+  function paragraphs(key) {
+    return lines(key).map(function (text) { return make("p", { text: text }); });
+  }
+  function link(url, text) {
+    var a = make("a", { href: url, text: text });
+    a.target = "_blank"; a.rel = "noopener";
+    return a;
+  }
+  function openAbout() {
+    addStyle();
+    if (aboutPanel && aboutPanel.isOpen()) return;
+    if (aboutBox && aboutBox.parentNode) aboutBox.parentNode.removeChild(aboutBox);   // made again: the language may change
+    var info = config.about || {}, game = t(titleKey()), online = !!SITE;
+    aboutBox = make("div", { className: "eg-overlay eg-about", hidden: "" });
+    document.body.appendChild(aboutBox);
+    var close = make("button", { type: "button", className: "eg-about-close", "aria-label": t("kit.keys_close"), text: "\u00d7" });
+    var kids = [close, make("h2", { id: "eg-about-title", text: t("kit.about_title", { game: game }) })];
+    if (hasWord("about")) kids = kids.concat(paragraphs("about"));
+    else if (hasWord("description")) kids.push(make("p", { text: t("description") }));
+    if (hasWord("credits")) {
+      kids.push(make("h3", { text: t("kit.about_credits") }));
+      kids.push(make("ul", {}, lines("credits").map(function (c) { return make("li", { text: c }); })));
+    }
+    var facts = [t("kit.about_version", { version: config.version })];
+    if (info.license) facts.push(t("kit.about_license", { license: info.license }));
+    if (info.authors && info.authors.length) facts.push(t("kit.about_authors", { authors: info.authors.join(", ") }));
+    kids.push(make("p", { className: "eg-facts", text: facts.join(" \u00b7 ") }));
+    var made = t("kit.about_kit").split("{link}"), kitP = make("p", { className: "eg-facts" });
+    kitP.appendChild(document.createTextNode(made[0]));
+    kitP.appendChild(online ? link("https://github.com/togetherings/edugame-kit", "EduGame Kit") : document.createTextNode("EduGame Kit"));
+    if (made.length > 1) kitP.appendChild(document.createTextNode(made[1]));
+    kids.push(kitP);
+    var others = info.more_games ? MORE_GAMES.filter(function (g) { return g.id !== config.id; }) : [];
+    if (others.length) {
+      kids.push(make("h3", { text: t("kit.about_more") }));
+      kids.push(make("p", { text: t("kit.about_more_where") }));
+      kids.push(make("ul", { className: "eg-games" }, others.map(function (g) {
+        var li = make("li", {}, [make("b", { text: g.name }), document.createTextNode(t(g.words) + " ")]);
+        li.appendChild(online ? link(g.site, g.site.replace(/^https:\/\//, "").replace(/\/$/, ""))
+                              : make("span", { className: "eg-address", text: g.site }));
+        return li;
+      })));
+    }
+    var card = make("div", { className: "eg-card", "aria-labelledby": "eg-about-title" }, kids);
+    aboutBox.appendChild(card);
+    aboutPanel = dialog(aboutBox, { card: card, close: close });
+    aboutPanel.open();
+  }
+
+  /** The agreed name of a term in the learner's language ("English" is "anglais" in French): the game's "_names",
+   *  then the kit's. A term with no name in this language is its own name. */
+  function agreedName(term) {
+    var langs = chain(current), i, n;
+    for (i = 0; i < langs.length; i++) {
+      n = (config.strings[langs[i]] || {})._names;
+      if (n && !Array.isArray(n) && typeof n[term] === "string") return n[term];
+    }
+    n = KIT_NAMES[current] || KIT_NAMES[base(current)] || {};
+    return typeof n[term] === "string" ? n[term] : term;
+  }
+
+  // The name people use for a key in the learner's language, printed on it when it has words: "Entrée", "Bloq Mayús",
+  // "Retour arrière" for the ← key (the Keys group of the agreed names). Letters are shown as capitals; other keys as they are ("?", "1").
+  var ARROWS = { ArrowUp: "\u2191", ArrowDown: "\u2193", ArrowLeft: "\u2190", ArrowRight: "\u2192" };
+  var KEY_TERMS = { " ": "Space", Escape: "Esc", PageUp: "Page Up", PageDown: "Page Down", Control: "Ctrl",
+                    Meta: "Cmd", CapsLock: "Caps Lock" };
+  function keyName(key) {
+    if (ARROWS[key]) return ARROWS[key];
+    if (KEY_TERMS[key]) return agreedName(KEY_TERMS[key]);
+    return key.length === 1 ? key.toUpperCase() : agreedName(key);
+  }
   function keyMatches(r, e) {
     for (var i = 0; i < (r.keys || []).length; i++) {
       var k = r.keys[i];
@@ -1758,6 +1953,10 @@
     addOption: addOption,
     option: option,
     addHelpOption: addHelpOption,
+    openAbout: openAbout,
+    keyName: keyName,
+    name: agreedName,
+    textSize: textSize,
     helpOn: helpOn,
     openOptions: openOptions,
     // accessibility

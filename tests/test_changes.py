@@ -84,6 +84,17 @@ def test_title_case_is_noticed_and_names_are_not():
     assert not look("Play: Sierra Leone", ["Sierra Leone"])
 
 
+def test_key_names_are_names():
+    # SINGE's list of keys: "Tab or Arrows", "Enter or Space", "Home, End", "+ Page Up"
+    words = {"title": "Game", "k1": "Tab or Arrows", "k2": "Enter or Space", "k3": "Home, End", "k4": "+ Page Up",
+             "k5": "Tab, Shift+Tab", "k6": "Play Again"}
+
+    class P:
+        languages = ["en"]
+        strings = {"en": words}
+    assert projects.title_case_words(P) == {"en": ["k6"]}
+
+
 def test_check_mentions_title_case(tmp_path, capsys):
     folder = copy_game("scored", tmp_path)
     path = os.path.join(folder, "lang", "en.json")
@@ -104,15 +115,20 @@ def test_the_starters_words_are_in_sentence_case():
 def test_new_games_get_the_repository_files(tmp_path):
     folder = str(tmp_path / "clock-game")
     cli.main(["new", folder, "--type", "scored", "--github", "--repo", "someone/clock-game"])
-    for name in ("README.md", "CHANGELOG.md", "CLAUDE.md", ".gitignore", "tests/e2e_browser.py"):
+    for name in ("README.md", "CHANGELOG.md", "CLAUDE.md", ".gitignore", "LICENSE", "tests/e2e_browser.py"):
         assert os.path.isfile(os.path.join(folder, name)), name
     readme = open(os.path.join(folder, "README.md"), encoding="utf-8").read()
     assert "[Play it](https://someone.github.io/clock-game/)" in readme.split("\n")[2]
     assert "releases/latest" in readme and "protect-main.json" in readme and "{{" not in readme
     assert open(os.path.join(folder, "CHANGELOG.md")).read().startswith("# Changelog\n\n## 0.1.0\n")
+    # The licence: MIT in edugame.json and in LICENSE, with the year and the authors.
+    assert projects.load(folder).license == "MIT"
+    licence = open(os.path.join(folder, "LICENSE"), encoding="utf-8").read()
+    assert licence.startswith("MIT License\n\nCopyright (c) 20") and "Your name" in licence and "{{" not in licence
     # None of them is in the zip.
     files = projects.load(folder).files()
     assert files and not [f for f in files if f.endswith(".md") or f.startswith("tests/")]
+    assert "LICENSE" in files                     # MIT's notice goes with every copy
 
 
 def test_the_starter_workflow_runs_once_per_change():

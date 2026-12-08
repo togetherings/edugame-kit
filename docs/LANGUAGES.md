@@ -30,6 +30,7 @@ A game has three kinds of material, and each lives in its own place:
   language list in Options, and says which way it's written (`ltr` or `rtl`).
 - **`_notes`** helps translators: where a word is shown, how long it can be. Put it in the default
   language's file. JSON has no comments, so notes go here.
+- **`_names`** lists the game's agreed names: see [Names](#names) below.
 - Other keys starting with `_` are the game's own and are never shown.
 - **Keys with a set meaning:** `title` and `description` name the game on every platform;
   `score_label`, `score_unit` and the other scoring labels name scores on scoreboards
@@ -39,6 +40,42 @@ A game has three kinds of material, and each lives in its own place:
 - Group keys with dots, like `menu.goal` and `help.intro`.
 - Keep whole sentences in one value, with `{names}` for values, so translators can change the word
   order.
+
+### Names
+
+Some words have one agreed name in each language, which a translator shouldn't word their own way: keyboard keys
+(Enter is Entrée in French; a key that shows only a symbol, like Backspace's ←, has the name manuals use, Retour
+arrière), languages (English is anglais), places (Ivory Coast is Côte d'Ivoire), and the names of
+games and apps. They also keep their capitals, so `edugame check`'s Title Case note leaves them alone.
+
+The kit has its own: **Keys**, **Languages**, **Keyboards** (Gallium) and **Games and apps** (Kolibri, LIT, SINGE
+...), with their names in French, Spanish and Portuguese (`KIT_NAMES` in `edugame.js`). A game adds its own in
+`_names`. In the default language, `_names` lists the English names in groups (the group is only for the people
+working on the game: the review spreadsheet tells translators which kind of name each is):
+
+```json
+"_names": {
+  "Places": ["Sierra Leone", "Ivory Coast"],
+  "In the game": ["Journal"]
+}
+```
+
+In each other language, `_names` gives that language's name for each English one, and leaves out the ones that are
+the same (`"Sierra Leone"` in French). It can also change one of the kit's:
+
+```json
+"_names": { "Ivory Coast": "Côte d'Ivoire", "Page Up": "Pg préc." }
+```
+
+- **In code:** `EduGame.name("Ivory Coast")` is the name in the learner's language, and `EduGame.keyName("PageUp")`
+  a key's (the Keys group). A name with nothing given for a language is its English name.
+- **`edugame check`** notes words that look like Title Case in English, French, Spanish and Portuguese, leaving
+  agreed names alone, and words whose English uses an agreed name that the translation doesn't ("English" in a
+  sentence whose French has no "anglais"). It's a note: rewording around a name is sometimes right. Short words in
+square brackets, like LIT's `[Backspace]` (which LIT draws as the key itself), aren't read as words.
+- **The review spreadsheet** has a row for each of the game's names, `_names [Ivory Coast]`, and the kit's keys and
+  languages when the kit doesn't have that language. `--apply` puts them back in `_names`.
+- An older plain list, `"_names": ["Sierra Leone"]`, still works: it's one group.
 
 ### Language codes
 
@@ -83,6 +120,47 @@ making again: listen for the change.
 ```js
 EduGame.on("languagechange", function (e) { showIntro(); });   // e.language: "fr"
 ```
+
+### Reviewing a language
+
+A language expert can review a language without knowing how the game is built:
+
+```bash
+edugame review my-game                    # docs/translations/<code>.csv for each language but the default
+edugame review my-game --drafts           # only the drafts
+edugame review my-game --apply es.csv     # put a returned spreadsheet's changes in
+edugame review my-game --check            # in the Build workflow's tests: fails when they're out of date
+```
+
+Each spreadsheet has a row per piece of text: **File**, **Key**, **English**, the **Translation** now, an empty
+**Suggestion**, and the **Note for translators** (from `_notes`). It covers the game's words, its content's
+translations (`<folder>/lang/`) and, when the kit doesn't have the language, the kit's own words, and the agreed names ([Names](#names)). The reviewer opens
+it in LibreOffice Calc, Excel or Google Sheets and writes a better wording in Suggestion where the translation is
+wrong, missing or not how people say it (or changes the Translation itself), keeping every `{name}` and the `**`
+round bold words. `--apply` puts each change in its file, checks it keeps the `{name}`s and `**` pairs, and lists any
+row it left as it was. A spreadsheet that comes back twice is safe: the second time changes nothing. Make the
+spreadsheets again afterwards. A guide for reviewers to copy into a game's docs is SINGE's docs/LANGUAGES.md,
+"Reviewing a draft".
+
+**Drafts.** A language made without a native speaker is a draft: put `"_draft"` in its file, with a note saying why.
+`edugame check` lists drafts, and `edugame review --drafts` makes their spreadsheets; learners see nothing (the
+language's name stays its own name). Take `"_draft"` out once a native speaker has checked the whole language.
+
+### Fonts for other scripts
+
+Devices without a script's font show its words as empty boxes. `edugame fonts` cuts a font to the characters the
+game's text uses, so it's a few KB instead of megabytes (`pip install fonttools brotli`):
+
+```bash
+edugame fonts my-game --font NotoSansJP-Regular.otf --languages ja
+edugame fonts my-game --font NotoSansArabic-Regular.ttf --languages ar,ur --name arabic
+edugame fonts my-game --check             # in the tests: fails when the text has characters made since
+```
+
+It writes `fonts/<name>.woff2` and `fonts/fonts.css` (an `@font-face` for each, with its `unicode-range`): link the
+CSS from `index.html` and name the family first, like `font-family: "Game Ja", system-ui, sans-serif`. Put the
+font's licence beside it (`fonts/OFL.txt` for Noto) and in the About panel's `credits`. Japanese, Korean and the two
+Chinese scripts draw the same characters differently, so make one font for each language (SINGE does).
 
 ## Which language a learner sees
 

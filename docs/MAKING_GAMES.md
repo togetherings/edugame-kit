@@ -14,6 +14,7 @@ my-game/
   tests/kolibri_play.py   how a learner plays it, for the Kolibri and games page tests
   tests/e2e_browser.py    the browser test (Playwright), on the kit's test page
   README.md, CHANGELOG.md, CLAUDE.md, .gitignore   for the repository: never in the zip ("exclude")
+  LICENSE          the licence (MIT in the starters): in the zip too
 ```
 
 The kit adds a header to the top of the page, with the game's title and an **Options** button
@@ -63,8 +64,8 @@ Don't add `edugame.js`, `edugame-config.js`, `kolibri-game.json`, `imsmanifest.x
 Plain words, active voice, and **sentence case** for everything: titles, headings, buttons, menu entries and
 labels, not only sentences ("Play again", "Next level", "Choose a level"). Only the first word and names take a
 capital. English lists of three or more take the Oxford comma ("read, write, and count"); French doesn't use it.
-`edugame check` warns about English words that look like Title Case ("Play Again"); names and acronyms
-(LIT, Kolibri) are fine. Each starter's `lang/en.json` has these rules in its `_notes`.
+`edugame check` warns about words that look like Title Case ("Play Again", "Choisir Une Carte"); names and
+acronyms (LIT, Kolibri) are fine, and a game lists its own names in `_names` ([LANGUAGES.md](LANGUAGES.md#names)). Each starter's `lang/en.json` has these rules in its `_notes`.
 
 ## `edugame.json`
 
@@ -90,7 +91,7 @@ capital. English lists of three or more take the Oxford comma ("read, write, and
       "choices": [{ "value": 20, "label": "1 to 20" }, { "value": 100, "label": "1 to 100" }] }
   ],
   "authors": ["Your name"],
-  "license": "CC-BY-4.0"
+  "license": "MIT"
 }
 ```
 
@@ -109,10 +110,25 @@ capital. English lists of three or more take the Oxford comma ("read, write, and
 | `exclude` | no | Files in the folder that aren't part of the game, like `["tools/*", "docs/*", "*.md"]`. |
 | `content` | no | Folders of content JSON, loaded when needed: `["lessons", "maps"]`. |
 | `packages`, `package_files` | no | Several zips from one folder, each with part of the content. |
-| `authors`, `license` | no | Shown by platforms that list them. |
+| `authors`, `license` | no | Shown by platforms that list them (below). |
 
 The title and description come from the default language's `lang/<code>.json` (`title`,
 `description`), so they're translated too.
+
+### Licence
+
+`license` is a label: the kit copies it to the platforms that show one (Kiwix, RACHEL, Sugarizer). It doesn't
+change how the game works. The starters say **MIT**, and `edugame new` writes the matching MIT `LICENSE` file with the
+year and `authors`. Change both together if you choose another licence. Keep `LICENSE` in the zips (don't
+`exclude` it): MIT asks for its notice to go with every copy, and a zip is one.
+
+- A game is mostly software, and Creative Commons advises against its licences for software, so the code is
+  usually MIT. A game's content can have its own licence: SINGE's map data is CC0, and Sparkle's word lists are
+  CC BY-SA (as their sources ask). Say so in `LICENSE`, and in `license` (like "Code: MIT. Data: CC0.").
+- **Kolibri Studio** asks for a licence for each resource but has no MIT on its list: choose **CC BY**, the nearest
+  match (both allow anything as long as the credit is kept).
+- Art or fonts used under someone else's licence keep it, and some can't be shared at all (Plenty Heaps' purchased
+  art packs): never commit those, only what the licence allows.
 
 ### `scoring`
 

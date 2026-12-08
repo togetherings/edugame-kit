@@ -115,7 +115,7 @@ def front_page(project, repo=None, counter="", packages=None):
     get = ""
     if repo:
         base = "https://github.com/%s" % repo
-        get = ('<section class="get">\n<h2>Use it in your school</h2>\n'
+        get = ('<section class="get">\n<h2>Download %s</h2>\n' % escape(project.title) +
                '<p>Download the game from the <a href="%s/releases/latest">latest release</a>. The same zip works in:</p>\n'
                '<ul>\n<li><b>Kolibri</b>: upload it to a channel in Kolibri Studio</li>\n'
                '<li><b>Moodle</b> and other learning systems: add it as a SCORM package</li>\n'
@@ -292,7 +292,9 @@ def site_config(project, plan, code, pkg, mode, repo=None):
         if at + 1 < len(mine):
             nxt = url(code, mine[at + 1])
     return {"mode": mode, "language": code, "address": address(code), "package": pkg["id"] if pkg else None,
-            "home": url(code), "next": nxt, "languages": langs, "packages": listed, "links": site_links(project, repo)}
+            "home": url(code), "next": nxt, "languages": langs, "packages": listed, "links": site_links(project, repo),
+            # the menu's cards and "Coming soon" lines (pages.menu.groups and .soon)
+            "menu": {"groups": (project.menu or {}).get("groups", []), "soon": (project.menu or {}).get("soon", [])}}
 
 
 def _page_variant(project, code, pkg):

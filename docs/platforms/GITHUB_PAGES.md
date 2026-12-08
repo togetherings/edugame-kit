@@ -41,7 +41,7 @@ The kit publishes one of its own examples this way: Number Hunt, at
 The `.github` folder is never put in the game's zips.
 
 Put the site's address at the top of the game's README, where people look first: `edugame new --repo
-owner/name` writes a README that starts with **Play it** (the site) and **Download it for your school** (the
+owner/name` writes a README that starts with **Play it** (the site) and **Download {game}** (the
 latest release).
 
 Once, in the repository's **Settings** (the starter's README lists them too):
@@ -78,7 +78,7 @@ edugame menu my-game        # adds menu.html and menu/ (menu.js, menu.css), and 
 ```
 
 It lists the packages as buttons (a tick once a package is done, the first one not done as "Next"),
-with "3 of 8 done" and "Use it in your school" (below). Its words are the kit's (`kit.menu_heading`
+with "3 of 8 done" and "Download {game}" (below). Its words are the kit's (`kit.menu_heading`
 "Lessons", `kit.menu_done`, `kit.menu_next`, `kit.menu_more`): change any of them in the game's
 `lang/` files, like `"kit.menu_heading": "Maps"`. A package's `config.menu` changes how it shows:
 `{"wide": true}` takes a whole row, `{"count": false}` leaves it out of "3 of 8 done", and
@@ -119,7 +119,7 @@ A language is `separate` when it's in `separate_languages` (it has packages of i
 or the other way round. A package is `done` once its page called `EduGame.complete()` (kept in the site's shared save); ask
 for `EduGame.site()` after `EduGame.ready()` to see it.
 
-**"Use it in your school"**: put `<section data-eg="get"></section>` in the menu, and the helper fills
+**"Download {game}"**: put `<section data-eg="get"></section>` in the menu, and the helper fills
 it in, in the page's language: where to download the game (the latest release), that the same zip
 works in Kolibri, Moodle and other SCORM systems, and RACHEL, the standalone copy, and the game's code.
 Its words are `kit.get_*`, which the game's `lang/` files can change (LIT says "Each lesson is its own
@@ -134,6 +134,29 @@ them. The helper also:
 - makes Options' language go to the same package in that language, or to that language's menu
   if the package isn't in it.
 - gives each page its own title in the browser's tab: the package's title (or the game's, on the menu).
+
+### Cards, headings, pictures and "Coming soon"
+
+The starter menu lists every package in one card. A game with many can arrange them (SINGE's menu has three cards,
+its country maps under continent headings with their flags):
+
+```json
+"pages": {"menu": {"page": "menu.html", "files": ["menu/*"],
+  "groups": [{"id": "physical", "title": "menu.physical"}, {"id": "countries", "title": "menu.countries", "count": false}],
+  "soon": [{"title": "menu.soon_oceania", "about": "menu.soon", "group": "countries", "heading": "menu.oceania"}]}}
+```
+
+and in each package's `config.menu`:
+
+| | |
+|---|---|
+| `group` | the card it's in (an id from `groups`; the first card, "Lessons", without one). Each card has its own "x of y done" unless `"count": false` |
+| `heading` | a heading inside the card (a word in `lang/`). Keep packages with the same heading together; one alone under its heading takes the whole row |
+| `picture` | a file of the package (a flag, an icon) in place of the numbered circle; it has no number |
+| `wide`, `count`, `mark` | as before: the whole row, left out of "x of y done", a symbol in place of the number |
+
+`soon` lists greyed-out lines for what's planned (`title` and `about`: words in `lang/`), after a package
+(`"after": "africa"`) or at the end of a card (`"group"`), under a `heading` if you like. They aren't buttons.
 
 ### The standalone copy
 

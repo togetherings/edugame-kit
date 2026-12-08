@@ -1,17 +1,20 @@
 /* Colours: the page's own, light and dark (the kit's Options panel switches data-theme). For right, wrong and
    anything else coloured, use the kit's colour-blind-safe Okabe-Ito colours, which it sets on every page:
-   var(--eg-good) #009E73 (bluish green), var(--eg-bad) #D55E00 (vermilion), var(--eg-retry) #F0E442 (yellow);
+   var(--eg-good) #009E73 (bluish green), var(--eg-bad) #D55E00 (vermilion), var(--eg-retry) #F0E442 (yellow), for fills
+   and marks; var(--eg-good-text) and var(--eg-bad-text) are the ones for text (darker in light, lighter in dark).
+   High contrast where it matters (edugame check notes the rest): text at least 4.5:1 against what's behind it, and
+   things to press at least 3:1 against the page (their edge or their fill);
    more of them: #0072B2 blue, #56B4E9 sky blue, #E69F00 orange, #CC79A7 reddish purple. Never let colour carry
    the meaning alone: add a word, a mark (✓ ✗) or a shape too. See the kit's docs/ACCESSIBILITY.md. */
-:root { --bg: #f8f5f1; --text: #1f2a24; --muted: #5d6a62; --accent: #8a4b14; --line: #d9cbbb; --card: #fff; }
-:root[data-theme=dark] { --bg: #1a1612; --text: #e7eee9; --muted: #a5b3aa; --accent: #e0a066; --line: #4a3d32; --card: #241e19; }
+:root { --bg: #f8f5f1; --text: #1f2a24; --muted: #5d6a62; --accent: #8a4b14; --line: #d9cbbb; --edge: #857262; --card: #fff; --on-accent: #fff; }
+:root[data-theme=dark] { --bg: #1a1612; --text: #e7eee9; --muted: #a5b3aa; --accent: #e0a066; --line: #4a3d32; --edge: #8a7a6a; --card: #241e19; --on-accent: #1a1612; }
 * { box-sizing: border-box; }
-body { margin: 0; min-height: 100vh; font: 18px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--text); }
+body { margin: 0; min-height: 100vh; font: 1.125rem/1.5 system-ui, sans-serif;  /* rem: grows with the kit's Text size option */ background: var(--bg); color: var(--text); }
 main { max-width: 32rem; margin: 0 auto; padding: 1.5rem 1rem; text-align: center; }
 [hidden] { display: none !important; }
 .muted { color: var(--muted); }
 button { font: inherit; padding: .6rem 1.2rem; min-width: 4rem; border-radius: 10px; border: 2px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
-:root[data-theme=dark] button { color: #1a1612; }
+:root[data-theme=dark] main button { color: #1a1612; }
 button.quiet { background: transparent; color: var(--accent); }
 button.small { padding: .2rem .7rem; font-size: .9rem; }
 button:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
@@ -20,24 +23,24 @@ button:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
 /* The levels */
 .levels { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: .7rem; }
 button.level { width: 100%; display: grid; grid-template-columns: 2.4rem 1fr auto; grid-template-areas: "num name badge" "num status status";
-  column-gap: .8rem; text-align: start; background: var(--card); color: var(--text); border-color: var(--line); }
+  column-gap: .8rem; text-align: start; background: var(--card); color: var(--text); border-color: var(--edge); }
 button.level.next { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 .level .num { grid-area: num; align-self: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; display: flex;
-  align-items: center; justify-content: center; background: var(--accent); color: #fff; font-weight: 700; }
+  align-items: center; justify-content: center; background: var(--accent); color: var(--on-accent); font-weight: 700; }
 .level .name { grid-area: name; font-weight: 700; }
 .level .status { grid-area: status; font-size: .9rem; color: var(--muted); }
-.level .badge { grid-area: badge; align-self: start; font-size: .8rem; font-weight: 700; padding: .1rem .5rem; border-radius: 999px; background: var(--accent); color: #fff; }
-.level .badge.done { background: var(--eg-good); }
+.level .badge { grid-area: badge; align-self: start; font-size: .8rem; font-weight: 700; padding: .1rem .5rem; border-radius: 999px; background: var(--accent); color: var(--on-accent); }
+.level .badge.done { background: var(--eg-good-text); color: var(--bg); }
 
 /* A round */
 .bar { display: flex; justify-content: space-between; align-items: center; }
 .question { font-size: 1.8rem; font-weight: 600; min-height: 2.5rem; }
 .question:focus { outline: none; }
 form { display: flex; justify-content: center; gap: .5rem; }
-input { font: inherit; width: 6rem; padding: .5rem; border-radius: 10px; border: 2px solid var(--line); background: transparent; color: var(--text); text-align: center; }
+#answer { font: inherit; width: 6rem; padding: .5rem; border-radius: 10px; border: 2px solid var(--edge); background: transparent; color: var(--text); text-align: center; }
 .hint { color: var(--muted); font-size: .95rem; min-height: 1.4rem; }
 .feedback { min-height: 1.5rem; font-weight: 600; }
-.feedback.good { color: var(--eg-good); }
+.feedback.good { color: var(--eg-good-text); }
 
 /* The result */
 .result { font-size: 1.4rem; font-weight: 600; }

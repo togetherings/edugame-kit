@@ -238,8 +238,27 @@ def check_options(browser, base, shots):
     assert card.locator("legend", has_text="Wrong cards stay face up").count() == 1  # the game's own option
     card.locator("input[name=eg-theme][value=dark]").check()
     assert html.get_attribute("data-theme") == "dark"                     # shown straight away
+    card.locator("input[name=eg-text-size][value=largest]").check()
+    assert html.evaluate("h => h.style.fontSize") == "137.5%"              # text size: shown straight away too
     page.keyboard.press("Escape")
     assert html.get_attribute("data-theme") == "light" and card.count() == 0  # Back puts it back
+    assert html.evaluate("h => h.style.fontSize") == ""
+    # About (ⓘ): the game, its version and licence, and togetherings' other games, written out (no links in a zip)
+    about = frame.locator(".eg-about-button")
+    assert about.get_attribute("aria-label") == "About"
+    about.click()
+    panel = frame.locator(".eg-about .eg-card")
+    panel.wait_for()
+    assert panel.locator("h2").inner_text() == "About Memory Match"
+    assert "Version " in panel.inner_text() and "License: MIT" in panel.inner_text()
+    assert panel.locator(".eg-games li").count() >= 5 and panel.locator(".eg-games a").count() == 0
+    assert "togetherings.github.io/lit/" in panel.locator(".eg-games").inner_text()
+    assert "Memory Match" not in panel.locator(".eg-games").inner_text()
+    if shots:
+        page.screenshot(path=os.path.join(shots, "6-about.png"))
+    page.keyboard.press("Escape")
+    assert panel.is_hidden() and frame.locator(":focus").get_attribute("class") == "eg-about-button"
+    assert frame.locator("body").evaluate("() => EduGame.keyName('Enter') + '|' + EduGame.keyName('PageUp')") == "Enter|Page Up"
     frame.locator(".eg-options-button").click()
     card.locator("input[name=eg-theme][value=dark]").check()
     card.locator("label[lang=fr]").click()
@@ -248,9 +267,14 @@ def check_options(browser, base, shots):
         page.screenshot(path=os.path.join(shots, "6-options.png"))
     page.keyboard.press("Enter")                                          # Enter on a choice (Français, clicked) applies
     frame.locator(".eg-title:has-text('Paires de cartes')").wait_for()
-    frame.locator(".eg-options-button:has-text('Options')").wait_for()
+    frame.locator(".eg-options-button[aria-label='Options']").wait_for()     # (the same word in French)
+    assert frame.locator(".eg-options-button").inner_text().strip() == "\u2699"   # a symbol only
     frame.locator("[data-t=again]:has-text('Rejouer')").wait_for(state="attached")
     assert html.get_attribute("lang") == "fr" and html.get_attribute("data-theme") == "dark"
+    assert frame.locator("body").evaluate("() => EduGame.keyName('Enter') + '|' + EduGame.keyName(' ')") == "Entrée|Espace"
+    assert frame.locator("body").evaluate("() => EduGame.name('English') + '|' + EduGame.name('Kolibri')") == "anglais|Kolibri"
+    assert frame.locator(".eg-options-button").get_attribute("title") == "Options"
+    assert frame.locator(".eg-about-button").get_attribute("aria-label") == "À propos"
     # The language is kept with the learner's save (here, the learning system's), the theme on this device.
     record = json.loads(page.evaluate(
         "() => JSON.parse(localStorage.getItem('edugame-test-scorm:org.togetherings.memory-match'))['cmi.suspend_data']"))
@@ -430,7 +454,7 @@ def check_site(browser, shots):
 
 
 def check_starter_menu(browser, shots):
-    """edugame menu's starter menu on a site: the packages as buttons, "Use it in your school" with the release link,
+    """edugame menu's starter menu on a site: the packages as buttons, "Download {game}" with the release link,
     and a package marked done once its page calls EduGame.complete()."""
     import functools
     import shutil
@@ -463,7 +487,7 @@ def check_starter_menu(browser, shots):
         assert items.count() == 2 and "next" in items.first.get_attribute("class")
         assert page.locator("#egMenuDone").inner_text() == "0 sur 2 terminées"
         get = page.locator("[data-eg=get]")
-        assert get.locator("h2").inner_text() == "L'utiliser dans votre école"
+        assert get.locator("h2").inner_text().startswith("Télécharger ")
         assert get.locator("a").first.get_attribute("href") == "https://github.com/owner/game/releases/latest"
         assert "my-game-standalone-0.1.0.zip" in get.inner_text() and "sans Kolibri" in get.inner_text()
         items.first.click()
@@ -517,7 +541,7 @@ def check_starter_menu(browser, shots):
             EduGame.addKeys({ id: 'other', title: 'kit.options', when: () => window.otherOn, keys: [
                 { keys: ['k'], label: 'kit.theme_auto', does: 'kit.theme_auto_hint' } ] });
         }""")
-        assert page.locator(".eg-header .eg-buttons .eg-keys-button + .eg-options-button").count() == 1
+        assert page.locator(".eg-header .eg-buttons .eg-keys-button + .eg-about-button + .eg-options-button").count() == 1
         assert page.get_attribute(".eg-keys-button", "aria-label") == "Touches du clavier"
         rows = testing.check_keys_list(page)
         assert rows == [("Menu", "Leçons"), ("Appliquer", "Retour"), ("Langue", "Apparence"), ("? /", "Cette liste")], rows

@@ -55,6 +55,7 @@ same id), so Kolibri Games puts their scores together.
 
 Server Games aren't made with the kit: they need the Kolibri Games plugin's server.
 """
+import collections
 import copy
 import fnmatch
 import json
@@ -126,6 +127,8 @@ class Project(object):
         self.color = data.get("color", "#3b6e8f")
         self.authors = data.get("authors", [])
         self.license = data.get("license", "")
+        about = data.get("about") if isinstance(data.get("about"), dict) else {}
+        self.more_games = bool(about.get("more_games", self.id.startswith("org.togetherings.")))
         self.separate_languages = [c for c in data.get("separate_languages", []) if c in self.languages]
 
     def text(self, key, language=None, default=""):
@@ -264,6 +267,9 @@ class Project(object):
             "options": self.data.get("options", {}),
             # The content files in this build, so the helper only asks for files that are there.
             "content": [rel for rel in self.files() if self.is_content(rel)],
+            # The About panel (ⓘ): the licence and authors, and whether to list togetherings' other games (on for
+            # their games, by id; "about": {"more_games": false} turns it off, true turns it on for any game).
+            "about": {"license": self.license, "authors": self.authors, "more_games": self.more_games},
         }
         if self.package:
             cfg["package"] = {"id": self.package["id"], "title": self.package.get("title") or "title",
@@ -426,6 +432,13 @@ def _check_words(words, code):
         elif key == "_notes":
             if not isinstance(v, dict) or not all(isinstance(x, str) for x in v.values()):
                 out.append("%s: _notes must map keys to notes for translators." % where)
+        elif key == "_names":
+            ok = isinstance(v, list) and all(isinstance(x, str) for x in v) or isinstance(v, dict) and (
+                all(isinstance(x, list) and all(isinstance(y, str) for y in x) for x in v.values())
+                or all(isinstance(x, str) for x in v.values()))
+            if not ok:
+                out.append('%s: _names must be groups of names ({"Places": ["Sierra Leone"]}) in the default language, '
+                           'or each name in this language ({"Sierra Leone": "Sierra Leona"}).' % where)
         elif key.startswith("_"):
             continue  # anything else starting with _ is the game's own, never shown
         elif isinstance(v, str):
@@ -495,9 +508,32 @@ def _check_pages(data, folder, problems):
     menu = cfg.get("menu")
     if menu is None:
         return
-    if not isinstance(menu, dict) or [k for k in menu if k not in ("page", "files", "offline")]:
-        problems.append('pages.menu must be like {"page": "menu.html", "files": ["js/menu.js"]}.')
+    if not isinstance(menu, dict) or [k for k in menu if k not in ("page", "files", "offline", "groups", "soon")]:
+        problems.append('pages.menu must be like {"page": "menu.html", "files": ["js/menu.js"], "groups": [...], '
+                        '"soon": [...]}.')
         return
+    groups = menu.get("groups", [])
+    if not isinstance(groups, list) or not all(isinstance(g, dict) and isinstance(g.get("id"), str)
+                                               and isinstance(g.get("title"), str) for g in groups):
+        problems.append('pages.menu.groups must be like [{"id": "physical", "title": "menu.physical"}] (title: a word '
+                        'in lang/; "count": false for no "x of y done").')
+        groups = []
+    ids = {g["id"] for g in groups if isinstance(g, dict)}
+    for pkg in data.get("packages", []):
+        g = ((pkg.get("config") or {}).get("menu") or {}).get("group") if isinstance(pkg, dict) else None
+        if g and g not in ids:
+            problems.append('package %s: its menu group "%s" isn\'t in pages.menu.groups.' % (pkg.get("id"), g))
+    soon = menu.get("soon", [])
+    pkg_ids = {p.get("id") for p in data.get("packages", []) if isinstance(p, dict)}
+    if not isinstance(soon, list) or not all(isinstance(x, dict) and isinstance(x.get("title"), str) for x in soon):
+        problems.append('pages.menu.soon must be like [{"title": "menu.soon_oceania", "about": "menu.soon", '
+                        '"after": "africa"}] (words in lang/).')
+    else:
+        for x in soon:
+            if x.get("after") and x["after"] not in pkg_ids:
+                problems.append('pages.menu.soon: "after": "%s" isn\'t a package.' % x["after"])
+            if x.get("group") and x["group"] not in ids:
+                problems.append('pages.menu.soon: its group "%s" isn\'t in pages.menu.groups.' % x["group"])
     if not data.get("packages"):
         problems.append("pages.menu is for games with packages: the menu lists them.")
     page = menu.get("page")
@@ -534,13 +570,22 @@ def missing_strings(project):
 
 
 # Short words a Title Case label leaves small ("Choose a Level"), so they don't count either way.
-SMALL_WORDS = {"a", "an", "and", "as", "at", "but", "by", "for", "from", "in", "into", "of", "on", "or", "the",
-               "to", "with", "vs"}
+SMALL_WORDS = {
+    "en": {"a", "an", "and", "as", "at", "but", "by", "for", "from", "in", "into", "of", "on", "or", "the", "to",
+           "with", "vs"},
+    "fr": {"à", "au", "aux", "avec", "d", "dans", "de", "des", "du", "en", "et", "l", "la", "le", "les", "ou", "par",
+           "pour", "sur", "un", "une"},
+    "es": {"a", "al", "con", "de", "del", "el", "en", "la", "las", "los", "o", "para", "por", "un", "una", "y"},
+    "pt": {"a", "as", "com", "da", "das", "de", "do", "dos", "e", "em", "na", "no", "o", "os", "ou", "para", "por",
+           "um", "uma"},
+}
+WORD = r"[^\W\d_][^\W\d_'\u2019-]*(?:['\u2019-][^\W\d_]+)*"
 
 
-def looks_title_case(text, names=()):
-    """True for English words that look like Title Case ("Play Again", "Choose Your Level") rather than sentence
-    case ("Play again"). Sentences, single words, ALL-CAPS acronyms and the names given are left alone."""
+def looks_title_case(text, names=(), language="en"):
+    """True for words that look like Title Case ("Play Again", "Choisir Une Carte") rather than sentence case
+    ("Play again"). Sentences, single words, ALL-CAPS acronyms and the names given are left alone."""
+    small = SMALL_WORDS.get(language.split("-")[0], SMALL_WORDS["en"])
     t = re.sub(r"\{[^}]*\}", " ", text)
     for name in names:
         t = t.replace(name, " ")
@@ -548,16 +593,64 @@ def looks_title_case(text, names=()):
         return False                       # a sentence: its capitals are its own business
     # Each part between ":", "·", "|", "/", dashes and brackets is a label of its own ("1 to 4: Choose · Tab: Move")
     for part in re.split(r"[:\u00b7|/()\[\]\u2013\u2014]", t):
-        words = re.findall(r"[A-Za-z][A-Za-z'\u2019-]*", part)
-        rest = [w for w in words[1:] if w.lower() not in SMALL_WORDS and len(w) > 1 and not w.isupper()]
+        words = re.findall(WORD, part)
+        rest = [w for w in words[1:] if w.lower() not in small and len(w) > 1 and not w.isupper()]
         if rest and all(w[0].isupper() for w in rest):
             return True
     return False
 
 
-# Names of languages are names: "Words in English" is sentence case.
-LANGUAGE_NAMES = {"English", "French", "Spanish", "Portuguese", "Krio", "Arabic", "Swahili", "Kiswahili", "German",
-                  "Italian", "Chinese", "Japanese", "Korean", "Hindi", "Bengali", "Russian", "Latin", "Gallium"}
+# ---------------------------------------------------------------- agreed names
+
+RUNTIME_JS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "runtime", "edugame.js")
+_kit_names = None
+
+
+def kit_names():
+    """The kit's agreed names (KIT_NAMES in edugame.js): {"en": {group: [terms]}, "fr": {term: name}, ...}."""
+    global _kit_names
+    if _kit_names is None:
+        with open(RUNTIME_JS, encoding="utf-8") as f:
+            text = f.read()
+        start = text.index("/* <names> */") + len("/* <names> */")
+        _kit_names = json.loads(text[start:text.index("/* </names> */")], object_pairs_hook=collections.OrderedDict)
+    return _kit_names
+
+
+def name_groups(names):
+    """A default language's "_names" as {group: [terms]}: a plain list is the group "Names"."""
+    if isinstance(names, list):
+        return collections.OrderedDict([("Names", [n for n in names if isinstance(n, str)])])
+    if isinstance(names, dict):
+        return collections.OrderedDict((g, [n for n in v if isinstance(n, str)]) for g, v in names.items()
+                                       if isinstance(v, list))
+    return collections.OrderedDict()
+
+
+def name_map(names):
+    """Another language's "_names" as {term: name}: a plain list names things that are the same in English."""
+    if isinstance(names, list):
+        return collections.OrderedDict((n, n) for n in names if isinstance(n, str))
+    if isinstance(names, dict):
+        return collections.OrderedDict((k, v) for k, v in names.items() if isinstance(v, str))
+    return collections.OrderedDict()
+
+
+def agreed_names(project, code):
+    """{term: its name in this language} for every agreed name the game uses: the kit's, then the game's."""
+    default = getattr(project, "language", None) or project.languages[0]
+    terms = []
+    for groups in (kit_names()["en"], name_groups(project.strings.get(default, {}).get("_names"))):
+        for group in name_groups(groups).values():
+            terms += [t for t in group if t not in terms]
+    kit = kit_names()
+    out = collections.OrderedDict((t, t) for t in terms)
+    for c in (code.split("-")[0], code):
+        out.update((t, n) for t, n in kit.get(c, {}).items() if t in out and isinstance(n, str))
+    for c in (code.split("-")[0], code):
+        if c != default:
+            out.update(name_map(project.strings.get(c, {}).get("_names")))
+    return out
 
 
 def _texts(words):
@@ -576,32 +669,60 @@ def _capitalised_in_sentences(words):
         if not re.search(r"[.!?]$", text.strip()):
             continue
         for sentence in re.split(r"[.!?:]\s+", text):
-            for w in re.findall(r"[A-Za-z][A-Za-z'\u2019-]*", sentence)[1:]:
+            for w in re.findall(WORD, sentence)[1:]:
                 if w[0].isupper() and not w.isupper():
                     out.add(w)
     return out
 
 
 def title_case_words(project):
-    """{language: [keys]}: English words that look like Title Case. The kit's style is sentence case for
-    everything players see (docs/MAKING_GAMES.md); a lang file's "_names" lists names that keep their capitals,
-    and the game's title is always fine."""
+    """{language: [keys]}: words that look like Title Case. The kit's style is sentence case for everything players
+    see (docs/MAKING_GAMES.md); agreed names ("_names", and the kit's) keep their capitals, and so does the title."""
     out = {}
     for code in project.languages:
-        if code.split("-")[0] != "en":
-            continue
+        if code.split("-")[0] not in SMALL_WORDS:
+            continue                      # the check knows English, French, Spanish and Portuguese
         words = project.strings.get(code, {})
-        names = [n for n in words.get("_names", []) if isinstance(n, str)]
-        names += sorted(_capitalised_in_sentences(words) | LANGUAGE_NAMES, key=len, reverse=True)
+        own = agreed_names(project, code)
+        names = set(own) | set(own.values()) | _capitalised_in_sentences(words)
+        names = sorted(names, key=len, reverse=True)
         found = []
         for key, value in words.items():
             if key.startswith("_") or key == "title":
                 continue
             texts = value if isinstance(value, list) else list(value.values()) if isinstance(value, dict) else [value]
-            if any(isinstance(x, str) and looks_title_case(x, names) for x in texts):
+            if any(isinstance(x, str) and looks_title_case(x, names, code) for x in texts):
                 found.append(key)
         if found:
             out[code] = sorted(found)
+    return out
+
+
+# "[Backspace]", "[ShiftL]": a game's own mark for a key it draws (LIT), not a word in the sentence.
+BRACKETED = re.compile(r"\[[^\[\]\s][^\[\]]{0,11}\]")
+
+
+def unagreed_names(project):
+    """{language: [(key, term, agreed name)]}: words whose English uses an agreed name the language words another
+    way. Only names the language gives differently from English are checked, and only in lang/."""
+    out = {}
+    english = project.strings.get(project.language, {})
+    for code in project.languages:
+        if code == project.language or code.split("-")[0] == project.language.split("-")[0]:
+            continue
+        words = project.strings.get(code, {})
+        names = [(t, n) for t, n in agreed_names(project, code).items() if n != t]
+        found = []
+        for key, value in english.items():
+            if key.startswith("_") or key not in words:
+                continue
+            en = BRACKETED.sub(" ", " ".join(_texts({key: value})))
+            mine = " ".join(_texts({key: words[key]})).lower()
+            for term, name in names:
+                if re.search(r"(?<![^\W\d_])%s(?![^\W\d_])" % re.escape(term), en) and name.lower() not in mine:
+                    found.append((key, term, name))
+        if found:
+            out[code] = found
     return out
 
 

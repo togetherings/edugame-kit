@@ -16,6 +16,8 @@
   tests/test_project.py). BoBo Na Mi will be a Saved Game.
 - Only Saved and Scored Games are made with the kit. Server Games belong to the plugin.
 - Examples (`examples/`) and templates must stay fully translated (a test checks).
+- Agreed names (keys, languages, games: one name per language) are `KIT_NAMES` in `edugame.js`, plain JSON between
+  `/* <names> */` markers that `project.kit_names()` reads; games add theirs in `_names`.
 - Words live in `lang/<code>.json` (with `_language` and `_notes`), content in the folders under
   `content`, settings in edugame.json: docs/LANGUAGES.md. The helper owns the language choice, the
   header and the Options panel; games don't add their own title or settings page.
@@ -30,4 +32,9 @@
 - Bump the version (`tools/bump_version.py`) and add a CHANGELOG entry before a release. Releases
   are published by a person in GitHub's Releases page (tag `vX.Y.Z`); the Release workflow builds
   and attaches the files. Claude sessions can't create tags or releases.
-- Writing style for anything users see: plain words, sentence case, active voice.
+- Writing style for anything users see: plain words, sentence case, active voice. "Download {game}", never
+  "in your school" or "your teacher": anyone can use the games.
+- `contrast.py` (edugame check's colour notes), `review.py` (edugame review), `fonts.py` (edugame fonts),
+  `changes.py` (what a pull request changed). The helper's symbol font is made by `tools/symbol_font.py` (Noto,
+  OFL: `edugame/runtime/OFL.txt`); add a symbol there and run it again, never edit the block by hand.
+- The kit's own colours and the starters must pass `edugame check`'s contrast notes in both themes (a test checks).

@@ -47,6 +47,8 @@ edugame build my-game --all          # also the Sugarizer activity and, with lib
 edugame pages my-game -o site        # a GitHub Pages site for the game
 edugame kolibri-test my-game         # play it in a real Kolibri (needs kolibri and playwright)
 edugame games-page-test my-game      # play it on the Kolibri Games games page (needs kolibri-games and playwright)
+edugame review my-game               # spreadsheets for reviewing each language (--apply to put changes back)
+edugame fonts my-game --font F.otf   # a small font for a script the game shows (needs fonttools)
 edugame bundle my-game               # a game with packages: a zip of zips for each language, for releases
 edugame menu my-game                 # a game with packages: a starter menu page for its website
 ```
