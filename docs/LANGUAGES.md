@@ -36,7 +36,8 @@ A game has three kinds of material, and each lives in its own place:
   `score_label`, `score_unit` and the other scoring labels name scores on scoreboards
   ([SCORING.md](SCORING.md)). Words starting with `kit.` are the kit's own (the Options panel): the
   helper has them in English, French, Spanish and Portuguese, and a game's file can
-  change them or add another language's.
+  change them or add another language's. Spanish is Latin American. Portuguese (`pt`) is written as in Portugal and
+  the African countries (the 1990 spelling agreement), with `pt-BR` for the words Brazil says differently.
 - Group keys with dots, like `menu.goal` and `help.intro`.
 - Keep whole sentences in one value, with `{names}` for values, so translators can change the word
   order.
@@ -88,6 +89,11 @@ falls back to the same base language.)
 A **regional language** only needs the words that differ. With `"languages": ["en", "en-GB"]`,
 `lang/en-GB.json` might hold just `{"_language": {"name": "English (UK)"}, "color": "colour"}`; the
 rest comes from `lang/en.json`. A word missing in any language comes from the default language.
+
+**Portuguese** works this way too: `pt` for Portugal and the African countries, which follow its spelling, and
+`pt-BR` with only the words Brazil writes differently (place names like Quênia for Quénia, tela for ecrã, você for
+tu). Devices set to Angolan or Mozambican Portuguese (`pt-AO`, `pt-MZ`) get `pt` on their own; Brazilian devices get
+`pt-BR`. The kit's own words follow the same split.
 
 ### Adding a language
 

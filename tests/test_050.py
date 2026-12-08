@@ -194,12 +194,14 @@ def test_about_settings_reach_the_helper(tmp_path):
 def test_every_kit_word_is_in_every_kit_language():
     text = helper_text()
     block = text[text.index("var KIT_WORDS = {"):text.index("\n  };", text.index("var KIT_WORDS = {"))]
-    parts = re.split(r"\n    (\w+): \{", block)[1:]
+    parts = re.split(r"\n    \"?([\w-]+)\"?: \{", block)[1:]
     keys = {parts[i]: set(re.findall(r'"(kit\.[^"]+)":', parts[i + 1])) for i in range(0, len(parts), 2)}
-    # Spanish and Portuguese never had the save-problem panel's words (they fall back to English)
+    # Spanish never had the save-problem panel's words (they fall back to English)
     later = {k for k in keys["en"] if k.startswith("kit.save")}
     for code in ("fr", "es", "pt"):
-        assert keys["en"] - keys[code] - (later if code in ("es", "pt") else set()) == set(), code
+        assert keys["en"] - keys[code] - (later if code == "es" else set()) == set(), code
+    # pt-BR has only the words Brazil says differently: the rest come from pt
+    assert keys["pt-BR"] and keys["pt-BR"] <= keys["pt"]
     assert "school" not in block.lower() and "teacher" not in block.lower()
 
 

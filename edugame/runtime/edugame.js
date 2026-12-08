@@ -165,7 +165,8 @@
     "en": {"Keys": ["Enter", "Return", "Space", "Tab", "Shift", "Ctrl", "Control", "Alt", "Option", "Cmd", "Command", "Esc", "Escape", "Backspace", "Delete", "Del", "Insert", "Home", "End", "Page Up", "Page Down", "PgUp", "PgDn", "Arrows", "Arrow", "Caps Lock", "AltGr", "Fn"], "Languages": ["English", "French", "Spanish", "Portuguese", "Krio", "Arabic", "Swahili", "Kiswahili", "German", "Italian", "Chinese", "Japanese", "Korean", "Hindi", "Bengali", "Russian", "Latin"], "Keyboards": ["Gallium"], "Games and apps": ["EduGame Kit", "Kolibri", "Kolibri Games", "Moodle", "RACHEL", "LIT", "SINGE", "WICK", "FLAME", "Sparkle", "BoBo Na Mi", "Plenty Heaps"]},
     "fr": {"Enter": "Entrée", "Space": "Espace", "Shift": "Maj", "Esc": "Échap", "Escape": "Échap", "Backspace": "Retour arrière", "Delete": "Suppr", "Home": "Début", "End": "Fin", "Page Up": "Page préc.", "Page Down": "Page suiv.", "Arrows": "Flèches", "Arrow": "Flèche", "Caps Lock": "Verr. maj", "English": "anglais", "French": "français", "Spanish": "espagnol", "Portuguese": "portugais", "Krio": "krio", "Arabic": "arabe", "Swahili": "swahili", "Kiswahili": "kiswahili", "German": "allemand", "Italian": "italien", "Chinese": "chinois", "Japanese": "japonais", "Korean": "coréen", "Hindi": "hindi", "Bengali": "bengali", "Russian": "russe", "Latin": "latin"},
     "es": {"Space": "Espacio", "Backspace": "Retroceso", "Delete": "Supr", "Home": "Inicio", "End": "Fin", "Page Up": "Re Pág", "Page Down": "Av Pág", "Arrows": "Flechas", "Arrow": "Flecha", "Caps Lock": "Bloq Mayús", "English": "inglés", "French": "francés", "Spanish": "español", "Portuguese": "portugués", "Krio": "krio", "Arabic": "árabe", "Swahili": "suajili", "Kiswahili": "kiswahili", "German": "alemán", "Italian": "italiano", "Chinese": "chino", "Japanese": "japonés", "Korean": "coreano", "Hindi": "hindi", "Bengali": "bengalí", "Russian": "ruso", "Latin": "latín"},
-    "pt": {"Space": "Espaço", "Backspace": "Retrocesso", "Arrows": "Setas", "Arrow": "Seta", "English": "inglês", "French": "francês", "Spanish": "espanhol", "Portuguese": "português", "Krio": "krio", "Arabic": "árabe", "Swahili": "suaíli", "Kiswahili": "kiswahili", "German": "alemão", "Italian": "italiano", "Chinese": "chinês", "Japanese": "japonês", "Korean": "coreano", "Hindi": "híndi", "Bengali": "bengali", "Russian": "russo", "Latin": "latim"}
+    "pt": {"Space": "Espaço", "Backspace": "Retrocesso", "Arrows": "Setas", "Arrow": "Seta", "English": "inglês", "French": "francês", "Spanish": "espanhol", "Portuguese": "português", "Krio": "krio", "Arabic": "árabe", "Swahili": "suaíli", "Kiswahili": "kiswahili", "German": "alemão", "Italian": "italiano", "Chinese": "chinês", "Japanese": "japonês", "Korean": "coreano", "Hindi": "hindi", "Bengali": "bengali", "Russian": "russo", "Latin": "latim"},
+    "pt-BR": {"Hindi": "híndi"}
   }/* </names> */;
 
   var KIT_WORDS = {
@@ -225,22 +226,10 @@
           "kit.get_code": "{link} está en GitHub.", "kit.get_code_link": "El código de {game}",
           "kit.menu_heading": "Lecciones", "kit.menu_done": "{n} de {total} terminadas", "kit.menu_next": "Siguiente",
           "kit.menu_more": "Hay más en: {names}. Elige un idioma en Opciones." },
-    pt: { "kit.keys_button": "Teclas do teclado", "kit.keys_title": "Teclado", "kit.keys_help": "? /", "kit.keys_help_does": "Esta lista", "kit.keys_close": "Fechar",
-          "kit.about": "Sobre", "kit.about_title": "Sobre {game}", "kit.about_credits": "Créditos", "kit.about_version": "Versão {version}", "kit.about_license": "Licença: {license}", "kit.about_authors": "Feito por {authors}", "kit.about_kit": "Feito com {link}.", "kit.about_more": "Mais jogos", "kit.about_more_where": "Cada um está na web e pode ser adicionado ao Kolibri, ao Moodle e ao RACHEL:", "kit.text_size": "Tamanho do texto", "kit.text_normal": "Normal", "kit.text_larger": "Maior", "kit.text_largest": "O maior", "kit.game.lit": "Aprenda a digitar sem olhar, uma lição por vez.", "kit.game.singe": "Encontre regiões, capitais e bandeiras em mapas.", "kit.game.wick": "Aprenda a ler um relógio de ponteiros, passo a passo.", "kit.game.flame": "Aprenda a ler música e toque o que você lê.", "kit.game.sparkle": "Descubra a palavra escondida com pistas das letras: uma palavra nova por dia.", "kit.game.bobo-na-mi": "Empurre palavras em krio para mudar as regras e chegue à bandeira.", "kit.game.plenty-heaps": "Cultive em montes, venda sua colheita e conheça uma vila à beira-mar.",
-          "kit.help": "Ajuda", "kit.help_auto": "Até eu saber", "kit.help_on": "Sempre", "kit.help_off": "Nunca",
-          "kit.options": "Opções", "kit.options_title": "Opções", "kit.appearance": "Aparência",
-          "kit.theme_light": "Claro", "kit.theme_dark": "Escuro", "kit.theme_auto": "Automático",
-          "kit.theme_auto_hint": "(segue a configuração clara ou escura deste dispositivo)", "kit.language": "Idioma",
-          "kit.apply": "Aplicar", "kit.back": "Voltar", "kit.menu": "Menu",
-          "kit.get_title": "Baixar {game}",
-          "kit.get_download": "Baixe {game} da {link}. O mesmo zip funciona em:", "kit.get_download_link": "versão mais recente",
-          "kit.get_kolibri": "**Kolibri**: envie-o para um canal no Kolibri Studio",
-          "kit.get_scorm": "**Moodle** e outras plataformas de aprendizagem: adicione-o como pacote SCORM",
-          "kit.get_rachel": "**RACHEL**: descompacte-o na pasta de módulos",
-          "kit.get_standalone": "Para usá-lo sem o Kolibri nem a internet, baixe {file}, descompacte-o e abra index.html.",
-          "kit.get_code": "{link} está no GitHub.", "kit.get_code_link": "O código de {game}",
-          "kit.menu_heading": "Lições", "kit.menu_done": "{n} de {total} concluídas", "kit.menu_next": "Próxima",
-          "kit.menu_more": "Há mais em: {names}. Escolha um idioma em Opções." }
+    // Portuguese as Portugal and the African countries write it (the 1990 spelling agreement), addressed as tu.
+    pt: { "kit.keys_button": "Teclas do teclado", "kit.keys_title": "Teclado", "kit.keys_help": "? /", "kit.keys_help_does": "Esta lista", "kit.keys_close": "Fechar", "kit.about": "Sobre", "kit.about_title": "Sobre {game}", "kit.about_credits": "Créditos", "kit.about_version": "Versão {version}", "kit.about_license": "Licença: {license}", "kit.about_authors": "Feito por {authors}", "kit.about_kit": "Feito com {link}.", "kit.about_more": "Mais jogos", "kit.about_more_where": "Cada um está na Internet e pode ser adicionado ao Kolibri, ao Moodle e ao RACHEL:", "kit.text_size": "Tamanho do texto", "kit.text_normal": "Normal", "kit.text_larger": "Maior", "kit.text_largest": "O maior", "kit.game.lit": "Aprende a escrever no teclado sem olhar, uma lição de cada vez.", "kit.game.singe": "Encontra regiões, capitais e bandeiras em mapas.", "kit.game.wick": "Aprende a ler um relógio de ponteiros, passo a passo.", "kit.game.flame": "Aprende a ler música e toca o que lês.", "kit.game.sparkle": "Descobre a palavra escondida com pistas das letras: uma palavra nova por dia.", "kit.game.bobo-na-mi": "Empurra palavras em krio para mudar as regras e chega à bandeira.", "kit.game.plenty-heaps": "Cultiva em montes, vende a tua colheita e conhece uma aldeia à beira-mar.", "kit.help": "Ajuda", "kit.help_auto": "Até eu saber", "kit.help_on": "Sempre", "kit.help_off": "Nunca", "kit.options": "Opções", "kit.options_title": "Opções", "kit.appearance": "Aspeto", "kit.theme_light": "Claro", "kit.theme_dark": "Escuro", "kit.theme_auto": "Automático", "kit.theme_auto_hint": "(segue a definição clara ou escura deste dispositivo)", "kit.language": "Idioma", "kit.apply": "Aplicar", "kit.back": "Voltar", "kit.menu": "Menu", "kit.get_title": "Transferir {game}", "kit.get_download": "Transfere {game} a partir da {link}. O mesmo zip funciona em:", "kit.get_download_link": "versão mais recente", "kit.get_kolibri": "**Kolibri**: carrega-o num canal no Kolibri Studio", "kit.get_scorm": "**Moodle** e outras plataformas de aprendizagem: adiciona-o como pacote SCORM", "kit.get_rachel": "**RACHEL**: descomprime-o na pasta de módulos", "kit.get_standalone": "Para o usares sem o Kolibri nem a Internet, transfere {file}, descomprime-o e abre index.html.", "kit.get_code": "{link} está no GitHub.", "kit.get_code_link": "O código de {game}", "kit.menu_heading": "Lições", "kit.menu_done": "{n} de {total} concluídas", "kit.menu_next": "Seguinte", "kit.menu_more": "Há mais em: {names}. Escolhe um idioma nas Opções.", "kit.save_problem_title": "Não foi possível carregar o teu progresso", "kit.save_unreadable": "O teu progresso guardado está danificado, por isso este jogo não o consegue ler. Fica guardado como está até escolheres recomeçar.", "kit.save_newer": "O teu progresso foi guardado por uma versão mais recente deste jogo. Joga num dispositivo que tenha a versão nova, ou pede a quem cuida deste que o atualize.", "kit.save_play_without": "Jogar sem guardar", "kit.save_start_over": "Recomeçar" },
+    // Brazilian Portuguese: only the words Brazil says differently (the rest come from pt), addressed as você.
+    "pt-BR": { "kit.about_more_where": "Cada um está na internet e pode ser adicionado ao Kolibri, ao Moodle e ao RACHEL:", "kit.game.lit": "Aprenda a digitar sem olhar, uma lição por vez.", "kit.game.singe": "Encontre regiões, capitais e bandeiras em mapas.", "kit.game.wick": "Aprenda a ler um relógio de ponteiros, passo a passo.", "kit.game.flame": "Aprenda a ler música e toque o que você lê.", "kit.game.sparkle": "Descubra a palavra escondida com pistas das letras: uma palavra nova por dia.", "kit.game.bobo-na-mi": "Empurre palavras em krio para mudar as regras e chegue à bandeira.", "kit.game.plenty-heaps": "Cultive em montes, venda sua colheita e conheça uma vila à beira-mar.", "kit.appearance": "Aparência", "kit.theme_auto_hint": "(segue a configuração clara ou escura deste dispositivo)", "kit.get_title": "Baixar {game}", "kit.get_download": "Baixe {game} da {link}. O mesmo zip funciona em:", "kit.get_kolibri": "**Kolibri**: envie-o para um canal no Kolibri Studio", "kit.get_scorm": "**Moodle** e outras plataformas de aprendizagem: adicione-o como pacote SCORM", "kit.get_rachel": "**RACHEL**: descompacte-o na pasta de módulos", "kit.get_standalone": "Para usá-lo sem o Kolibri nem a internet, baixe {file}, descompacte-o e abra index.html.", "kit.menu_next": "Próxima", "kit.menu_more": "Há mais em: {names}. Escolha um idioma em Opções.", "kit.save_problem_title": "Não foi possível carregar seu progresso", "kit.save_unreadable": "Seu progresso salvo está danificado, por isso este jogo não consegue lê-lo. Ele fica guardado como está até você escolher recomeçar.", "kit.save_newer": "Seu progresso foi salvo por uma versão mais nova deste jogo. Jogue em um dispositivo que tenha a versão nova, ou peça a quem cuida deste que o atualize.", "kit.save_play_without": "Jogar sem salvar" }
   };
 
   function cleanLanguage(code) {
@@ -297,8 +286,12 @@
       var words = config.strings[langs[i]] || {};
       if (words[key] !== undefined) return words[key];
     }
-    var kit = KIT_WORDS[current] || KIT_WORDS[base(current)] || KIT_WORDS.en;
-    return kit[key] !== undefined ? kit[key] : KIT_WORDS.en[key];
+    // The kit's own words: this language's (pt-BR), its base language's (pt), then English
+    var kits = [KIT_WORDS[current], KIT_WORDS[base(current)], KIT_WORDS.en];
+    for (var j = 0; j < kits.length; j++) {
+      if (kits[j] && kits[j][key] !== undefined) return kits[j][key];
+    }
+    return undefined;
   }
 
   /** "one", "few", "other"...: the plural form of n in the current language. */
@@ -1875,8 +1868,11 @@
       n = (config.strings[langs[i]] || {})._names;
       if (n && !Array.isArray(n) && typeof n[term] === "string") return n[term];
     }
-    n = KIT_NAMES[current] || KIT_NAMES[base(current)] || {};
-    return typeof n[term] === "string" ? n[term] : term;
+    var kits = [KIT_NAMES[current], KIT_NAMES[base(current)]];
+    for (i = 0; i < kits.length; i++) {
+      if (kits[i] && typeof kits[i][term] === "string") return kits[i][term];
+    }
+    return term;
   }
 
   // The name people use for a key in the learner's language, printed on it when it has words: "Entrée", "Bloq Mayús",

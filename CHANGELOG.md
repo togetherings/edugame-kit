@@ -4,7 +4,8 @@
 
 ### What games need to do
 
-- Nothing. Fixes found while moving LIT, SINGE, and WICK to 0.5.0.
+- Nothing, unless the game has Portuguese: its `pt` should now be as Portugal and the African countries write it,
+  with any Brazilian words in `pt-BR` (SINGE does this). Fixes found while moving LIT, SINGE, and WICK to 0.5.0.
 
 ### Fixes
 
@@ -14,6 +15,17 @@
 - **The Title Case note** allows an agreed name to start a label with a capital ("Îles Britanniques : régions", where
   the name is "îles Britanniques"), as French and Spanish names that start with a small letter do.
 - **The About panel's list of games** says "Kolibri, Moodle, and RACHEL", with the Oxford comma.
+
+### Portuguese
+
+- **The kit's Portuguese (`pt`) is now as Portugal and the African Lusophone countries write it** (the 1990 spelling
+  agreement), addressed as tu like the French: "Transferir {game}", "Escolhe um idioma nas Opções". **`pt-BR`** has
+  the words Brazil says differently ("Baixar {game}", "Escolha um idioma em Opções"), and the rest come from `pt`.
+  More speakers follow Portugal's spelling across more countries (Angola, Mozambique, Guinea-Bissau, Cabo Verde, São
+  Tomé and Príncipe, East Timor), and their devices (`pt-AO`, `pt-MZ` ...) fall back to `pt` on their own.
+- Portuguese now has the save problem panel's words too (they were in English).
+- The kit's words and agreed names look in the learner's language first, then its base language, then English, so a
+  regional set like `pt-BR` only needs what differs.
 
 ## 0.5.0
 
