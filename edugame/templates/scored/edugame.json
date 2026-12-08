@@ -25,12 +25,11 @@
     "README.md",
     "CHANGELOG.md",
     "CLAUDE.md",
-    "LICENSE",
     "tests/*",
     "screenshots/*",
     "kolibri-screenshots/*",
     "games-page-screenshots/*"
   ],
   "authors": ["Your name"],
-  "license": "CC-BY-4.0"
+  "license": "MIT"
 }

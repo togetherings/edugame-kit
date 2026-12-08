@@ -4,12 +4,18 @@
 
 ### What games need to do
 
-- Nothing. Games that listed keyboard keys in `_names` (SINGE) can take them out.
+- Nothing. Games that listed keyboard keys in `_names` (SINGE) can take them out. A game made from the starters
+  whose `edugame.json` still says `"license": "CC-BY-4.0"` (FLAME) can change it to match its LICENSE file.
 
 ### Changes
 
 - `edugame check`'s Title Case note leaves keyboard keys alone, as they're printed on the keyboard ("Tab or
   Arrows", "Enter or Space", "Page Up", "Caps Lock"), found on SINGE's list of keys.
+- **The starters' licence is MIT** (it was CC BY 4.0, picked without a reason when the kit began), like every
+  togetherings game and the kit's examples, and `edugame new` writes the matching MIT `LICENSE` file (with the year
+  and the authors). It's in the zips too (the starters no longer `exclude` it): MIT asks for the notice to go
+  with every copy. MAKING_GAMES.md has a section on the licence: a label for platforms, code and content can
+  differ, and Kolibri Studio's nearest choice to MIT is CC BY.
 
 ## 0.4.0
 

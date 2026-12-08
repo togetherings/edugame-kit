@@ -11,6 +11,7 @@ The edugame command.
 """
 import argparse
 import functools
+import datetime
 import json
 import os
 import re
@@ -85,8 +86,8 @@ SETUP_STEPS = (
 
 
 def _repository_files(args, words, data):
-    """README.md, CHANGELOG.md, CLAUDE.md and .gitignore for the game's repository (templates/repo). The game's
-    edugame.json keeps them out of its zips ("exclude")."""
+    """README.md, CHANGELOG.md, CLAUDE.md, .gitignore and LICENSE (MIT, as edugame.json's "license" says) for the
+    game's repository (templates/repo). The game's edugame.json keeps them out of its zips ("exclude")."""
     owner, _, repo = (args.repo or "OWNER/REPOSITORY").partition("/")
     fill = {
         "title": words["title"],
@@ -95,10 +96,12 @@ def _repository_files(args, words, data):
         "site": "https://%s.github.io/%s/" % (owner.lower(), repo),
         "releases": "https://github.com/%s/%s/releases/latest" % (owner, repo),
         "languages": ", ".join(_language_name(args.folder, code) for code in data.get("languages", ["en"])),
+        "year": str(datetime.date.today().year),
+        "authors": ", ".join(data.get("authors") or ["the authors"]),
     }
     src = os.path.join(TEMPLATES, "repo")
-    for name, dest in (("README.md", "README.md"), ("CHANGELOG.md", "CHANGELOG.md"),
-                       ("CLAUDE.md", "CLAUDE.md"), ("gitignore", ".gitignore")):
+    for name, dest in (("README.md", "README.md"), ("CHANGELOG.md", "CHANGELOG.md"), ("CLAUDE.md", "CLAUDE.md"),
+                       ("gitignore", ".gitignore"), ("LICENSE", "LICENSE")):
         with open(os.path.join(src, name), encoding="utf-8") as f:
             text = f.read()
         for key, value in fill.items():

@@ -115,15 +115,20 @@ def test_the_starters_words_are_in_sentence_case():
 def test_new_games_get_the_repository_files(tmp_path):
     folder = str(tmp_path / "clock-game")
     cli.main(["new", folder, "--type", "scored", "--github", "--repo", "someone/clock-game"])
-    for name in ("README.md", "CHANGELOG.md", "CLAUDE.md", ".gitignore", "tests/e2e_browser.py"):
+    for name in ("README.md", "CHANGELOG.md", "CLAUDE.md", ".gitignore", "LICENSE", "tests/e2e_browser.py"):
         assert os.path.isfile(os.path.join(folder, name)), name
     readme = open(os.path.join(folder, "README.md"), encoding="utf-8").read()
     assert "[Play it](https://someone.github.io/clock-game/)" in readme.split("\n")[2]
     assert "releases/latest" in readme and "protect-main.json" in readme and "{{" not in readme
     assert open(os.path.join(folder, "CHANGELOG.md")).read().startswith("# Changelog\n\n## 0.1.0\n")
+    # The licence: MIT in edugame.json and in LICENSE, with the year and the authors.
+    assert projects.load(folder).license == "MIT"
+    licence = open(os.path.join(folder, "LICENSE"), encoding="utf-8").read()
+    assert licence.startswith("MIT License\n\nCopyright (c) 20") and "Your name" in licence and "{{" not in licence
     # None of them is in the zip.
     files = projects.load(folder).files()
     assert files and not [f for f in files if f.endswith(".md") or f.startswith("tests/")]
+    assert "LICENSE" in files                     # MIT's notice goes with every copy
 
 
 def test_the_starter_workflow_runs_once_per_change():
