@@ -760,12 +760,20 @@ KEY_PATTERNS = [
 ]
 
 
+def is_library(rel):
+    """Someone else's code the game includes (a vendor/ or lib/ folder, a .min.js): never the game's own words.
+    FLAME's abcjs has t("continue") in it."""
+    parts = rel.replace(os.sep, "/").split("/")
+    return any(p in ("vendor", "vendors", "lib", "third_party", "node_modules") for p in parts[:-1]) \
+        or rel.endswith((".min.js", "-min.js"))
+
+
 def used_keys(project):
     """Words the game's code and pages use by name ({key: [files]}). Keys built in code
     (like "mode." + name) can't be found this way."""
     found = {}
     for rel in project.files():
-        if not rel.endswith((".js", ".html")) or rel in GENERATED:
+        if not rel.endswith((".js", ".html")) or rel in GENERATED or is_library(rel):
             continue
         with open(os.path.join(project.folder, rel), encoding="utf-8", errors="replace") as f:
             text = f.read()
