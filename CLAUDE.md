@@ -16,6 +16,8 @@
   tests/test_project.py). BoBo Na Mi will be a Saved Game.
 - Only Saved and Scored Games are made with the kit. Server Games belong to the plugin.
 - Examples (`examples/`) and templates must stay fully translated (a test checks).
+- Agreed names (keys, languages, games: one name per language) are `KIT_NAMES` in `edugame.js`, plain JSON between
+  `/* <names> */` markers that `project.kit_names()` reads; games add theirs in `_names`.
 - Words live in `lang/<code>.json` (with `_language` and `_notes`), content in the folders under
   `content`, settings in edugame.json: docs/LANGUAGES.md. The helper owns the language choice, the
   header and the Options panel; games don't add their own title or settings page.

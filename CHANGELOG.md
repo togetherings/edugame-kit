@@ -16,7 +16,7 @@
   (LIT's "Use LIT in your school") should change theirs. In the dark theme the header's buttons are edged in the
   text's colour, unless the game sets `--eg-accent-dark`.
 - **Draft languages** need no mark where learners choose them: take "(draft)" out of `_language.name` and keep
-  `"_draft"` in the file (SINGE). SINGE's keyboard key names can come out of `_names`. FLAME's `edugame.json` can
+  `"_draft"` in the file (SINGE). SINGE's keyboard key names can come out of `_names`: the kit has them. FLAME's `edugame.json` can
   say MIT to match its LICENSE. WICK can stop excluding `LICENSE` from its zip.
 - A game with its own copy of the starter menu (SINGE) can move to the kit's, which now has cards, headings,
   pictures and "Coming soon".
@@ -58,8 +58,13 @@
   left. Running it twice with the same spreadsheet changes nothing.
 - **Drafts:** `"_draft"` in a language file marks a draft for the people working on the game: `edugame check`
   lists drafts, and learners see nothing.
-- **Key names in each language** (`EduGame.keyName("Enter")`: Entrée, Intro, Mayús, Page préc. ...), and a row of
-  the list of keys with no `label` is named from its keys.
+- **Agreed names:** one list of words with one name in each language, which keep their capitals: the kit's keys,
+  languages, keyboards, and games and apps, and a game's own in `_names`, in groups in the default language
+  (`{"Places": ["Sierra Leone"]}`) and as each language's name in the others (`{"Ivory Coast": "Côte d'Ivoire"}`).
+  `EduGame.name("English")` is anglais in French; `EduGame.keyName("Enter")` is Entrée, Intro ... (a row of the
+  list of keys with no `label` is named from its keys). The review spreadsheet has a row for each name, and
+  `edugame check` notes a translation that words an agreed name its own way. A plain `_names` list still works.
+- **The Title Case note knows French, Spanish and Portuguese** too, and leaves each language's agreed names alone.
 - **Fonts for other scripts** (`edugame fonts`): cuts a font (Noto Sans JP, Arabic ...) to the characters the
   game's text uses and writes `fonts/<name>.woff2` with `fonts/fonts.css`; `--check` notices new characters.
   From SINGE's `tools/cjk_fonts.py`. Needs `fonttools`.
@@ -79,7 +84,7 @@
 ### Also
 
 - `edugame check`'s Title Case note leaves keyboard keys alone ("Tab or Arrows", "Page Up"), found on SINGE's list
-  of keys.
+  of keys (they're the agreed names' Keys group).
 - **The starters' licence is MIT** (it was CC BY 4.0, picked without a reason when the kit began), like every
   togetherings game and the kit's examples. `edugame new` writes the matching MIT `LICENSE` file (with the year and
   the authors), and it goes in the zips: MIT asks for the notice to go with every copy. MAKING_GAMES.md has a

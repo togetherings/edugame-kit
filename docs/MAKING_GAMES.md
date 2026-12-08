@@ -64,8 +64,8 @@ Don't add `edugame.js`, `edugame-config.js`, `kolibri-game.json`, `imsmanifest.x
 Plain words, active voice, and **sentence case** for everything: titles, headings, buttons, menu entries and
 labels, not only sentences ("Play again", "Next level", "Choose a level"). Only the first word and names take a
 capital. English lists of three or more take the Oxford comma ("read, write, and count"); French doesn't use it.
-`edugame check` warns about English words that look like Title Case ("Play Again"); names and acronyms
-(LIT, Kolibri) are fine. Each starter's `lang/en.json` has these rules in its `_notes`.
+`edugame check` warns about words that look like Title Case ("Play Again", "Choisir Une Carte"); names and
+acronyms (LIT, Kolibri) are fine, and a game lists its own names in `_names` ([LANGUAGES.md](LANGUAGES.md#names)). Each starter's `lang/en.json` has these rules in its `_notes`.
 
 ## `edugame.json`
 

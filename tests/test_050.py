@@ -35,6 +35,11 @@ def read_csv(path):
         return list(csv.reader(f))
 
 
+def write_csv(path, table):
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        csv.writer(f).writerows(table)
+
+
 def test_review_spreadsheets(tmp_path, capsys):
     folder = game_with_draft(tmp_path)
     p = projects.load(folder)
@@ -197,3 +202,81 @@ def test_menu_groups_are_checked(tmp_path):
         projects.load(folder)
     text = " ".join(e.value.problems)
     assert '"nope" isn\'t in pages.menu.groups' in text and '"after": "two" isn\'t a package' in text
+
+
+# ---------------------------------------------------------------- agreed names
+
+def game_with_names(tmp_path):
+    folder = copy_game("scored", tmp_path)
+    en_path, fr_path = (os.path.join(folder, "lang", c + ".json") for c in ("en", "fr"))
+    en = json.load(open(en_path, encoding="utf-8"))
+    en["_names"] = {"Places": ["Sierra Leone", "Ivory Coast"]}
+    en["map"] = "Map of Sierra Leone"
+    en["map2"] = "Ivory Coast: Choose A Region"
+    json.dump(en, open(en_path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    fr = json.load(open(fr_path, encoding="utf-8"))
+    fr["_names"] = {"Ivory Coast": "Côte d'Ivoire"}
+    fr["map"] = "Carte de la Sierra Leone"
+    fr["map2"] = "Côte Ivoirienne : Choisir Une Région"
+    json.dump(fr, open(fr_path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    return folder
+
+
+def test_the_kit_names_keys_and_languages_in_one_list():
+    names = projects.kit_names()
+    assert "Page Up" in names["en"]["Keys"] and "English" in names["en"]["Languages"]
+    assert names["fr"]["Enter"] == "Entrée" and names["es"]["English"] == "inglés"
+    # every name another language gives is one of the English terms
+    terms = {t for group in names["en"].values() for t in group}
+    for code, given in names.items():
+        if code != "en":
+            assert set(given) <= terms, code
+
+
+def test_agreed_names_come_from_the_kit_and_the_game(tmp_path):
+    p = projects.load(game_with_names(tmp_path))
+    fr = projects.agreed_names(p, "fr")
+    assert fr["Ivory Coast"] == "Côte d'Ivoire" and fr["Sierra Leone"] == "Sierra Leone"
+    assert fr["English"] == "anglais" and fr["Page Up"] == "Page préc."
+    assert projects.agreed_names(p, "en")["Ivory Coast"] == "Ivory Coast"
+
+
+def test_agreed_names_keep_their_capitals_in_each_language(tmp_path):
+    p = projects.load(game_with_names(tmp_path))
+    found = projects.title_case_words(p)
+    assert found.get("en") == ["map2"] and found.get("fr") == ["map2"]   # "Choose A Region", "Choisir Une Région"
+    assert not projects.looks_title_case("Carte de la Sierra Leone", ["Sierra Leone"], "fr")
+    assert projects.looks_title_case("Choisir Une Carte", [], "fr")
+    assert not projects.looks_title_case("Choisir une carte", [], "fr")
+
+
+def test_a_translation_that_words_a_name_its_own_way_is_noted(tmp_path):
+    p = projects.load(game_with_names(tmp_path))
+    assert projects.unagreed_names(p) == {"fr": [("map2", "Ivory Coast", "Côte d'Ivoire")]}
+
+
+def test_names_in_the_review_spreadsheet_and_back(tmp_path):
+    folder = game_with_names(tmp_path)
+    p = projects.load(folder)
+    rows = {r[1]: r for r in review.rows(p, "fr")}
+    assert rows["_names [Ivory Coast]"][2:4] == ["Ivory Coast", "Côte d'Ivoire"]
+    assert "Places" in rows["_names [Sierra Leone]"][5]
+    assert "_names [Enter]" not in rows                  # the kit has French key names
+    out = str(tmp_path / "t")
+    review.make(p, out)
+    table = read_csv(os.path.join(out, "fr.csv"))
+    for r in table[1:]:
+        if r[1] == "_names [Sierra Leone]":
+            r[4] = "Sierra Léone"
+    write_csv(os.path.join(out, "fr.csv"), table)
+    done, problems = review.apply(p, os.path.join(out, "fr.csv"))
+    assert not problems and [d[1] for d in done] == ["_names [Sierra Leone]"]
+    fr = json.load(open(os.path.join(folder, "lang", "fr.json"), encoding="utf-8"))
+    assert fr["_names"]["Sierra Leone"] == "Sierra Léone"
+
+
+def test_names_must_be_groups_or_a_name_for_each(tmp_path):
+    assert projects._check_words({"_names": {"Places": ["A"]}}, "en") == []
+    assert projects._check_words({"_names": {"A": "B"}}, "fr") == []
+    assert projects._check_words({"_names": ["A"]}, "en") == []
+    assert projects._check_words({"_names": {"Places": "A", "B": ["C"]}}, "en")

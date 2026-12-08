@@ -272,6 +272,7 @@ def check_options(browser, base, shots):
     frame.locator("[data-t=again]:has-text('Rejouer')").wait_for(state="attached")
     assert html.get_attribute("lang") == "fr" and html.get_attribute("data-theme") == "dark"
     assert frame.locator("body").evaluate("() => EduGame.keyName('Enter') + '|' + EduGame.keyName(' ')") == "Entrée|Espace"
+    assert frame.locator("body").evaluate("() => EduGame.name('English') + '|' + EduGame.name('Kolibri')") == "anglais|Kolibri"
     assert frame.locator(".eg-options-button").get_attribute("title") == "Options"
     assert frame.locator(".eg-about-button").get_attribute("aria-label") == "À propos"
     # The language is kept with the learner's save (here, the learning system's), the theme on this device.

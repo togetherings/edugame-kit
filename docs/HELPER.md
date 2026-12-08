@@ -227,7 +227,9 @@ grows; sizes in `px` don't, so size a game's text in `rem`. `EduGame.textSize()`
 
 `EduGame.keyName(key)` is a key's name as printed on keyboards in the learner's language: `"Enter"` is Entrée in
 French and Intro in Spanish, `"Shift"` is Maj and Mayús, `"PageUp"` is Page préc. and Re Pág, arrows are ↑ ↓ ← →,
-and a letter is its capital. A row of `EduGame.addKeys` with no `label` is named from its keys this way.
+and a letter is its capital. A row of `EduGame.addKeys` with no `label` is named from its keys this way. The names
+are the Keys group of the agreed names, and `EduGame.name(term)` gives any agreed name ("English" is anglais in
+French): [LANGUAGES.md](LANGUAGES.md#names).
 
 ## Things to know
 

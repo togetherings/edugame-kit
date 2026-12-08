@@ -174,7 +174,11 @@ def cmd_check(args):
     for code, keys in sorted(projects.title_case_words(p).items()):
         print("  note: lang/%s.json has words in Title Case, where players see sentence case (\"Play again\"): %s"
               % (code, ", ".join(keys[:8]) + (" ..." if len(keys) > 8 else "")))
-        print("        Names keep their capitals: list them in \"_names\" in lang/%s.json." % code)
+        print("        Names keep their capitals: list them in \"_names\" (docs/LANGUAGES.md, \"Names\").")
+    for code, found in sorted(projects.unagreed_names(p).items()):
+        print("  note: lang/%s.json doesn't use the agreed name for: %s" % (code, ", ".join(
+            "%s in %s (%s)" % (term, key, name) for key, term, name in found[:6]) + (" ..." if len(found) > 6 else "")))
+        print("        Use the agreed name, or give this language's name in its \"_names\".")
     print("No problems found.")
 
 

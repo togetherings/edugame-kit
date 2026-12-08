@@ -3,7 +3,7 @@
     "name": "English",
     "dir": "ltr"
   },
-  "_style": "Words players see: sentence case for everything, titles and buttons too (\"Play again\", not \"Play Again\"), plain words, active voice, and the Oxford comma in English lists of three or more. Names keep their capitals: list them in _names, and edugame check won't mention them.",
+  "_style": "Words players see: sentence case for everything, titles and buttons too (\"Play again\", not \"Play Again\"), plain words, active voice, and the Oxford comma in English lists of three or more. Names keep their capitals and have one agreed name in each language: list them in _names, in groups.",
   "title": "My game",
   "description": "Add up, three levels of sums. Each level keeps your best round.",
   "score_label": "Right answers",

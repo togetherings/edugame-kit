@@ -161,6 +161,7 @@ def rows(project, code):
                 mine = dict(flatten(own.get(key), key)) if key in own else {}
                 out.append([rel, k, text, mine.get(k, ""), "", notes.get(key, "")])
         if folder == "lang":
+            out += name_rows(english, own, rel, code)
             # The kit's words: when the kit doesn't have this language, or the game says them its own way.
             kit_has = code in kit_langs or code.split("-")[0] in kit_langs
             for key, text in kit.items():
@@ -169,6 +170,34 @@ def rows(project, code):
                 if not kit_has or key in own:
                     out.append([rel, key, text, own.get(key, ""), "", "EduGame Kit's own word (the header, Options, "
                                 "About and other panels)."])
+    return out
+
+
+NAME_NOTE = ("Agreed name (%s): write the name people use for it in this language (as printed on keyboards, for a "
+             "key), the same each time. Leave it as it is when it's the same as in English.")
+KIT_GROUPS = ("Keys", "Languages")          # the kit's other names (games and apps) are the same in every language
+
+
+def name_rows(english, own, rel, code):
+    """Rows for the agreed names: the game's own (its "_names"), and the kit's when the kit doesn't have the language
+    or the game names them its own way."""
+    out, seen = [], set()
+    mine = projects.name_map(own.get("_names"))
+    for group, terms in projects.name_groups(english.get("_names")).items():
+        for term in terms:
+            if term not in seen:
+                seen.add(term)
+                out.append([rel, "_names [%s]" % term, term, mine.get(term, ""), "", NAME_NOTE % group])
+    kit = projects.kit_names()
+    kit_has = code in kit or code.split("-")[0] in kit
+    for group, terms in kit["en"].items():
+        for term in terms:
+            if term in seen or (group not in KIT_GROUPS and term not in mine):
+                continue
+            if not kit_has or term in mine:
+                seen.add(term)
+                out.append([rel, "_names [%s]" % term, term, mine.get(term, ""), "",
+                            NAME_NOTE % group + " EduGame Kit's own name."])
     return out
 
 
@@ -240,7 +269,19 @@ def apply(project, csv_path):
         if rel not in files:
             files[rel] = _read(path) if os.path.exists(path) else collections.OrderedDict()
         words = files[rel]
-        top = split_key(key)[0]
+        top, path = split_key(key)
+        if top == "_names" and len(path) == 1 and folder == "lang":
+            term, new = path[0], suggestion or (row.get("Translation") or "").strip()
+            names = words.get("_names")
+            if isinstance(names, list):
+                names = collections.OrderedDict((n, n) for n in names)
+            elif not isinstance(names, dict):
+                names = collections.OrderedDict()
+            if new and names.get(term) != new:
+                done.append((rel, key, names.get(term, ""), new))
+                names[term] = new
+                words["_names"] = names
+            continue
         now = dict(flatten(words.get(top), top)).get(key, "") if top in words else ""
         new = suggestion or (row.get("Translation") or "").strip()
         if not new or new == now:
