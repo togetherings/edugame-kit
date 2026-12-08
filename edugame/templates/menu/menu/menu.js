@@ -4,9 +4,10 @@
   EduGame.complete()). Each is one button; done ones get a tick, and the first one not done is "Next". Every one stays
   open.
 
-  Cards: the packages are in the first card ("kit.menu_heading"), unless a package names a group. pages.menu.groups
-  in edugame.json lists the other cards, in order:  "groups": [{"id": "physical", "title": "menu.physical"}]
-  (title: a word in lang/; "count": false for a card without "x of y done").
+  Cards: the packages are in the first card ("kit.menu_heading"), unless a package names a group: any name, and each
+  group is a card of its own, titled by the word "menu.<group>_heading" in lang/ ("menu.physical_heading"), in the
+  order the packages come. pages.menu.groups in edugame.json can set their order, another title word, or "count": false
+  for a card without "x of y done":  "groups": [{"id": "physical", "title": "menu.physical", "count": false}]
 
   A package's config can change how it shows here:
     "menu": { "wide": true, "count": false, "mark": "★", "group": "physical", "heading": "menu.europe",
@@ -14,7 +15,7 @@
     wide     take a whole row (like a review after the lessons it covers)
     count    false: not counted in "3 of 8 done"
     mark     what shows in its circle instead of its place in the list
-    group    the card it's in (one of pages.menu.groups)
+    group    the card it's in (any name: see Cards above)
     heading  a heading in its card it's listed under (a word in lang/); keep packages with the same heading together
              in edugame.json. A heading with one package gives it the whole row.
     picture  a picture (a file of the package, like a flag) instead of the numbered circle: no number
@@ -71,7 +72,16 @@
     while (holder.firstChild) { holder.removeChild(holder.firstChild); }
     cards[""] = card(t("kit.menu_heading"), true);
     order.push("");
-    groups.forEach(function (g) { cards[g.id] = card(t(g.title), g.count !== false); order.push(g.id); });
+    function addCard(id, g) {
+      if (cards.hasOwnProperty(id)) { return; }
+      cards[id] = card(t((g && g.title) || "menu." + id + "_heading"), !g || g.count !== false);
+      order.push(id);
+    }
+    groups.forEach(function (g) { addCard(g.id, g); });
+    site.packages.forEach(function (pkg) {
+      var g = pkg.config && pkg.config.menu && pkg.config.menu.group;
+      if (g) { addCard(g, null); }
+    });
     var n = 0, nextShown = false;
     function addSoon(where) {
       soon.forEach(function (s) {

@@ -140,20 +140,27 @@ them. The helper also:
 The starter menu lists every package in one card. A game with many can arrange them (SINGE's menu has three cards,
 its country maps under continent headings with their flags):
 
+A package's `config.menu` can name a `group`, any name you like, and each group is a card of its own, titled by
+the word `menu.<group>_heading` in `lang/` (`"group": "countries"` is titled by `menu.countries_heading`), in the
+order the packages come. `pages.menu.groups` is only needed to change that: the cards' order, another title word, or
+`"count": false` for a card without "x of y done":
+
 ```json
 "pages": {"menu": {"page": "menu.html", "files": ["menu/*"],
-  "groups": [{"id": "physical", "title": "menu.physical"}, {"id": "countries", "title": "menu.countries", "count": false}],
+  "groups": [{"id": "physical", "title": "menu.globes"}, {"id": "countries", "count": false}],
   "soon": [{"title": "menu.soon_oceania", "about": "menu.soon", "group": "countries", "heading": "menu.oceania"}]}}
 ```
 
-and in each package's `config.menu`:
+In each package's `config.menu`:
 
 | | |
 |---|---|
-| `group` | the card it's in (an id from `groups`; the first card, "Lessons", without one). Each card has its own "x of y done" unless `"count": false` |
+| `group` | the card it's in (any name; the first card, "Lessons", without one). Each card has its own "x of y done" unless `"count": false` |
 | `heading` | a heading inside the card (a word in `lang/`). Keep packages with the same heading together; one alone under its heading takes the whole row |
 | `picture` | a file of the package (a flag, an icon) in place of the numbered circle; it has no number |
 | `wide`, `count`, `mark` | as before: the whole row, left out of "x of y done", a symbol in place of the number |
+
+In each button the text starts at the top, and the circle or picture at its left sits in the middle.
 
 `soon` lists greyed-out lines for what's planned (`title` and `about`: words in `lang/`), after a package
 (`"after": "africa"`) or at the end of a card (`"group"`), under a `heading` if you like. They aren't buttons.

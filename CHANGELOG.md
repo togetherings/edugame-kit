@@ -74,9 +74,11 @@
 ### Menu
 
 - **Cards, headings, pictures and "Coming soon"** in the starter menu (`edugame menu`), from SINGE's: packages can
-  have a `group` (a card of its own, from `pages.menu.groups`, with its own "x of y done"), a `heading` inside it
+  have a `group` (any name: a card of its own titled by the word `menu.<group>_heading`, with its own "x of y done";
+  `pages.menu.groups` can change the cards' order, title word and count), a `heading` inside it
   (one package alone under a heading takes the whole row), and a `picture` (a flag) in place of the number;
-  `pages.menu.soon` lists greyed-out "Coming soon" lines. `edugame check` checks the groups and packages named.
+  `pages.menu.soon` lists greyed-out "Coming soon" lines. `edugame check` checks each card has its title word and that the packages
+  named are there. In each button the text starts at the top and the circle or picture sits in the middle.
 
 ### Wording
 
