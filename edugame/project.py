@@ -698,6 +698,10 @@ def title_case_words(project):
     return out
 
 
+# "[Backspace]", "[ShiftL]": a game's own mark for a key it draws (LIT), not a word in the sentence.
+BRACKETED = re.compile(r"\[[^\[\]\s][^\[\]]{0,11}\]")
+
+
 def unagreed_names(project):
     """{language: [(key, term, agreed name)]}: words whose English uses an agreed name the language words another
     way. Only names the language gives differently from English are checked, and only in lang/."""
@@ -712,7 +716,7 @@ def unagreed_names(project):
         for key, value in english.items():
             if key.startswith("_") or key not in words:
                 continue
-            en = " ".join(_texts({key: value}))
+            en = BRACKETED.sub(" ", " ".join(_texts({key: value})))
             mine = " ".join(_texts({key: words[key]})).lower()
             for term, name in names:
                 if re.search(r"(?<![^\W\d_])%s(?![^\W\d_])" % re.escape(term), en) and name.lower() not in mine:

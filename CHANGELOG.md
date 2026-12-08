@@ -63,7 +63,9 @@
   (`{"Places": ["Sierra Leone"]}`) and as each language's name in the others (`{"Ivory Coast": "Côte d'Ivoire"}`).
   `EduGame.name("English")` is anglais in French; `EduGame.keyName("Enter")` is Entrée, Intro ... (a row of the
   list of keys with no `label` is named from its keys). The review spreadsheet has a row for each name, and
-  `edugame check` notes a translation that words an agreed name its own way. A plain `_names` list still works.
+  `edugame check` notes a translation that words an agreed name its own way (short words in square
+  brackets, like LIT's `[Backspace]`, are left alone). A key's name is what's printed on it when it has words, or
+  else the name manuals use (Retour arrière for ←); a game can change any of them in its `_names`. A plain `_names` list still works.
 - **The Title Case note knows French, Spanish and Portuguese** too, and leaves each language's agreed names alone.
 - **Fonts for other scripts** (`edugame fonts`): cuts a font (Noto Sans JP, Arabic ...) to the characters the
   game's text uses and writes `fonts/<name>.woff2` with `fonts/fonts.css`; `--check` notices new characters.

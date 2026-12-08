@@ -44,7 +44,8 @@ A game has three kinds of material, and each lives in its own place:
 ### Names
 
 Some words have one agreed name in each language, which a translator shouldn't word their own way: keyboard keys
-(Enter is Entrée in French), languages (English is anglais), places (Ivory Coast is Côte d'Ivoire), and the names of
+(Enter is Entrée in French; a key that shows only a symbol, like Backspace's ←, has the name manuals use, Retour
+arrière), languages (English is anglais), places (Ivory Coast is Côte d'Ivoire), and the names of
 games and apps. They also keep their capitals, so `edugame check`'s Title Case note leaves them alone.
 
 The kit has its own: **Keys**, **Languages**, **Keyboards** (Gallium) and **Games and apps** (Kolibri, LIT, SINGE
@@ -70,7 +71,8 @@ the same (`"Sierra Leone"` in French). It can also change one of the kit's:
   a key's (the Keys group). A name with nothing given for a language is its English name.
 - **`edugame check`** notes words that look like Title Case in English, French, Spanish and Portuguese, leaving
   agreed names alone, and words whose English uses an agreed name that the translation doesn't ("English" in a
-  sentence whose French has no "anglais"). It's a note: rewording around a name is sometimes right.
+  sentence whose French has no "anglais"). It's a note: rewording around a name is sometimes right. Short words in
+square brackets, like LIT's `[Backspace]` (which LIT draws as the key itself), aren't read as words.
 - **The review spreadsheet** has a row for each of the game's names, `_names [Ivory Coast]`, and the kit's keys and
   languages when the kit doesn't have that language. `--apply` puts them back in `_names`.
 - An older plain list, `"_names": ["Sierra Leone"]`, still works: it's one group.

@@ -173,8 +173,8 @@ def rows(project, code):
     return out
 
 
-NAME_NOTE = ("Agreed name (%s): write the name people use for it in this language (as printed on keyboards, for a "
-             "key), the same each time. Leave it as it is when it's the same as in English.")
+NAME_NOTE = ("Agreed name (%s): write the name people use for it in this language, the same each time. "
+             "For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English.")
 KIT_GROUPS = ("Keys", "Languages")          # the kit's other names (games and apps) are the same in every language
 
 

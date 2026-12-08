@@ -1879,8 +1879,8 @@
     return typeof n[term] === "string" ? n[term] : term;
   }
 
-  // A key's name as printed on the learner's keyboard, in their language: "Entrée", "Mayús", "Page préc." (the Keys
-  // group of the agreed names). Letters are shown as capitals; other keys as they are ("?", "1").
+  // The name people use for a key in the learner's language, printed on it when it has words: "Entrée", "Mayús",
+  // "Retour arrière" for the ← key (the Keys group of the agreed names). Letters are shown as capitals; other keys as they are ("?", "1").
   var ARROWS = { ArrowUp: "\u2191", ArrowDown: "\u2193", ArrowLeft: "\u2190", ArrowRight: "\u2192" };
   var KEY_TERMS = { " ": "Space", Escape: "Esc", PageUp: "Page Up", PageDown: "Page Down", Control: "Ctrl",
                     Meta: "Cmd", CapsLock: "Caps Lock" };

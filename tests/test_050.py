@@ -253,6 +253,9 @@ def test_agreed_names_keep_their_capitals_in_each_language(tmp_path):
 def test_a_translation_that_words_a_name_its_own_way_is_noted(tmp_path):
     p = projects.load(game_with_names(tmp_path))
     assert projects.unagreed_names(p) == {"fr": [("map2", "Ivory Coast", "Côte d'Ivoire")]}
+    p.strings["en"]["press"], p.strings["fr"]["press"] = "Press [Backspace] once", "Appuyez une fois sur [Backspace]"
+    p.strings["en"]["fix"], p.strings["fr"]["fix"] = "Press Backspace to fix it", "Appuyez sur Backspace"
+    assert [f[0] for f in projects.unagreed_names(p)["fr"]] == ["map2", "fix"]
 
 
 def test_names_in_the_review_spreadsheet_and_back(tmp_path):
