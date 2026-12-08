@@ -162,6 +162,9 @@ def _border_colour(props):
 PRESSABLE = re.compile(r"\bbutton\b|\binput\b|\bselect\b|\btextarea\b|\[role=button\]|\.choice|\.level\b|\.eg-menu-item")
 
 
+PAGE = ("body", "html", ":root", "html, body", "body, html")
+
+
 def check_css(css, accent=None, default_page=("#ffffff", "#1d232b")):
     """Notes on a stylesheet's colours: [(theme, selector, what, ratio, needed)]."""
     all_rules = rules(css)
@@ -170,7 +173,8 @@ def check_css(css, accent=None, default_page=("#ffffff", "#1d232b")):
         dark = theme.name == "dark"
         page = None
         for sel, props in all_rules:
-            if sel.strip() in ("body", "html", ":root", "html, body", "body, html") or (dark and _is_dark(sel)):
+            page_rule = sel.strip() in PAGE or (dark and _is_dark(sel) and _undark(sel) in PAGE)
+            if page_rule:
                 bg = theme.resolve(_background(props)) if _background(props) else None
                 if bg and bg[3] > 0:
                     page = bg

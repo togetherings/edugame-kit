@@ -708,6 +708,7 @@ def title_case_words(project):
         words = project.strings.get(code, {})
         own = agreed_names(project, code)
         names = set(own) | set(own.values()) | _capitalised_in_sentences(words)
+        names |= {n[:1].upper() + n[1:] for n in names}   # a name starting a label: "Îles Britanniques : régions"
         names = sorted(names, key=len, reverse=True)
         found = []
         for key, value in words.items():

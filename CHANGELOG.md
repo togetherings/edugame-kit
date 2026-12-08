@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.5.1
+
+### What games need to do
+
+- Nothing. Fixes found while moving LIT, SINGE, and WICK to 0.5.0.
+
+### Fixes
+
+- **`edugame check`'s colour notes** took a dark-theme rule's background for the page's (LIT's
+  `:root[data-theme=dark] .side-image { background: #fff }` made the whole dark page white, so most dark notes were
+  wrong). Only a rule for the page itself (`body`, `html`, `:root`) sets it now.
+- **The Title Case note** allows an agreed name to start a label with a capital ("Îles Britanniques : régions", where
+  the name is "îles Britanniques"), as French and Spanish names that start with a small letter do.
+- **The About panel's list of games** says "Kolibri, Moodle, and RACHEL", with the Oxford comma.
+
 ## 0.5.0
 
 ### What games need to do
