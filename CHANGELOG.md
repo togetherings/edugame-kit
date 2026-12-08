@@ -61,7 +61,7 @@
 - **Agreed names:** one list of words with one name in each language, which keep their capitals: the kit's keys,
   languages, keyboards, and games and apps, and a game's own in `_names`, in groups in the default language
   (`{"Places": ["Sierra Leone"]}`) and as each language's name in the others (`{"Ivory Coast": "Côte d'Ivoire"}`).
-  `EduGame.name("English")` is anglais in French; `EduGame.keyName("Enter")` is Entrée, Intro ... (a row of the
+  `EduGame.name("English")` is anglais in French; `EduGame.keyName("Enter")` is Entrée in French ... (a row of the
   list of keys with no `label` is named from its keys). The review spreadsheet has a row for each name, and
   `edugame check` notes a translation that words an agreed name its own way (short words in square
   brackets, like LIT's `[Backspace]`, are left alone). A key's name is what's printed on it when it has words, or

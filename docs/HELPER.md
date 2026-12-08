@@ -226,14 +226,16 @@ grows; sizes in `px` don't, so size a game's text in `rem`. `EduGame.textSize()`
 ### Key names
 
 `EduGame.keyName(key)` is the name people use for a key in the learner's language, which is what's printed on it
-when the key has words: `"Enter"` is Entrée in French and Intro in Spanish, `"Shift"` is Maj and Mayús, `"PageUp"`
-is Page préc. and Re Pág, arrows are ↑ ↓ ← →, and a letter is its capital. Many keys show only a symbol (Backspace's
-←, Shift's ⇧): their name is the one manuals and the computer itself use ("Retour arrière"), since a symbol can't be
-read aloud. Labels differ between makers and countries; the kit's names follow France, Spain and Brazil, and a game
-can change any of them in its `_names` (a game for Latin America may want Enter and Shift, as many keyboards there
-print them). A row of `EduGame.addKeys` with no `label` is named from its keys this way. The names
-are the Keys group of the agreed names, and `EduGame.name(term)` gives any agreed name ("English" is anglais in
-French): [LANGUAGES.md](LANGUAGES.md#names).
+when the key has words: `"Enter"` is Entrée in French, `"Shift"` is Maj, `"CapsLock"` is Verr. maj and Bloq Mayús
+in Spanish, `"PageUp"` is Page préc. and Re Pág, arrows are ↑ ↓ ← →, and a letter is its capital. Many keys show
+only a symbol (Backspace's ←, Shift's ⇧): their name is the one manuals and the computer itself use ("Retour
+arrière"), since a symbol can't be read aloud. Labels differ between makers and countries. Like the kit's other
+words, its names follow France, Latin America (Enter and Shift, as people there say and many keyboards print them)
+and Brazil; a game can change any of them in its `_names` (a game for Spain might want Intro and Mayús).
+
+A row of `EduGame.addKeys` with no `label` is named from its keys this way. The names are the Keys group of the
+agreed names, and `EduGame.name(term)` gives any agreed name ("English" is anglais in French):
+[LANGUAGES.md](LANGUAGES.md#names).
 
 ## Things to know
 
