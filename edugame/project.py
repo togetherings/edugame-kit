@@ -126,6 +126,8 @@ class Project(object):
         self.color = data.get("color", "#3b6e8f")
         self.authors = data.get("authors", [])
         self.license = data.get("license", "")
+        about = data.get("about") if isinstance(data.get("about"), dict) else {}
+        self.more_games = bool(about.get("more_games", self.id.startswith("org.togetherings.")))
         self.separate_languages = [c for c in data.get("separate_languages", []) if c in self.languages]
 
     def text(self, key, language=None, default=""):
@@ -264,6 +266,9 @@ class Project(object):
             "options": self.data.get("options", {}),
             # The content files in this build, so the helper only asks for files that are there.
             "content": [rel for rel in self.files() if self.is_content(rel)],
+            # The About panel (ⓘ): the licence and authors, and whether to list togetherings' other games (on for
+            # their games, by id; "about": {"more_games": false} turns it off, true turns it on for any game).
+            "about": {"license": self.license, "authors": self.authors, "more_games": self.more_games},
         }
         if self.package:
             cfg["package"] = {"id": self.package["id"], "title": self.package.get("title") or "title",
@@ -495,9 +500,32 @@ def _check_pages(data, folder, problems):
     menu = cfg.get("menu")
     if menu is None:
         return
-    if not isinstance(menu, dict) or [k for k in menu if k not in ("page", "files", "offline")]:
-        problems.append('pages.menu must be like {"page": "menu.html", "files": ["js/menu.js"]}.')
+    if not isinstance(menu, dict) or [k for k in menu if k not in ("page", "files", "offline", "groups", "soon")]:
+        problems.append('pages.menu must be like {"page": "menu.html", "files": ["js/menu.js"], "groups": [...], '
+                        '"soon": [...]}.')
         return
+    groups = menu.get("groups", [])
+    if not isinstance(groups, list) or not all(isinstance(g, dict) and isinstance(g.get("id"), str)
+                                               and isinstance(g.get("title"), str) for g in groups):
+        problems.append('pages.menu.groups must be like [{"id": "physical", "title": "menu.physical"}] (title: a word '
+                        'in lang/; "count": false for no "x of y done").')
+        groups = []
+    ids = {g["id"] for g in groups if isinstance(g, dict)}
+    for pkg in data.get("packages", []):
+        g = ((pkg.get("config") or {}).get("menu") or {}).get("group") if isinstance(pkg, dict) else None
+        if g and g not in ids:
+            problems.append('package %s: its menu group "%s" isn\'t in pages.menu.groups.' % (pkg.get("id"), g))
+    soon = menu.get("soon", [])
+    pkg_ids = {p.get("id") for p in data.get("packages", []) if isinstance(p, dict)}
+    if not isinstance(soon, list) or not all(isinstance(x, dict) and isinstance(x.get("title"), str) for x in soon):
+        problems.append('pages.menu.soon must be like [{"title": "menu.soon_oceania", "about": "menu.soon", '
+                        '"after": "africa"}] (words in lang/).')
+    else:
+        for x in soon:
+            if x.get("after") and x["after"] not in pkg_ids:
+                problems.append('pages.menu.soon: "after": "%s" isn\'t a package.' % x["after"])
+            if x.get("group") and x["group"] not in ids:
+                problems.append('pages.menu.soon: its group "%s" isn\'t in pages.menu.groups.' % x["group"])
     if not data.get("packages"):
         problems.append("pages.menu is for games with packages: the menu lists them.")
     page = menu.get("page")

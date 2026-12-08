@@ -65,7 +65,7 @@ EduGame.config.package;                          // {id, title, config} in a pac
 // A site with a menu (see platforms/GITHUB_PAGES.md): null in a zip
 EduGame.site();                 // {language, package, home, next, links, languages: [...], packages: [...]}
 EduGame.goTo(EduGame.site().next);   // another page of the site (also in its one-page standalone copy)
-// <section data-eg="get"></section> on a site's page: the helper fills in "Use it in your school"
+// <section data-eg="get"></section> on a site's page: the helper fills in "Download {game}"
 
 // Accessibility (see ACCESSIBILITY.md)
 EduGame.say("Find Ghana");                       // screen readers read it out ({urgent: true} interrupts)
@@ -188,6 +188,46 @@ EduGame.on("optionchange", function (e) { if (e.key === "help") redraw(); });
 
 The Scored Game starter shows a hint under each sum until the learner's best on that level has 9 right. WICK
 colours the clock's hands and numbers the minutes until then.
+
+## The header: keys, About and Options
+
+The kit's header has the game's title and three buttons, drawn with the kit's symbol font so they look the same on
+every device: **⌨** (the list of keys, when the game has keys: `EduGame.addKeys`), **ⓘ About** and **⚙ Options**.
+They show only their symbols; each has its name in the learner's language for screen readers and as a tooltip.
+Games without the header (`"header": false`) open the panels from their own buttons: `EduGame.openAbout()`,
+`EduGame.openKeys()`, and any element with `data-edugame-options`.
+
+### About
+
+The About panel shows, in the learner's language:
+
+- the game's own words: `"about"` in `lang/` (text, or a list of paragraphs). Without it, the `description`.
+- `"credits"` in `lang/` (a list): the people, data and pictures the game uses, with their licences. This is where
+  attribution goes that a licence asks for (CC BY data, OFL fonts), so it reaches learners in every zip.
+- the version, `license` and `authors` from edugame.json, and "Made with EduGame Kit".
+- **More games:** togetherings' other games, each with a line about it (the kit's list, `MORE_GAMES` in
+  edugame.js, with words in its languages). It's on for games whose id starts with `org.togetherings.`;
+  `"about": {"more_games": false}` in edugame.json turns it off, `true` turns it on for any game. On the website
+  and in the standalone copy they're links; in a zip the game runs offline in a frame that can't open links, so
+  the addresses are written out.
+
+```json
+"about": ["Learn to read a clock with hands.", "Each level has its own scoreboard."],
+"credits": ["Clock face: drawn for WICK (MIT).", "Symbols: Noto (SIL Open Font License)."]
+```
+
+### Text size
+
+Options has **Text size**: Normal, Larger (118.75%) and Largest (137.5%). It sets the page's root font size (and
+`<html data-text-size>`), kept on this device for this game like the theme. Everything sized in `rem` or `em`
+grows; sizes in `px` don't, so size a game's text in `rem`. `EduGame.textSize()` gives the choice, and the
+`textsizechange` event says when it changes (a game that draws on a canvas can redraw).
+
+### Key names
+
+`EduGame.keyName(key)` is a key's name as printed on keyboards in the learner's language: `"Enter"` is Entrée in
+French and Intro in Spanish, `"Shift"` is Maj and Mayús, `"PageUp"` is Page préc. and Re Pág, arrows are ↑ ↓ ← →,
+and a letter is its capital. A row of `EduGame.addKeys` with no `label` is named from its keys this way.
 
 ## Things to know
 

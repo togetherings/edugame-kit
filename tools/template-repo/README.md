@@ -31,7 +31,7 @@ for it first.
 
 - **To try a change:** open the **Actions** tab, then the latest **Build** run, and download **game-zips** at the
   bottom.
-- **For schools:** in **Releases > Draft a new release**, make a tag like `v0.1.0` that matches `version` in
+- **For anyone to download:** in **Releases > Draft a new release**, make a tag like `v0.1.0` that matches `version` in
   `edugame.json`, and publish. The zips are attached to the release a few minutes later.
 
 To put the game in Kolibri, upload the zip to a channel in Kolibri Studio as an HTML5 app.

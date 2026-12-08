@@ -84,6 +84,47 @@ making again: listen for the change.
 EduGame.on("languagechange", function (e) { showIntro(); });   // e.language: "fr"
 ```
 
+### Reviewing a language
+
+A language expert can review a language without knowing how the game is built:
+
+```bash
+edugame review my-game                    # docs/translations/<code>.csv for each language but the default
+edugame review my-game --drafts           # only the drafts
+edugame review my-game --apply es.csv     # put a returned spreadsheet's changes in
+edugame review my-game --check            # in the Build workflow's tests: fails when they're out of date
+```
+
+Each spreadsheet has a row per piece of text: **File**, **Key**, **English**, the **Translation** now, an empty
+**Suggestion**, and the **Note for translators** (from `_notes`). It covers the game's words, its content's
+translations (`<folder>/lang/`) and, when the kit doesn't have the language, the kit's own words. The reviewer opens
+it in LibreOffice Calc, Excel or Google Sheets and writes a better wording in Suggestion where the translation is
+wrong, missing or not how people say it (or changes the Translation itself), keeping every `{name}` and the `**`
+round bold words. `--apply` puts each change in its file, checks it keeps the `{name}`s and `**` pairs, and lists any
+row it left as it was. A spreadsheet that comes back twice is safe: the second time changes nothing. Make the
+spreadsheets again afterwards. A guide for reviewers to copy into a game's docs is SINGE's docs/LANGUAGES.md,
+"Reviewing a draft".
+
+**Drafts.** A language made without a native speaker is a draft: put `"_draft"` in its file, with a note saying why.
+`edugame check` lists drafts, and `edugame review --drafts` makes their spreadsheets; learners see nothing (the
+language's name stays its own name). Take `"_draft"` out once a native speaker has checked the whole language.
+
+### Fonts for other scripts
+
+Devices without a script's font show its words as empty boxes. `edugame fonts` cuts a font to the characters the
+game's text uses, so it's a few KB instead of megabytes (`pip install fonttools brotli`):
+
+```bash
+edugame fonts my-game --font NotoSansJP-Regular.otf --languages ja
+edugame fonts my-game --font NotoSansArabic-Regular.ttf --languages ar,ur --name arabic
+edugame fonts my-game --check             # in the tests: fails when the text has characters made since
+```
+
+It writes `fonts/<name>.woff2` and `fonts/fonts.css` (an `@font-face` for each, with its `unicode-range`): link the
+CSS from `index.html` and name the family first, like `font-family: "Game Ja", system-ui, sans-serif`. Put the
+font's licence beside it (`fonts/OFL.txt` for Noto) and in the About panel's `credits`. Japanese, Korean and the two
+Chinese scripts draw the same characters differently, so make one font for each language (SINGE does).
+
 ## Which language a learner sees
 
 The helper picks the first of these that the game has:

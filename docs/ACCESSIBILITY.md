@@ -7,7 +7,14 @@ and is the example to copy from.
 
 ## What the kit does
 
-- **Light, dark and automatic themes** (Options, `<html data-theme>`), and the language choice.
+- **Light, dark and automatic themes** (Options, `<html data-theme>`), the language choice, and **text size**
+  (Normal, Larger, Largest: the page's root font size, so size text in `rem`; HELPER.md).
+- **High contrast where it matters, by default:** the kit's panels and header, the starters and the starter menu
+  reach 4.5:1 for text and 3:1 for the edges of things to press, in both themes. **`edugame check` notes** a
+  game's colours that may not (below).
+- **The header's symbols** (⌨ ⓘ ⚙) and other common ones (✓ ✗ ★ arrows) come from the kit's own small font,
+  inside the helper: old phones show them, newer ones don't turn them into coloured emoji, and they take the
+  text's colour. `class="eg-symbol"` uses it in a game.
 - **The Options panel** holds the keyboard while it's open: Tab stays inside it, Escape cancels, Enter on a choice
   applies, and the keyboard goes back to the Options button when it closes.
 - **The starter menu** (`edugame menu`): Tab and Enter, the arrow keys to the nearest package in that direction
@@ -71,7 +78,9 @@ The kit's styles give every page these, to use or to change:
 
 | | |
 |---|---|
-| `--eg-good`, `--eg-retry`, `--eg-bad` | Okabe-Ito bluish green `#009E73`, yellow `#F0E442` and vermillion `#D55E00`: right first time, right later, wrong |
+| `--eg-good`, `--eg-retry`, `--eg-bad` | Okabe-Ito bluish green `#009E73`, yellow `#F0E442` and vermillion `#D55E00`: right first time, right later, wrong (fills, edges and marks) |
+| `--eg-good-text`, `--eg-bad-text` | the same for text: `#007A58` and `#B34E00` in the light theme, `#3CCF9F` and `#FF8A4C` in the dark, 4.5:1 on light and dark pages |
+| `--eg-accent-dark` | set it for the dark theme's header buttons; without it they're edged in the text's colour (a dark accent can't be seen on a dark page) |
 | `--eg-point`, `--eg-point-edge` | the pointing outline: white edged with black (dark theme: black edged with white) |
 | `.eg-point` | puts the pointing outline round an HTML element (a card, a tile) |
 | `.eg-point-edge`, `.eg-point-band` | the same for an SVG shape: draw two copies of its outline on top of everything, the edge (6 px) then the band (3 px) |
@@ -132,6 +141,12 @@ list's rows so a test can check them.
 - **Check them**: simulate deuteranopia, protanopia and tritanopia (the Machado, Oliveira and Fernandes 2009
   matrices) and make sure every pair that must be told apart is still far apart (a CIELAB ΔE of about 20 or more).
 - Give the dark theme its own colours rather than inverting the light ones, and check both.
+- **`edugame check` notes colours that may be hard to see**, in each theme: text under 4.5:1 against its own
+  background (or the page's), things to press (buttons, inputs, choices) whose edge and fill are both under 3:1
+  against the page, and the game's `color` as the header buttons' edge (3:1) and under their white text (4.5:1).
+  It reads the game's CSS files (and the menu's), resolving `var()` in each theme. Colours drawn in SVG or set by
+  script (a map's countries, a clock's hands) it can't see: check those by hand. In SINGE, the countries to choose
+  are the important part: their fill against the sea and their borders against each other.
 - Make hover and keyboard focus look the same, so keyboard players see what a mouse player sees.
 
 ### Motion

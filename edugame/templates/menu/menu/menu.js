@@ -1,13 +1,26 @@
 /*
-  menu.js - the menu's list of packages (menu.html). EduGame.site() lists the packages in this page's language, in
+  menu.js - the menu's packages (menu.html). EduGame.site() lists the packages in this page's language, in
   edugame.json's order, each with its title, description, address, config and done (its page called
   EduGame.complete()). Each is one button; done ones get a tick, and the first one not done is "Next". Every one stays
   open.
 
-  A package's config can change how it shows here:  "menu": { "wide": true, "count": false, "mark": "★" }
-    wide   take a whole row (like a review after the lessons it covers)
-    count  false: not counted in "3 of 8 done"
-    mark   what shows in its circle instead of its place in the list
+  Cards: the packages are in the first card ("kit.menu_heading"), unless a package names a group. pages.menu.groups
+  in edugame.json lists the other cards, in order:  "groups": [{"id": "physical", "title": "menu.physical"}]
+  (title: a word in lang/; "count": false for a card without "x of y done").
+
+  A package's config can change how it shows here:
+    "menu": { "wide": true, "count": false, "mark": "★", "group": "physical", "heading": "menu.europe",
+              "picture": "maps/france/flag.svg" }
+    wide     take a whole row (like a review after the lessons it covers)
+    count    false: not counted in "3 of 8 done"
+    mark     what shows in its circle instead of its place in the list
+    group    the card it's in (one of pages.menu.groups)
+    heading  a heading in its card it's listed under (a word in lang/); keep packages with the same heading together
+             in edugame.json. A heading with one package gives it the whole row.
+    picture  a picture (a file of the package, like a flag) instead of the numbered circle: no number
+  "Coming soon": pages.menu.soon lists lines for what's planned, greyed out, not buttons:
+    "soon": [{"title": "menu.soon_oceania", "about": "menu.soon", "after": "africa"}]
+    (after: the package it follows, or "group" for the end of a card; "heading" to list it under one)
 */
 (function () {
   var t = EduGame.t, site = EduGame.site();
@@ -19,24 +32,80 @@
     return e;
   }
 
+  // One card: a heading, "x of y done", and its list (or lists, under headings).
+  function card(title, counted) {
+    var box = make("section", "eg-menu-card"), top = make("div", "eg-menu-top");
+    top.appendChild(make("h2", null, title));
+    var done = make("span", "eg-menu-done");
+    if (counted) { top.appendChild(done); }
+    box.appendChild(top);
+    return { box: box, done: done, counted: counted, blocks: [], n: [0, 0] };
+  }
+  function block(c, heading) {
+    var last = c.blocks[c.blocks.length - 1];
+    if (last && last.heading === heading) { return last; }
+    if (heading) { c.box.appendChild(make("h3", "eg-menu-heading", t(heading))); }
+    var ul = make("ul", "eg-menu-list");
+    c.box.appendChild(ul);
+    var b = { heading: heading, ul: ul, items: 0 };
+    c.blocks.push(b);
+    return b;
+  }
+
+  function soonLine(s) {
+    var li = make("li", "eg-menu-soon-line"), box = make("div", "eg-menu-soon");
+    var mark = make("span", "eg-menu-mark", "…"), text = make("span", "eg-menu-text");
+    mark.setAttribute("aria-hidden", "true");
+    text.appendChild(make("span", "eg-menu-name", t(s.title)));
+    if (s.about) { text.appendChild(make("span", "eg-menu-about", t(s.about))); }
+    box.appendChild(mark);
+    box.appendChild(text);
+    li.appendChild(box);
+    return li;
+  }
+
   function render() {
     site = EduGame.site();                     // again, now the save is read: each package's "done"
-    var list = el("egMenuList"), n = 0, done = 0, counted = 0, nextShown = false;
-    while (list.firstChild) { list.removeChild(list.firstChild); }
+    var menu = site.menu || {}, groups = menu.groups || [], soon = menu.soon || [];
+    var holder = el("egMenuCards"), cards = {}, order = [];
+    while (holder.firstChild) { holder.removeChild(holder.firstChild); }
+    cards[""] = card(t("kit.menu_heading"), true);
+    order.push("");
+    groups.forEach(function (g) { cards[g.id] = card(t(g.title), g.count !== false); order.push(g.id); });
+    var n = 0, nextShown = false;
+    function addSoon(where) {
+      soon.forEach(function (s) {
+        if (where(s)) {
+          var c = cards[s.group || ""] || cards[""];
+          block(c, s.heading || (c.blocks.length ? c.blocks[c.blocks.length - 1].heading : null)).ul.appendChild(soonLine(s));
+        }
+      });
+    }
     site.packages.forEach(function (pkg) {
-      var opts = (pkg.config && pkg.config.menu) || {};
-      if (!opts.mark) { n++; }
-      if (opts.count !== false) { counted++; if (pkg.done) { done++; } }
+      var opts = (pkg.config && pkg.config.menu) || {}, c = cards[opts.group || ""] || cards[""];
+      var numbered = !opts.mark && !opts.picture;
+      if (numbered) { n++; }
+      if (opts.count !== false && c.counted) { c.n[1]++; if (pkg.done) { c.n[0]++; } }
       var b = make("button", "eg-menu-item" + (pkg.done ? " done" : "") + (opts.wide ? " wide" : ""));
       b.type = "button";
-      if (!opts.mark) { b.setAttribute("data-number", String(n)); }   // (its number key: 1-9)
-      var mark = make("span", "eg-menu-mark", pkg.done ? "✓" : (opts.mark || String(n)));
+      if (numbered) { b.setAttribute("data-number", String(n)); }   // (its number key: 1-9)
+      var mark;
+      if (opts.picture) {                      // a picture (a flag ...) instead of the circle
+        mark = make("span", "eg-menu-picture");
+        var img = make("img");
+        img.alt = "";
+        img.src = pkg.url + opts.picture;
+        mark.appendChild(img);
+      } else {
+        mark = make("span", "eg-menu-mark", pkg.done ? "✓" : (opts.mark || String(n)));
+        mark.className += " eg-symbol-ok";
+      }
       mark.setAttribute("aria-hidden", "true");
       var text = make("span", "eg-menu-text");
       var name = make("span", "eg-menu-name", pkg.title);
       text.appendChild(name);
       if (pkg.description) { text.appendChild(make("span", "eg-menu-about", pkg.description)); }
-      if (!pkg.done && !nextShown) {
+      if (!pkg.done && !nextShown && opts.count !== false && numbered) {
         nextShown = true;
         b.className += " next";
         name.appendChild(document.createTextNode(" "));
@@ -47,9 +116,22 @@
       b.addEventListener("click", function () { EduGame.goTo(pkg.url); });
       var li = make("li", opts.wide ? "wide" : null);
       li.appendChild(b);
-      list.appendChild(li);
+      var bl = block(c, opts.heading || null);
+      bl.ul.appendChild(li);
+      bl.items++;
+      addSoon(function (s) { return s.after === pkg.id; });
     });
-    el("egMenuDone").textContent = t("kit.menu_done", { n: done, total: counted });
+    addSoon(function (s) { return !s.after; });
+    order.forEach(function (id) {
+      var c = cards[id];
+      if (!c.blocks.length) { return; }        // an empty card (no packages in this language)
+      c.blocks.forEach(function (b) {          // a heading with one package: the whole row
+        if (b.heading && b.ul.children.length === 1) { b.ul.firstChild.className = "wide"; }
+      });
+      c.done.textContent = t("kit.menu_done", { n: c.n[0], total: c.n[1] });
+      if (id === "") { c.done.id = "egMenuDone"; }
+      holder.appendChild(c.box);
+    });
     // Other languages with more (a separate language, separate_languages in edugame.json, has packages of its own:
     // never suggested for these, or the other way round)
     var mine = site.languages.filter(function (l) { return l.code === site.language; })[0] || {};
@@ -62,7 +144,7 @@
 
   // Keys: Tab and Enter as usual; the arrow keys go to the nearest package in that direction (from nowhere: to "Next"),
   // Home and End to the first and last, and 1-9 open the package with that number.
-  EduGame.arrowNav(el("egMenuList"), ".eg-menu-item", { numbers: true, start: ".next" });
+  EduGame.arrowNav(el("egMenuCards"), ".eg-menu-item", { numbers: true, start: ".next" });
 
   if (!site) { return; }                     // only on the website and in the standalone copy
   EduGame.ready().then(render);

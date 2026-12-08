@@ -1,6 +1,6 @@
 # {{title}}
 
-**[Play it]({{site}})** · [Download it for your school]({{releases}})
+**[Play it]({{site}})** · [Download {{title}}]({{releases}})
 
 {{description}}
 
@@ -17,9 +17,9 @@ them and their scoreboards.)
 
 {{languages}}. Every word is in `lang/<code>.json`; `edugame translate . es` adds a language to translate.
 
-## Use it in your school
+## Download {{title}}
 
-Download the latest zip from the [releases]({{releases}}):
+Anyone can use it: download the latest zip from the [releases]({{releases}}).
 
 - **Kolibri**: upload it to a channel in Kolibri Studio as an HTML5 app.
 - **Moodle** and other learning systems: add it as a SCORM package.

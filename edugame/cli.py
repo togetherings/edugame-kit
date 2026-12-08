@@ -159,6 +159,18 @@ def cmd_check(args):
         print("  lang/%s.json is missing %d words: %s" % (code, len(keys), ", ".join(keys[:8]) + (" ..." if len(keys) > 8 else "")))
     for key, files in sorted(projects.unknown_keys(p).items()):
         print("  %s uses the word '%s', which lang/%s.json doesn't have" % (", ".join(files[:3]), key, p.language))
+    from . import contrast, review
+    for code, note in review.drafts(p):
+        print("  note: lang/%s.json is a draft (learners don't see this; edugame review --drafts makes its spreadsheet)."
+              % code)
+    notes = contrast.check_project(p)
+    if notes:
+        print("  note: colours that may be hard to see (text needs 4.5:1, things to press 3:1 against the page):")
+        for theme, sel, what, r, need in notes[:12]:
+            print("        %s theme, %s: %s is %.1f:1" % (theme, sel, what, r))
+        if len(notes) > 12:
+            print("        ... and %d more" % (len(notes) - 12))
+        print("        It reads the CSS files only: check colours drawn in SVG or set by script by hand, in both themes.")
     for code, keys in sorted(projects.title_case_words(p).items()):
         print("  note: lang/%s.json has words in Title Case, where players see sentence case (\"Play again\"): %s"
               % (code, ", ".join(keys[:8]) + (" ..." if len(keys) > 8 else "")))
@@ -356,6 +368,72 @@ def cmd_games_page_test(args):
     sys.exit(games_page_test.run(args.folder, play_file=args.play, package=args.package, shots=args.screenshots))
 
 
+def cmd_review(args):
+    from . import review
+    try:
+        p = projects.load(args.folder)
+    except projects.ProjectError as e:
+        sys.exit("%s:\n  - %s" % (args.folder, "\n  - ".join(e.problems)))
+    if args.apply:
+        total = 0
+        for path in args.apply:
+            try:
+                done, problems = review.apply(p, path)
+            except (OSError, ValueError) as e:
+                sys.exit(str(e))
+            total += len(done)
+            for rel, key, old, new in done:
+                print("  %s %s: %r -> %r" % (rel, key, old, new))
+            for why in problems:
+                print("  not changed: " + why)
+            print("%s: %d change(s) put in, %d row(s) left as they were." % (path, len(done), len(problems)))
+        if total:
+            print("Run edugame review again to bring the spreadsheets up to date.")
+        return
+    only = [c.strip() for c in args.languages.split(",")] if args.languages else None
+    out = args.out or os.path.join(args.folder, "docs", "translations")
+    changed = review.make(p, out, only, args.drafts, check=args.check)
+    if args.check:
+        if changed:
+            sys.exit("Out of date: %s. Run: edugame review %s" % (", ".join(changed), args.folder))
+        print("The review spreadsheets are up to date.")
+        return
+    codes = review.languages_to_review(p, only, args.drafts)
+    print("%d spreadsheet(s) in %s (%s); %d changed." % (len(codes), out, ", ".join(codes) or "none", len(changed)))
+
+
+def cmd_fonts(args):
+    from . import fonts
+    try:
+        p = projects.load(args.folder)
+    except projects.ProjectError as e:
+        sys.exit("%s:\n  - %s" % (args.folder, "\n  - ".join(e.problems)))
+    if args.check:
+        problems = fonts.check(p, args.out)
+        for name, chars in problems:
+            print("  fonts/%s.woff2 was made before the text had: %s" % (name, " ".join(chars[:40])))
+        if problems:
+            sys.exit("Make them again: edugame fonts %s --font ... (as fonts/fonts.json lists)" % args.folder)
+        print("The fonts have every character the text uses.")
+        return
+    if not args.font:
+        sys.exit("Name a font: edugame fonts %s --font NotoSansJP-Regular.otf --languages ja" % args.folder)
+    try:
+        import fontTools  # noqa: F401
+    except ImportError:
+        sys.exit("This needs fontTools: pip install fonttools brotli")
+    langs = [c.strip() for c in args.languages.split(",")] if args.languages else None
+    for path in args.font:
+        written, chars, lacks = fonts.make(p, path, args.name if len(args.font) == 1 else None, langs, args.text or (), args.out)
+        if not written:
+            print("%s: has none of the characters the text uses." % path)
+            continue
+        print("%s: %d characters, %.1f KB." % (written, len(chars), os.path.getsize(written) / 1024.0))
+        if lacks and args.verbose:
+            print("  not in this font (other fonts or the device's own): " + " ".join(lacks[:60]))
+    print("Link fonts/fonts.css from index.html, and put the font's licence (OFL.txt) in fonts/.")
+
+
 def cmd_changes(args):
     """Prints game=true or game=false: whether a change reaches learners (for GitHub's GITHUB_OUTPUT)."""
     from . import changes
@@ -468,6 +546,28 @@ def main(argv=None):
     p.add_argument("--package", help="the package to play (default: the first, for a game with packages)")
     p.add_argument("--screenshots", default="games-page-screenshots", help="folder for screenshots ('' for none)")
     p.set_defaults(func=cmd_games_page_test)
+
+    p = sub.add_parser("review", help="spreadsheets for a language expert to review each language, and --apply to put "
+                                      "their changes back (docs/LANGUAGES.md)")
+    p.add_argument("folder")
+    p.add_argument("--languages", help="only these languages, like es,pt (default: all but the default language)")
+    p.add_argument("--drafts", action="store_true", help='only draft languages (lang files with "_draft")')
+    p.add_argument("-o", "--out", help="the folder for the spreadsheets (default: docs/translations in the game)")
+    p.add_argument("--check", action="store_true", help="only check they're up to date (for the Build workflow)")
+    p.add_argument("--apply", nargs="+", metavar="CSV", help="put a returned spreadsheet's changes into the language files")
+    p.set_defaults(func=cmd_review)
+
+    p = sub.add_parser("fonts", help="small fonts for the scripts a game shows, cut to the characters its text uses "
+                                     "(needs fonttools)")
+    p.add_argument("folder")
+    p.add_argument("--font", nargs="+", help="font files (.otf, .ttf) to cut")
+    p.add_argument("--languages", help="only the text in these languages, like ja (default: every language)")
+    p.add_argument("--name", help="the file's name in fonts/ (default: the language, or the font's name)")
+    p.add_argument("--text", nargs="+", metavar="PATTERN", help="more files whose text counts, like 'maps/*/settings.js'")
+    p.add_argument("-o", "--out", default="fonts", help="the folder in the game (default: fonts)")
+    p.add_argument("--check", action="store_true", help="fail when the text has characters made since the fonts were")
+    p.add_argument("-v", "--verbose", action="store_true", help="also list the characters the font doesn't have")
+    p.set_defaults(func=cmd_fonts)
 
     p = sub.add_parser("changes", help="for workflows: whether a change reaches learners (prints game=true or false)")
     p.add_argument("--files", required=True, help="a list of changed files, one per line (git diff --name-only)")

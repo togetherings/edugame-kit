@@ -18,7 +18,7 @@ h1 { font-size: 1.8rem; margin: 0; }
 .stats { display: flex; gap: 1.2rem; color: var(--muted); }
 .stats b { color: var(--ink); font-size: 1.2rem; font-variant-numeric: tabular-nums; }
 .note { color: var(--muted); margin: .4rem 0 1rem; }
-.note.warn { color: #c0392b; }
+.note.warn { color: var(--eg-bad-text); font-weight: 600; }
 
 .grid {
   display: grid; grid-template-columns: repeat(var(--cols, 4), 1fr); gap: .6rem; margin: 0 auto;
@@ -47,3 +47,4 @@ h1 { font-size: 1.8rem; margin: 0; }
 .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .6rem; }
 button { font: inherit; border-radius: 10px; padding: .55rem 1.1rem; border: 2px solid var(--card-back); background: var(--card-face); color: var(--ink); cursor: pointer; }
 button.go { background: var(--card-back); color: #fff; font-weight: 700; }
+[data-theme=dark] button.go { color: #151018; }

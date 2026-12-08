@@ -35,6 +35,12 @@ request for all of them.
 To be told about every kit release yourself, choose **Watch > Custom > Releases** on the kit's
 GitHub page.
 
+## Moving to 0.5.0
+
+Nothing has to change; CHANGELOG.md's 0.5.0 "What games need to do" lists what's worth doing: About's words
+(`about`, `credits`), text in `rem`, `edugame check`'s contrast notes, "Download {game}" for games that changed the
+kit's `kit.get_title`, and draft languages marked only with `"_draft"`.
+
 ## Moving to 0.4.0
 
 0.4.0 changes the starter's `build.yml`, which Dependabot doesn't touch (it only moves the `@vX.Y.Z`). Once, by hand

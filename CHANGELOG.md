@@ -1,21 +1,89 @@
 # Changelog
 
-## 0.4.1
+## 0.5.0
 
 ### What games need to do
 
-- Nothing. Games that listed keyboard keys in `_names` (SINGE) can take them out. A game made from the starters
-  whose `edugame.json` still says `"license": "CC-BY-4.0"` (FLAME) can change it to match its LICENSE file.
+- **Nothing has to change**, but every game gets the new header (⌨ ⓘ ⚙), the About panel and the text size choice.
+  Check them once in each game, in both themes and at the largest text size.
+- **Words for About:** add `"about"` (a paragraph, or a list of them) and, if the game uses other people's work,
+  `"credits"` (a list) to `lang/`. Without `about`, the panel shows the game's `description`.
+- **Text size** scales the page's root font size: sizes in `rem` and `em` grow, sizes in `px` don't. Change a
+  game's `font: 18px` to `font: 1.125rem` (the starters did).
+- **Contrast:** run `edugame check` and fix what it notes (text 4.5:1, things to press 3:1 against the page), in
+  both themes. For green and orange text use `var(--eg-good-text)` and `var(--eg-bad-text)`.
+- **"Use it in your school" is now "Download {game}"** (`kit.get_title`). Games that changed the kit's word
+  (LIT's "Use LIT in your school") should change theirs. In the dark theme the header's buttons are edged in the
+  text's colour, unless the game sets `--eg-accent-dark`.
+- **Draft languages** need no mark where learners choose them: take "(draft)" out of `_language.name` and keep
+  `"_draft"` in the file (SINGE). SINGE's keyboard key names can come out of `_names`. FLAME's `edugame.json` can
+  say MIT to match its LICENSE. WICK can stop excluding `LICENSE` from its zip.
+- A game with its own copy of the starter menu (SINGE) can move to the kit's, which now has cards, headings,
+  pictures and "Coming soon".
 
-### Changes
+### The header and the About panel
 
-- `edugame check`'s Title Case note leaves keyboard keys alone, as they're printed on the keyboard ("Tab or
-  Arrows", "Enter or Space", "Page Up", "Caps Lock"), found on SINGE's list of keys.
+- **The header's buttons are symbols only:** ⌨ (the list of keys), **ⓘ** (About, new) and **⚙** (Options, which
+  was the word "Options"). Each has its name in the learner's language for screen readers and as a tooltip.
+- **A symbol font in the helper** (`tools/symbol_font.py`): ⓘ ⚙ ⌨ ✓ ✔ ✗ ✘ ★ ☆ arrows ⇄ ⌂ ⏎ ⇧ ⌫, cut from Noto
+  fonts (SIL Open Font License, `edugame/runtime/OFL.txt`), 5.5 KB inside `edugame.js`. Old phones without these
+  symbols show them, newer ones don't swap in coloured emoji, and they take the text's colour. Games can use it
+  with `class="eg-symbol"`.
+- **About (ⓘ, or `EduGame.openAbout()`):** the game's `about` words, its `credits`, its version, licence and
+  authors (edugame.json), "Made with EduGame Kit", and for togetherings' games (ids starting
+  `org.togetherings.`, or `"about": {"more_games": true}`), the other games with a line about each. On the website
+  and in the standalone copy they're links; in a zip (Kolibri, Moodle, RACHEL), where the game runs offline and
+  can't open links, their addresses are written out.
+
+### Accessibility
+
+- **High contrast by default where it matters:** the kit's panels, the starters, the starter menu and the examples
+  reach 4.5:1 for text and 3:1 for the edges of things to press, in both themes. New colours for text:
+  `--eg-good-text` and `--eg-bad-text` (darker in light, lighter in dark).
+- **`edugame check` notes colours that may be hard to see** in either theme (`edugame/contrast.py`): text under
+  4.5:1 against its background or the page's, things to press whose edge and fill are both under 3:1 against the
+  page, and the game's `color` as the header's edge and under white text. It reads the CSS only.
+- **Text size** in Options: Normal, Larger, Largest (118.75% and 137.5%), kept on the device like the theme
+  (`EduGame.textSize()`, the `textsizechange` event). The kit's panels grow with it.
+- A game's own styles for `input` no longer reach the radio buttons in the kit's panels.
+
+### Languages
+
+- **Review spreadsheets** (`edugame review`): one CSV per language (File, Key, English, Translation, Suggestion,
+  Note for translators) for a language expert to open in any spreadsheet program, covering the game's words, its
+  content's translations and, where the kit lacks the language, the kit's own words. `--check` for the Build
+  workflow, `--drafts` for drafts only.
+- **Putting a review back:** `edugame review my-game --apply es.csv` writes each Suggestion (or a changed
+  Translation) into its file, after checking it keeps every `{name}` and its `**` pairs, and lists the rows it
+  left. Running it twice with the same spreadsheet changes nothing.
+- **Drafts:** `"_draft"` in a language file marks a draft for the people working on the game: `edugame check`
+  lists drafts, and learners see nothing.
+- **Key names in each language** (`EduGame.keyName("Enter")`: Entrée, Intro, Mayús, Page préc. ...), and a row of
+  the list of keys with no `label` is named from its keys.
+- **Fonts for other scripts** (`edugame fonts`): cuts a font (Noto Sans JP, Arabic ...) to the characters the
+  game's text uses and writes `fonts/<name>.woff2` with `fonts/fonts.css`; `--check` notices new characters.
+  From SINGE's `tools/cjk_fonts.py`. Needs `fonttools`.
+
+### Menu
+
+- **Cards, headings, pictures and "Coming soon"** in the starter menu (`edugame menu`), from SINGE's: packages can
+  have a `group` (a card of its own, from `pages.menu.groups`, with its own "x of y done"), a `heading` inside it
+  (one package alone under a heading takes the whole row), and a `picture` (a flag) in place of the number;
+  `pages.menu.soon` lists greyed-out "Coming soon" lines. `edugame check` checks the groups and packages named.
+
+### Wording
+
+- "Use it in your school" is now **"Download {game}"** (the site's section, the starter README, the front page),
+  and the save problem panel no longer says "ask your teacher": anyone can use these games, at school or not.
+
+### Also
+
+- `edugame check`'s Title Case note leaves keyboard keys alone ("Tab or Arrows", "Page Up"), found on SINGE's list
+  of keys.
 - **The starters' licence is MIT** (it was CC BY 4.0, picked without a reason when the kit began), like every
-  togetherings game and the kit's examples, and `edugame new` writes the matching MIT `LICENSE` file (with the year
-  and the authors). It's in the zips too (the starters no longer `exclude` it): MIT asks for the notice to go
-  with every copy. MAKING_GAMES.md has a section on the licence: a label for platforms, code and content can
-  differ, and Kolibri Studio's nearest choice to MIT is CC BY.
+  togetherings game and the kit's examples. `edugame new` writes the matching MIT `LICENSE` file (with the year and
+  the authors), and it goes in the zips: MIT asks for the notice to go with every copy. MAKING_GAMES.md has a
+  section on licences, including Kolibri Studio's nearest choice to MIT, CC BY.
 
 ## 0.4.0
 
