@@ -271,6 +271,11 @@ def test_a_translation_that_words_a_name_its_own_way_is_noted(tmp_path):
     p.strings["fr"]["_names"]["British Isles"] = "îles Britanniques"
     p.strings["fr"]["isles"] = "Îles Britanniques : régions"
     assert "isles" not in projects.title_case_words(p).get("fr", [])
+    # a regional file has only the words that differ: its base language's names count too
+    p.strings["fr"]["about_map"] = "La carte du Burkina Faso."
+    p.strings["fr-CA"] = {"_language": {"name": "Français (Canada)"}, "board": "Burkina Faso : régions"}
+    p.languages = p.languages + ["fr-CA"]
+    assert "board" not in projects.title_case_words(p).get("fr-CA", [])
     p.strings["en"]["press"], p.strings["fr"]["press"] = "Press [Backspace] once", "Appuyez une fois sur [Backspace]"
     p.strings["en"]["fix"], p.strings["fr"]["fix"] = "Press Backspace to fix it", "Appuyez sur Backspace"
     assert [f[0] for f in projects.unagreed_names(p)["fr"]] == ["map2", "fix"]

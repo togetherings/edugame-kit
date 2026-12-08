@@ -14,6 +14,8 @@
   wrong). Only a rule for the page itself (`body`, `html`, `:root`) sets it now.
 - **The Title Case note** allows an agreed name to start a label with a capital ("Îles Britanniques : régions", where
   the name is "îles Britanniques"), as French and Spanish names that start with a small letter do.
+- **The Title Case note in a regional file** (`pt-BR`, `en-GB`), which has only the words that differ, counts the
+  names its base language uses in sentences too ("Caribe: Pequenas Antilhas").
 - **The About panel's list of games** says "Kolibri, Moodle, and RACHEL", with the Oxford comma.
 
 ### Portuguese
