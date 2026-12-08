@@ -231,7 +231,7 @@ in Spanish, `"PageUp"` is Page préc. and Re Pág, arrows are ↑ ↓ ← →, a
 only a symbol (Backspace's ←, Shift's ⇧): their name is the one manuals and the computer itself use ("Retour
 arrière"), since a symbol can't be read aloud. Labels differ between makers and countries. Like the kit's other
 words, its names follow France, Latin America (Enter and Shift, as people there say and many keyboards print them)
-and Brazil; a game can change any of them in its `_names` (a game for Spain might want Intro and Mayús).
+and Portugal (with Brazil's few differences in `pt-BR`); a game can change any of them in its `_names` (a game for Spain might want Intro and Mayús).
 
 A row of `EduGame.addKeys` with no `label` is named from its keys this way. The names are the Keys group of the
 agreed names, and `EduGame.name(term)` gives any agreed name ("English" is anglais in French):

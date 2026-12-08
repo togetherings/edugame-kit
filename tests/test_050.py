@@ -123,6 +123,18 @@ def test_contrast_notes():
     assert round(contrast.ratio((0, 0, 0), (255, 255, 255)), 1) == 21.0
 
 
+def test_a_dark_rule_for_a_picture_isnt_the_page():
+    # LIT: ":root[data-theme=dark] .side-image { background: #fff }" made the dark page white
+    css = """
+    :root { --bg: #ffffff; --muted: #555555; }
+    :root[data-theme=dark] { --bg: #0d1626; --muted: #a3b3ca; }
+    body { background: var(--bg); }
+    .about { color: var(--muted); }
+    :root[data-theme=dark] .side-image { background: #fff; }
+    """
+    assert not [n for n in contrast.check_css(css) if n[1] == ".about"]
+
+
 def test_the_starters_and_examples_have_enough_contrast():
     for folder in ("edugame/templates/saved", "edugame/templates/scored", "examples/number-hunt", "examples/memory-match"):
         assert contrast.check_project(projects.load(os.path.join(ROOT, folder))) == [], folder
@@ -182,12 +194,14 @@ def test_about_settings_reach_the_helper(tmp_path):
 def test_every_kit_word_is_in_every_kit_language():
     text = helper_text()
     block = text[text.index("var KIT_WORDS = {"):text.index("\n  };", text.index("var KIT_WORDS = {"))]
-    parts = re.split(r"\n    (\w+): \{", block)[1:]
+    parts = re.split(r"\n    \"?([\w-]+)\"?: \{", block)[1:]
     keys = {parts[i]: set(re.findall(r'"(kit\.[^"]+)":', parts[i + 1])) for i in range(0, len(parts), 2)}
-    # Spanish and Portuguese never had the save-problem panel's words (they fall back to English)
+    # Spanish never had the save-problem panel's words (they fall back to English)
     later = {k for k in keys["en"] if k.startswith("kit.save")}
     for code in ("fr", "es", "pt"):
-        assert keys["en"] - keys[code] - (later if code in ("es", "pt") else set()) == set(), code
+        assert keys["en"] - keys[code] - (later if code == "es" else set()) == set(), code
+    # pt-BR has only the words Brazil says differently: the rest come from pt
+    assert keys["pt-BR"] and keys["pt-BR"] <= keys["pt"]
     assert "school" not in block.lower() and "teacher" not in block.lower()
 
 
@@ -210,7 +224,7 @@ def game_with_names(tmp_path):
     folder = copy_game("scored", tmp_path)
     en_path, fr_path = (os.path.join(folder, "lang", c + ".json") for c in ("en", "fr"))
     en = json.load(open(en_path, encoding="utf-8"))
-    en["_names"] = {"Places": ["Sierra Leone", "Ivory Coast"]}
+    en["_names"] = {"Places": ["Sierra Leone", "Ivory Coast", "British Isles"]}
     en["map"] = "Map of Sierra Leone"
     en["map2"] = "Ivory Coast: Choose A Region"
     json.dump(en, open(en_path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
@@ -253,6 +267,15 @@ def test_agreed_names_keep_their_capitals_in_each_language(tmp_path):
 def test_a_translation_that_words_a_name_its_own_way_is_noted(tmp_path):
     p = projects.load(game_with_names(tmp_path))
     assert projects.unagreed_names(p) == {"fr": [("map2", "Ivory Coast", "Côte d'Ivoire")]}
+    # a name that starts a label takes a capital there: not Title Case
+    p.strings["fr"]["_names"]["British Isles"] = "îles Britanniques"
+    p.strings["fr"]["isles"] = "Îles Britanniques : régions"
+    assert "isles" not in projects.title_case_words(p).get("fr", [])
+    # a regional file has only the words that differ: its base language's names count too
+    p.strings["fr"]["about_map"] = "La carte du Burkina Faso."
+    p.strings["fr-CA"] = {"_language": {"name": "Français (Canada)"}, "board": "Burkina Faso : régions"}
+    p.languages = p.languages + ["fr-CA"]
+    assert "board" not in projects.title_case_words(p).get("fr-CA", [])
     p.strings["en"]["press"], p.strings["fr"]["press"] = "Press [Backspace] once", "Appuyez une fois sur [Backspace]"
     p.strings["en"]["fix"], p.strings["fr"]["fix"] = "Press Backspace to fix it", "Appuyez sur Backspace"
     assert [f[0] for f in projects.unagreed_names(p)["fr"]] == ["map2", "fix"]

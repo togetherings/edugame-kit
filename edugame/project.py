@@ -708,6 +708,10 @@ def title_case_words(project):
         words = project.strings.get(code, {})
         own = agreed_names(project, code)
         names = set(own) | set(own.values()) | _capitalised_in_sentences(words)
+        base = code.split("-")[0]
+        if base != code:                  # a regional file (pt-BR) has only some words: its base's names count too
+            names |= _capitalised_in_sentences(project.strings.get(base, {}))
+        names |= {n[:1].upper() + n[1:] for n in names}   # a name starting a label: "Îles Britanniques : régions"
         names = sorted(names, key=len, reverse=True)
         found = []
         for key, value in words.items():

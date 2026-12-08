@@ -98,7 +98,7 @@ def kit_words():
         text = f.read()
     start = text.index("var KIT_WORDS = {")
     block = text[start:text.index("\n  };", start)]
-    langs = re.findall(r"^    (\w[\w-]*): \{", block, re.M)
+    langs = re.findall(r"^    \"?([\w-]+)\"?: \{", block, re.M)
     en = block[block.index("    en: {"):]
     m = re.search(r"\n    \w[\w-]*: \{", en[5:])
     en = en[:m.start() + 5] if m else en
