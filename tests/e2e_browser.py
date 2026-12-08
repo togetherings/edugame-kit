@@ -465,6 +465,20 @@ def check_starter_menu(browser, shots):
 
     work = tempfile.mkdtemp(prefix="edugame-starter-")
     folder = packaged(__import__("pathlib").Path(work))
+    # The second package in a card of its own: a group with any name, titled by menu.<group>_heading
+    with open(os.path.join(folder, "edugame.json"), encoding="utf-8") as f:
+        data = json.load(f)
+    data["packages"][1].setdefault("config", {})["menu"] = {"group": "more"}
+    with open(os.path.join(folder, "edugame.json"), "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+    for code, title in (("en", "More lessons"), ("fr", "D'autres leçons")):
+        path = os.path.join(folder, "lang", code + ".json")
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                words = json.load(f)
+            words["menu.more_heading"] = title
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(words, f, ensure_ascii=False, indent=2)
     cli.main(["menu", folder])
     pages.build_pages(projects.load(folder), os.path.join(work, "root", "game"), repo="owner/game")
 
@@ -485,7 +499,14 @@ def check_starter_menu(browser, shots):
         items = page.locator(".eg-menu-item")
         items.first.wait_for()
         assert items.count() == 2 and "next" in items.first.get_attribute("class")
-        assert page.locator("#egMenuDone").inner_text() == "0 sur 2 terminées"
+        assert page.locator("#egMenuDone").inner_text() == "0 sur 1 terminées"
+        assert page.locator(".eg-menu-card h2").nth(1).inner_text() == "D'autres leçons"
+        # The text starts at the top of its button; the circle sits in the middle
+        box = items.first.bounding_box()
+        mark = items.first.locator(".eg-menu-mark").bounding_box()
+        text = items.first.locator(".eg-menu-text").bounding_box()
+        assert abs((mark["y"] + mark["height"] / 2) - (box["y"] + box["height"] / 2)) < 2
+        assert text["y"] - box["y"] < 14
         get = page.locator("[data-eg=get]")
         assert get.locator("h2").inner_text().startswith("Télécharger ")
         assert get.locator("a").first.get_attribute("href") == "https://github.com/owner/game/releases/latest"
@@ -497,7 +518,7 @@ def check_starter_menu(browser, shots):
         page.wait_for_timeout(300)
         page.goto(base + "fr/")
         page.locator(".eg-menu-item.done").wait_for()
-        assert page.locator("#egMenuDone").inner_text() == "1 sur 2 terminées"
+        assert page.locator("#egMenuDone").inner_text() == "1 sur 1 terminées"
         assert "next" in items.nth(1).get_attribute("class")
         if shots:
             page.screenshot(path=os.path.join(shots, "7-starter-menu.png"), full_page=True)

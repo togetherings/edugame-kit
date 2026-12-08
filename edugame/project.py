@@ -414,6 +414,10 @@ def load(folder):
         for key in REQUIRED_STRINGS:
             if not default.get(key):
                 problems.append("lang/%s.json needs a %s." % (languages[0], key))
+        for key in menu_title_words(data):
+            if key not in default:
+                problems.append("lang/%s.json needs the word %s: the title of a menu card (pages.menu.groups, or a "
+                                "package's menu group)." % (languages[0], key))
     if problems:
         raise ProjectError(problems)
     return Project(folder, data, strings)
@@ -497,6 +501,24 @@ def _check_more(data, folder, problems, languages):
 
 
 
+def menu_title_words(data):
+    """The words the menu's cards are titled by: each listed group's title, and "menu.<group>_heading" for a group a
+    package names that isn't listed."""
+    menu = (data.get("pages") or {}).get("menu") if isinstance(data.get("pages"), dict) else None
+    if not isinstance(menu, dict):
+        return []
+    groups = [g for g in menu.get("groups", []) if isinstance(g, dict) and isinstance(g.get("id"), str)] \
+        if isinstance(menu.get("groups", []), list) else []
+    out = [g["title"] if isinstance(g.get("title"), str) else "menu.%s_heading" % g["id"] for g in groups]
+    ids = {g["id"] for g in groups}
+    for pkg in data.get("packages", []) or []:
+        g = ((pkg.get("config") or {}).get("menu") or {}).get("group") if isinstance(pkg, dict) else None
+        if isinstance(g, str) and g and g not in ids:
+            ids.add(g)
+            out.append("menu.%s_heading" % g)
+    return out
+
+
 def _check_pages(data, folder, problems):
     """The pages section: {"goatcounter": "code", "menu": {"page": "menu.html", "files": [...]}}. (pages.menu.offline,
     which named the standalone copy before 0.3.12, is still allowed: the copy is always <game>-standalone-<version>.zip.)"""
@@ -514,16 +536,16 @@ def _check_pages(data, folder, problems):
         return
     groups = menu.get("groups", [])
     if not isinstance(groups, list) or not all(isinstance(g, dict) and isinstance(g.get("id"), str)
-                                               and isinstance(g.get("title"), str) for g in groups):
+                                               and isinstance(g.get("title", ""), str) for g in groups):
         problems.append('pages.menu.groups must be like [{"id": "physical", "title": "menu.physical"}] (title: a word '
-                        'in lang/; "count": false for no "x of y done").')
+                        'in lang/, menu.<id>_heading without one; "count": false for no "x of y done").')
         groups = []
     ids = {g["id"] for g in groups if isinstance(g, dict)}
-    # A game with its own menu (SINGE) decides its own groups: only check them when edugame.json lists them.
-    for pkg in (data.get("packages", []) if "groups" in menu else []):
+    # Any group name makes a card; one not in pages.menu.groups is titled by the word "menu.<group>_heading".
+    for pkg in data.get("packages", []):
         g = ((pkg.get("config") or {}).get("menu") or {}).get("group") if isinstance(pkg, dict) else None
         if g and g not in ids:
-            problems.append('package %s: its menu group "%s" isn\'t in pages.menu.groups.' % (pkg.get("id"), g))
+            ids.add(g)
     soon = menu.get("soon", [])
     pkg_ids = {p.get("id") for p in data.get("packages", []) if isinstance(p, dict)}
     if not isinstance(soon, list) or not all(isinstance(x, dict) and isinstance(x.get("title"), str) for x in soon):
@@ -533,7 +555,7 @@ def _check_pages(data, folder, problems):
         for x in soon:
             if x.get("after") and x["after"] not in pkg_ids:
                 problems.append('pages.menu.soon: "after": "%s" isn\'t a package.' % x["after"])
-            if x.get("group") and "groups" in menu and x["group"] not in ids:
+            if x.get("group") and x["group"] not in ids:
                 problems.append('pages.menu.soon: its group "%s" isn\'t in pages.menu.groups.' % x["group"])
     if not data.get("packages"):
         problems.append("pages.menu is for games with packages: the menu lists them.")

@@ -201,7 +201,7 @@ def test_menu_groups_are_checked(tmp_path):
     with pytest.raises(projects.ProjectError) as e:
         projects.load(folder)
     text = " ".join(e.value.problems)
-    assert '"nope" isn\'t in pages.menu.groups' in text and '"after": "two" isn\'t a package' in text
+    assert "needs the word menu.nope_heading" in text and '"after": "two" isn\'t a package' in text
 
 
 # ---------------------------------------------------------------- agreed names
@@ -285,15 +285,12 @@ def test_names_must_be_groups_or_a_name_for_each(tmp_path):
     assert projects._check_words({"_names": {"Places": "A", "B": ["C"]}}, "en")
 
 
-def test_a_game_with_its_own_menu_keeps_its_own_groups(tmp_path):
-    # SINGE: packages say "group": "countries", and its own menu.js knows the groups
-    data = {"packages": [{"id": "france", "config": {"menu": {"group": "countries"}}}],
-            "pages": {"menu": {"page": "menu.html", "files": ["menu/*"]}}}
-    (tmp_path / "menu.html").write_text("<p></p>")
-    (tmp_path / "menu").mkdir()
+def test_a_menu_group_can_have_any_name():
+    # SINGE: packages say "group": "countries", titled by menu.countries_heading
+    data = {"packages": [{"id": "france", "config": {"menu": {"group": "countries"}}},
+                         {"id": "globe", "config": {"menu": {"group": "physical"}}}],
+            "pages": {"menu": {"page": "menu.html", "groups": [{"id": "physical", "title": "menu.globes"}, {"id": "seas"}]}}}
+    assert projects.menu_title_words(data) == ["menu.globes", "menu.seas_heading", "menu.countries_heading"]
     problems = []
-    projects._check_pages(data, str(tmp_path), problems)
+    projects._check_pages(data, ".", problems)
     assert not [x for x in problems if "group" in x]
-    data["pages"]["menu"]["groups"] = [{"id": "physical", "title": "menu.physical"}]
-    projects._check_pages(data, str(tmp_path), problems)
-    assert [x for x in problems if '"countries"' in x]
