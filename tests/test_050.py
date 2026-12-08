@@ -283,3 +283,17 @@ def test_names_must_be_groups_or_a_name_for_each(tmp_path):
     assert projects._check_words({"_names": {"A": "B"}}, "fr") == []
     assert projects._check_words({"_names": ["A"]}, "en") == []
     assert projects._check_words({"_names": {"Places": "A", "B": ["C"]}}, "en")
+
+
+def test_a_game_with_its_own_menu_keeps_its_own_groups(tmp_path):
+    # SINGE: packages say "group": "countries", and its own menu.js knows the groups
+    data = {"packages": [{"id": "france", "config": {"menu": {"group": "countries"}}}],
+            "pages": {"menu": {"page": "menu.html", "files": ["menu/*"]}}}
+    (tmp_path / "menu.html").write_text("<p></p>")
+    (tmp_path / "menu").mkdir()
+    problems = []
+    projects._check_pages(data, str(tmp_path), problems)
+    assert not [x for x in problems if "group" in x]
+    data["pages"]["menu"]["groups"] = [{"id": "physical", "title": "menu.physical"}]
+    projects._check_pages(data, str(tmp_path), problems)
+    assert [x for x in problems if '"countries"' in x]

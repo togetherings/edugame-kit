@@ -76,7 +76,8 @@
 - **Cards, headings, pictures and "Coming soon"** in the starter menu (`edugame menu`), from SINGE's: packages can
   have a `group` (a card of its own, from `pages.menu.groups`, with its own "x of y done"), a `heading` inside it
   (one package alone under a heading takes the whole row), and a `picture` (a flag) in place of the number;
-  `pages.menu.soon` lists greyed-out "Coming soon" lines. `edugame check` checks the groups and packages named.
+  `pages.menu.soon` lists greyed-out "Coming soon" lines. `edugame check` checks the groups and packages named (only when `pages.menu.groups` is there: a game
+  with its own menu, like SINGE, keeps its own groups).
 
 ### Wording
 

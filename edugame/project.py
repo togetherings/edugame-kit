@@ -519,7 +519,8 @@ def _check_pages(data, folder, problems):
                         'in lang/; "count": false for no "x of y done").')
         groups = []
     ids = {g["id"] for g in groups if isinstance(g, dict)}
-    for pkg in data.get("packages", []):
+    # A game with its own menu (SINGE) decides its own groups: only check them when edugame.json lists them.
+    for pkg in (data.get("packages", []) if "groups" in menu else []):
         g = ((pkg.get("config") or {}).get("menu") or {}).get("group") if isinstance(pkg, dict) else None
         if g and g not in ids:
             problems.append('package %s: its menu group "%s" isn\'t in pages.menu.groups.' % (pkg.get("id"), g))
@@ -532,7 +533,7 @@ def _check_pages(data, folder, problems):
         for x in soon:
             if x.get("after") and x["after"] not in pkg_ids:
                 problems.append('pages.menu.soon: "after": "%s" isn\'t a package.' % x["after"])
-            if x.get("group") and x["group"] not in ids:
+            if x.get("group") and "groups" in menu and x["group"] not in ids:
                 problems.append('pages.menu.soon: its group "%s" isn\'t in pages.menu.groups.' % x["group"])
     if not data.get("packages"):
         problems.append("pages.menu is for games with packages: the menu lists them.")
