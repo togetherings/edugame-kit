@@ -1823,7 +1823,8 @@
     addStyle();
     if (aboutPanel && aboutPanel.isOpen()) return;
     if (aboutBox && aboutBox.parentNode) aboutBox.parentNode.removeChild(aboutBox);   // made again: the language may change
-    var info = config.about || {}, game = t(titleKey()), online = !!SITE;
+    // The game's own title, not a package's ("About FLAME", not "About Half notes"): it's about the whole game
+    var info = config.about || {}, game = t("title"), online = !!SITE;
     aboutBox = make("div", { className: "eg-overlay eg-about", hidden: "" });
     document.body.appendChild(aboutBox);
     var close = make("button", { type: "button", className: "eg-about-close", "aria-label": t("kit.keys_close"), text: "\u00d7" });

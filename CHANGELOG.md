@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.2
+
+### What games need to do
+
+- Nothing. Two fixes found while moving FLAME to 0.5.1.
+
+### Fixes
+
+- **The About panel is about the whole game:** in a package's zip its title said "About" and the package's title
+  ("About Half notes", one of FLAME's lessons). It's the game's title now ("About FLAME").
+- **`edugame check` doesn't read other people's code for words:** files in a `vendor/` or `lib/` folder, and `.min.js`
+  files, are libraries (FLAME's abcjs has `t("continue")` in it, which looked like a missing word).
+
 ## 0.5.1
 
 ### What games need to do

@@ -405,6 +405,11 @@ def check_site(browser, shots):
         page.locator("a.pkg").nth(1).click()
         page.wait_for_url("**/game/fr/lesson-02/")
         assert page.title() == "Leçon deux"
+        # About is about the whole game, not the package: "À propos de <the game>"
+        page.locator(".eg-about-button").click()
+        title = page.locator(".eg-about .eg-card h2").inner_text()
+        assert title == "À propos de " + page.evaluate("EduGame.t('title')") and "Leçon deux" not in title, title
+        page.keyboard.press("Escape")
         page.locator(".eg-options-button").click()             # English has no lesson 2: its menu
         page.locator("input[name=eg-language][value=en]").check()
         page.locator(".eg-actions .eg-primary").click()

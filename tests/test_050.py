@@ -317,3 +317,14 @@ def test_a_menu_group_can_have_any_name():
     problems = []
     projects._check_pages(data, ".", problems)
     assert not [x for x in problems if "group" in x]
+
+
+def test_libraries_arent_the_games_words(tmp_path):
+    # FLAME's vendor/abcjs/abcjs-basic-min.js has t("continue") in it
+    folder = copy_game("scored", tmp_path)
+    os.makedirs(os.path.join(folder, "vendor", "lib"))
+    for rel in ("vendor/lib/thing.js", "music.min.js"):
+        with open(os.path.join(folder, rel), "w") as f:
+            f.write('var x = t("continue");')
+    assert "continue" not in projects.used_keys(projects.load(folder))
+    assert projects.is_library("vendor/abcjs/abcjs-basic-min.js") and not projects.is_library("js/game.js")
