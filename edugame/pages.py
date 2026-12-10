@@ -295,7 +295,8 @@ def site_config(project, plan, code, pkg, mode, repo=None):
             "home": url(code), "next": nxt, "languages": langs, "packages": listed, "links": site_links(project, repo),
             # the menu's cards and "Coming soon" lines (pages.menu.groups and .soon)
             "menu": {"groups": (project.menu or {}).get("groups", []), "soon": (project.menu or {}).get("soon", []),
-                     "numbers": (project.menu or {}).get("numbers", "game")}}
+                     "numbers": (project.menu or {}).get("numbers", "game"),
+                     "number_keys": (project.menu or {}).get("number_keys", True)}}
 
 
 def _page_variant(project, code, pkg):

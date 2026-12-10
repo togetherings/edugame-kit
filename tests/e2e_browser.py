@@ -537,11 +537,13 @@ def check_starter_menu(browser, shots):
         page.goto(base + "fr/")
         page.locator(".eg-menu-item.done").wait_for()
         assert page.locator("#egMenuDone").inner_text() == "1 sur 1 terminées"
-        assert "next" not in items.nth(1).get_attribute("class")        # never the review
+        assert "next" not in items.nth(1).get_attribute("class")    # the review comes after lesson 2 in edugame.json
         assert "next" in items.nth(2).get_attribute("class")
+        numbers = page.eval_on_selector_all(".eg-menu-item", "bs => bs.map(b => b.getAttribute('data-number'))")
+        assert numbers == ["1", None, "1"], numbers                     # each card's own number keys
         if shots:
             page.screenshot(path=os.path.join(shots, "7-starter-menu.png"), full_page=True)
-        # Keys (EduGame.arrowNav): from nowhere an arrow goes to "Next"; Home and End; 2 opens the second package
+        # Keys (EduGame.arrowNav): from nowhere an arrow goes to "Next"; Home and End; 1 in the card you're in
         focused = lambda: page.evaluate("document.activeElement.className")
         page.keyboard.press("ArrowDown")
         assert "next" in focused(), focused()
@@ -593,8 +595,29 @@ def check_starter_menu(browser, shots):
         assert page.evaluate("window.ran") == 11
         assert page.locator(".eg-key-hint").inner_text() == "Suivante"         # the first key showed the hint
         testing.check_panel(page, lambda: page.click(".eg-keys-button"), ".eg-keys", opener=".eg-keys-button")
-        page.keyboard.press("Digit2")
-        page.wait_for_url("**/game/fr/*/")
+        page.keyboard.press("Digit1")             # numbers per card: the focus isn't in the menu, so the card with Next
+        page.wait_for_url("**/game/fr/lesson-02/")
+        page.wait_for_function("window.EduGame && EduGame.site()")
+        page.evaluate("EduGame.complete()")
+        page.wait_for_timeout(300)
+        page.goto(base + "fr/")
+        page.locator(".eg-menu-item.done >> nth=1").wait_for()
+        assert "next" in items.nth(1).get_attribute("class")    # the review: the first not done after the last done
+        items.nth(2).focus()                                    # in the second card, 1 is its lesson, not the first card's
+        page.keyboard.press("Digit1")
+        page.wait_for_url("**/game/fr/lesson-02/")
+        # "number_keys": false: no number keys
+        with open(os.path.join(folder, "edugame.json"), encoding="utf-8") as f:
+            data = json.load(f)
+        data["pages"]["menu"]["number_keys"] = False
+        with open(os.path.join(folder, "edugame.json"), "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2)
+        pages.build_pages(projects.load(folder), os.path.join(work, "root", "game"), repo="owner/game")
+        page.goto(base + "fr/")
+        items.first.wait_for()
+        page.keyboard.press("Digit1")
+        page.wait_for_timeout(500)
+        assert page.url.endswith("/game/fr/"), page.url
         context.close()
         assert not errors, errors
     finally:

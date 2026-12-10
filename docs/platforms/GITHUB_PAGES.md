@@ -146,7 +146,14 @@ the word `menu.<group>_heading` in `lang/` (`"group": "countries"` is titled by 
 order the packages come. `pages.menu.groups` is only needed to change that: the cards' order, another title word, or
 `"count": false` for a card without "x of y done". Numbers run on through every card, unless `pages.menu` has
 `"numbers": "card"`: then each card starts at 1, as for units of lessons (FLAME: Rhythm 1 to 8, then The staff 1 to
-7). The number keys 1-9 open the first nine packages either way.
+7). The number keys 1-9 open the package with that number: with `"numbers": "card"`, the one in the card you're in
+(the card with the keyboard's focus, or else the one with "Next"), so every unit's first nine have keys.
+`"number_keys": false` in `pages.menu` turns them off. A package with its own `mark` (a letter, a symbol) or a
+`picture` has no number, so no number key; every other package's mark is its number.
+
+"Next" is the first package not done after the last one done, in `edugame.json`'s order (or, when there's none
+after it, the first one not done). A review can be "Next"; a package with `"count": false`, a `mark` or a `picture`
+can't.
 
 ```json
 "pages": {"menu": {"page": "menu.html", "files": ["menu/*"],
@@ -162,7 +169,8 @@ In each package's `config.menu`:
 | `heading` | a heading inside the card (a word in `lang/`). Keep packages with the same heading together; one alone under its heading takes the whole row |
 | `picture` | a file of the package (a flag, an icon) in place of the numbered circle; it has no number |
 | `wide`, `count`, `mark` | as before: the whole row, left out of "x of y done", a symbol in place of the number |
-| `review` | a review of the lessons before it (LIT's, FLAME's): the whole row, a ★ (or its own `mark`), and left out of "x of y done" and "Next", so a review is recommended, not required. A wide package always starts a row of its own, so after an odd number of lessons the space beside the last one stays empty, and every review looks the same |
+| `review` | a review of the lessons before it (LIT's, FLAME's): the whole row, a ★ (or its own `mark`), and left out of "x of y done". It's "Next" after the lessons before it are done, but a learner who goes on without it
+isn't stopped: a review is recommended, not required. A wide package always starts a row of its own, so after an odd number of lessons the space beside the last one stays empty, and every review looks the same |
 
 In each button the text starts at the top, and the circle or picture at its left sits in the middle.
 

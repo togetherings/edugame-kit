@@ -216,7 +216,8 @@ def test_menu_settings_are_checked(tmp_path):
     for bad, says in [({"page": "menus/menu.html"}, "top of the game folder"),
                       ({"page": "nothere.html"}, "isn't in the game folder"),
                       ({"page": "menu.html", "colour": "red"}, "pages.menu must be like"),
-                      ({"page": "menu.html", "numbers": "unit"}, "pages.menu.numbers must be")]:
+                      ({"page": "menu.html", "numbers": "unit"}, "pages.menu.numbers must be"),
+                      ({"page": "menu.html", "number_keys": "no"}, "pages.menu.number_keys must be")]:
         edit(folder, lambda d: d.update(pages={"menu": bad}))
         try:
             projects.load(folder)
@@ -239,6 +240,10 @@ def test_numbers_per_card_reach_the_menu(tmp_path):
     edit(folder, lambda d: d["pages"]["menu"].update(numbers="card"))
     pages.build_pages(projects.load(folder), site)
     assert config_of(os.path.join(site, "en", "edugame-config.js"))["site"]["menu"]["numbers"] == "card"
+    assert config_of(os.path.join(site, "en", "edugame-config.js"))["site"]["menu"]["number_keys"] is True
+    edit(folder, lambda d: d["pages"]["menu"].update(number_keys=False))
+    pages.build_pages(projects.load(folder), site)
+    assert config_of(os.path.join(site, "en", "edugame-config.js"))["site"]["menu"]["number_keys"] is False
 
 
 def test_a_site_built_inside_the_game_never_ends_up_in_its_pages(tmp_path):

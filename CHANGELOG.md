@@ -11,9 +11,15 @@
 ### New
 
 - **Reviews in the menu:** `{"review": true}` in a package's `config.menu` takes the whole row (always starting a
-  row of its own), shows a ★ (or its own `mark`), and leaves it out of "x of y done" and "Next".
+  row of its own), shows a ★ (or its own `mark`), and leaves it out of "x of y done".
+- **"Next" follows on from the last package done:** the first one not done after it (or else the first one not done),
+  a review too. Before, it was the first one not done, so a skipped lesson stayed "Next" however far a learner went.
 - **Numbers per card:** `"numbers": "card"` in `pages.menu` numbers each card from 1, for games whose cards are units
-  of lessons. The default (`"game"`) counts on through every card, as before. `edugame check` allows only these two.
+  of lessons, and the number keys 1-9 open the packages in the card you're in (with the keyboard's focus, or else
+  the one with "Next"). The default (`"game"`) counts on through every card, as before. `edugame check` allows only
+  these two.
+- **`"number_keys": false`** in `pages.menu` turns the number keys off. A package's own `mark` already shows in place
+  of its number (and it has no number key).
 
 ### Fixes
 

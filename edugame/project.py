@@ -530,13 +530,16 @@ def _check_pages(data, folder, problems):
     menu = cfg.get("menu")
     if menu is None:
         return
-    if not isinstance(menu, dict) or [k for k in menu if k not in ("page", "files", "offline", "groups", "soon", "numbers")]:
+    if not isinstance(menu, dict) or [k for k in menu if k not in ("page", "files", "offline", "groups", "soon", "numbers", "number_keys")]:
         problems.append('pages.menu must be like {"page": "menu.html", "files": ["js/menu.js"], "groups": [...], '
-                        '"soon": [...], "numbers": "card"}.')
+                        '"soon": [...], "numbers": "card", "number_keys": false}.')
         return
     if menu.get("numbers", "game") not in ("game", "card"):
         problems.append('pages.menu.numbers must be "card" (each card numbered from 1) or "game" (the default: one '
                         'count through every card).')
+    if not isinstance(menu.get("number_keys", True), bool):
+        problems.append('pages.menu.number_keys must be true (the default: 1-9 open the packages with those numbers) '
+                        'or false (no number keys).')
     groups = menu.get("groups", [])
     if not isinstance(groups, list) or not all(isinstance(g, dict) and isinstance(g.get("id"), str)
                                                and isinstance(g.get("title", ""), str) for g in groups):

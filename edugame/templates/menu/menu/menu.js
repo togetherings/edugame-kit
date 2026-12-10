@@ -1,24 +1,26 @@
 /*
   menu.js - the menu's packages (menu.html). EduGame.site() lists the packages in this page's language, in
   edugame.json's order, each with its title, description, address, config and done (its page called
-  EduGame.complete()). Each is one button; done ones get a tick, and the first one not done is "Next". Every one stays
-  open.
+  EduGame.complete()). Each is one button; done ones get a tick. "Next" is the first one not done after the last one
+  done (a review too; not a package with "count": false, a mark or a picture), or else the first one not done. Every
+  one stays open.
 
   Cards: the packages are in the first card ("kit.menu_heading"), unless a package names a group: any name, and each
   group is a card of its own, titled by the word "menu.<group>_heading" in lang/ ("menu.physical_heading"), in the
   order the packages come. pages.menu.groups in edugame.json can set their order, another title word, or "count": false
   for a card without "x of y done":  "groups": [{"id": "physical", "title": "menu.physical", "count": false}]
   Numbers run on through every card; "numbers": "card" in pages.menu starts each card at 1 (each card a unit of
-  lessons). The number keys 1-9 open the first nine, whichever card they're in.
+  lessons). The number keys 1-9 open the package with that number: with "numbers": "card", in the card you're in (the
+  one with the keyboard's focus, or else the one with "Next"). "number_keys": false in pages.menu turns them off.
 
   A package's config can change how it shows here:
     "menu": { "wide": true, "count": false, "mark": "★", "group": "physical", "heading": "menu.europe",
               "picture": "maps/france/flag.svg", "review": true }
     review   a review of the lessons before it: the whole row (starting a row of its own, below the last lesson),
-             a ★ in its circle (or its own "mark"), and not counted in "3 of 8 done" or picked as "Next"
+             a ★ in its circle (or its own "mark"), no number, and not counted in "3 of 8 done" (it can be "Next")
     wide     take a whole row (like a review after the lessons it covers)
     count    false: not counted in "3 of 8 done"
-    mark     what shows in its circle instead of its place in the list
+    mark     what shows in its circle instead of its number (a letter, a symbol): no number and no number key
     group    the card it's in (any name: see Cards above)
     heading  a heading in its card it's listed under (a word in lang/); keep packages with the same heading together
              in edugame.json. A heading with one package gives it the whole row.
@@ -86,7 +88,7 @@
       var g = pkg.config && pkg.config.menu && pkg.config.menu.group;
       if (g) { addCard(g, null); }
     });
-    var n = 0, nextShown = false;
+    var n = 0;
     function addSoon(where) {
       soon.forEach(function (s) {
         if (where(s)) {
@@ -96,6 +98,16 @@
       });
     }
     var perCard = menu.numbers === "card";
+    // "Next": the first package not done after the last one done (or else the first not done) that can be next: a
+    // review, or a numbered package that's counted
+    function canBeNext(pkg) {
+      var o = (pkg.config && pkg.config.menu) || {};
+      return !pkg.done && (o.review === true || (!o.mark && !o.picture && o.count !== false));
+    }
+    var lastDone = -1, next = null;
+    site.packages.forEach(function (pkg, i) { if (pkg.done) { lastDone = i; } });
+    site.packages.forEach(function (pkg, i) { if (next === null && i > lastDone && canBeNext(pkg)) { next = pkg; } });
+    site.packages.forEach(function (pkg) { if (next === null && canBeNext(pkg)) { next = pkg; } });
     site.packages.forEach(function (pkg) {
       var opts = (pkg.config && pkg.config.menu) || {}, c = cards[opts.group || ""] || cards[""];
       if (opts.review) {                       // a review: the whole row, a star, not counted
@@ -110,7 +122,7 @@
       if (opts.count !== false && c.counted) { c.n[1]++; if (pkg.done) { c.n[0]++; } }
       var b = make("button", "eg-menu-item" + (pkg.done ? " done" : "") + (opts.wide ? " wide" : ""));
       b.type = "button";
-      if (numbered) { b.setAttribute("data-number", String(n)); }   // (its number key: 1-9)
+      if (numbered) { b.setAttribute("data-number", String(perCard ? c.number : n)); }   // (its number key: 1-9)
       var mark;
       if (opts.picture) {                      // a picture (a flag ...) instead of the circle
         mark = make("span", "eg-menu-picture");
@@ -127,8 +139,7 @@
       var name = make("span", "eg-menu-name", pkg.title);
       text.appendChild(name);
       if (pkg.description) { text.appendChild(make("span", "eg-menu-about", pkg.description)); }
-      if (!pkg.done && !nextShown && opts.count !== false && numbered) {
-        nextShown = true;
+      if (pkg === next) {
         b.className += " next";
         name.appendChild(document.createTextNode(" "));
         name.appendChild(make("span", "eg-menu-tag", t("kit.menu_next")));
@@ -166,8 +177,38 @@
   }
 
   // Keys: Tab and Enter as usual; the arrow keys go to the nearest package in that direction (from nowhere: to "Next"),
-  // Home and End to the first and last, and 1-9 open the package with that number.
-  EduGame.arrowNav(el("egMenuCards"), ".eg-menu-item", { numbers: true, start: ".next" });
+  // Home and End to the first and last, and 1-9 open the package with that number (in the card you're in, with
+  // numbers per card); "number_keys": false turns 1-9 off.
+  var keysMenu = (site && site.menu) || {}, numberKeys = keysMenu.number_keys !== false;
+  var cardKeys = numberKeys && keysMenu.numbers === "card";
+  EduGame.arrowNav(el("egMenuCards"), ".eg-menu-item", { numbers: numberKeys && !cardKeys, start: ".next" });
+  if (cardKeys) {
+    document.addEventListener("keydown", function (e) {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) { return; }
+      var digit = /^(Digit|Numpad)([1-9])$/.exec(e.code || "") || (/^[1-9]$/.test(e.key) ? [0, 0, e.key] : null);
+      if (!digit) { return; }
+      for (var n = e.target; n && n.getAttribute; n = n.parentNode) {   // a form field, a dialog, Options: theirs
+        if (/^(INPUT|SELECT|TEXTAREA)$/.test(n.tagName) || n.getAttribute("aria-modal") === "true" ||
+            String(n.className || "").indexOf("eg-overlay") >= 0) { return; }
+      }
+      var holder = el("egMenuCards");
+      if (!holder || holder.getClientRects().length === 0) { return; }
+      var focused = document.activeElement, box = null;
+      for (n = focused; n && n !== holder; n = n.parentNode) {
+        if (n.className && String(n.className).indexOf("eg-menu-card") >= 0) { box = n; }
+      }
+      if (!n) { box = null; }                    // the focus isn't in the menu
+      var nextItem = holder.querySelector(".next");
+      if (!box && nextItem) {
+        for (n = nextItem; n && n !== holder; n = n.parentNode) {
+          if (n.className && String(n.className).indexOf("eg-menu-card") >= 0) { box = n; }
+        }
+      }
+      box = box || holder.querySelector(".eg-menu-card");
+      var item = box && box.querySelector('.eg-menu-item[data-number="' + digit[2] + '"]');
+      if (item) { e.preventDefault(); item.click(); }
+    });
+  }
 
   if (!site) { return; }                     // only on the website and in the standalone copy
   EduGame.ready().then(render);
