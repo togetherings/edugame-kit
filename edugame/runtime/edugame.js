@@ -184,7 +184,7 @@
           "kit.get_rachel": "**RACHEL**: unzip it into the modules folder",
           "kit.get_standalone": "To use it without Kolibri or the internet, download {file}, unzip it and open index.html.",
           "kit.get_code": "{link} is on GitHub.", "kit.get_code_link": "{game}'s code",
-          "kit.menu_heading": "Lessons", "kit.menu_done": "{n} of {total} done", "kit.menu_next": "Next",
+          "kit.menu_heading": "Lessons", "kit.menu_done": "{n} of {total} done", "kit.menu_next": "Next", "kit.keys_menu_move": "Go to the nearest lesson that way", "kit.keys_menu_ends": "The first or last lesson", "kit.keys_menu_number": "Open the lesson with that number", "kit.keys_menu_number_card": "Open the lesson with that number, in this group", "kit.keys_menu_mark": "Open the lesson with that letter or sign",
           "kit.menu_more": "More are ready in: {names}. Choose a language in Options.",
           "kit.save_problem_title": "Your progress couldn't be loaded",
           "kit.save_unreadable": "Your saved progress is damaged, so this game can't read it. It's kept as it is until you choose to start over.",
@@ -204,7 +204,7 @@
           "kit.get_rachel": "**RACHEL** : décompressez-le dans le dossier des modules",
           "kit.get_standalone": "Pour l'utiliser sans Kolibri ni internet, téléchargez {file}, décompressez-le et ouvrez index.html.",
           "kit.get_code": "{link} est sur GitHub.", "kit.get_code_link": "Le code de {game}",
-          "kit.menu_heading": "Leçons", "kit.menu_done": "{n} sur {total} terminées", "kit.menu_next": "Suivante",
+          "kit.menu_heading": "Leçons", "kit.menu_done": "{n} sur {total} terminées", "kit.menu_next": "Suivante", "kit.keys_menu_move": "Aller à la leçon la plus proche dans ce sens", "kit.keys_menu_ends": "La première ou la dernière leçon", "kit.keys_menu_number": "Ouvrir la leçon qui porte ce numéro", "kit.keys_menu_number_card": "Ouvrir la leçon qui porte ce numéro, dans ce groupe", "kit.keys_menu_mark": "Ouvrir la leçon qui porte cette lettre ou ce signe",
           "kit.menu_more": "D'autres existent en : {names}. Choisissez une langue dans Options.",
           "kit.save_problem_title": "Ta progression n'a pas pu être chargée",
           "kit.save_unreadable": "Ta progression enregistrée est abîmée, alors ce jeu ne peut pas la lire. Elle est gardée telle quelle jusqu'à ce que tu choisisses de recommencer.",
@@ -224,10 +224,10 @@
           "kit.get_rachel": "**RACHEL**: descomprímelo en la carpeta de módulos",
           "kit.get_standalone": "Para usarlo sin Kolibri ni internet, descarga {file}, descomprímelo y abre index.html.",
           "kit.get_code": "{link} está en GitHub.", "kit.get_code_link": "El código de {game}",
-          "kit.menu_heading": "Lecciones", "kit.menu_done": "{n} de {total} terminadas", "kit.menu_next": "Siguiente",
+          "kit.menu_heading": "Lecciones", "kit.menu_done": "{n} de {total} terminadas", "kit.menu_next": "Siguiente", "kit.keys_menu_move": "Ir a la lección más cercana en esa dirección", "kit.keys_menu_ends": "La primera o la última lección", "kit.keys_menu_number": "Abrir la lección con ese número", "kit.keys_menu_number_card": "Abrir la lección con ese número, en este grupo", "kit.keys_menu_mark": "Abrir la lección con esa letra o signo",
           "kit.menu_more": "Hay más en: {names}. Elige un idioma en Opciones." },
     // Portuguese as Portugal and the African countries write it (the 1990 spelling agreement), addressed as tu.
-    pt: { "kit.keys_button": "Teclas do teclado", "kit.keys_title": "Teclado", "kit.keys_help": "? /", "kit.keys_help_does": "Esta lista", "kit.keys_close": "Fechar", "kit.about": "Sobre", "kit.about_title": "Sobre {game}", "kit.about_credits": "Créditos", "kit.about_version": "Versão {version}", "kit.about_license": "Licença: {license}", "kit.about_authors": "Feito por {authors}", "kit.about_kit": "Feito com {link}.", "kit.about_more": "Mais jogos", "kit.about_more_where": "Cada um está na Internet e pode ser adicionado ao Kolibri, ao Moodle e ao RACHEL:", "kit.text_size": "Tamanho do texto", "kit.text_normal": "Normal", "kit.text_larger": "Maior", "kit.text_largest": "O maior", "kit.game.lit": "Aprende a escrever no teclado sem olhar, uma lição de cada vez.", "kit.game.singe": "Encontra regiões, capitais e bandeiras em mapas.", "kit.game.wick": "Aprende a ler um relógio de ponteiros, passo a passo.", "kit.game.flame": "Aprende a ler música e toca o que lês.", "kit.game.sparkle": "Descobre a palavra escondida com pistas das letras: uma palavra nova por dia.", "kit.game.bobo-na-mi": "Empurra palavras em krio para mudar as regras e chega à bandeira.", "kit.game.plenty-heaps": "Cultiva em montes, vende a tua colheita e conhece uma aldeia à beira-mar.", "kit.help": "Ajuda", "kit.help_auto": "Até eu saber", "kit.help_on": "Sempre", "kit.help_off": "Nunca", "kit.options": "Opções", "kit.options_title": "Opções", "kit.appearance": "Aspeto", "kit.theme_light": "Claro", "kit.theme_dark": "Escuro", "kit.theme_auto": "Automático", "kit.theme_auto_hint": "(segue a definição clara ou escura deste dispositivo)", "kit.language": "Idioma", "kit.apply": "Aplicar", "kit.back": "Voltar", "kit.menu": "Menu", "kit.get_title": "Transferir {game}", "kit.get_download": "Transfere {game} a partir da {link}. O mesmo zip funciona em:", "kit.get_download_link": "versão mais recente", "kit.get_kolibri": "**Kolibri**: carrega-o num canal no Kolibri Studio", "kit.get_scorm": "**Moodle** e outras plataformas de aprendizagem: adiciona-o como pacote SCORM", "kit.get_rachel": "**RACHEL**: descomprime-o na pasta de módulos", "kit.get_standalone": "Para o usares sem o Kolibri nem a Internet, transfere {file}, descomprime-o e abre index.html.", "kit.get_code": "{link} está no GitHub.", "kit.get_code_link": "O código de {game}", "kit.menu_heading": "Lições", "kit.menu_done": "{n} de {total} concluídas", "kit.menu_next": "Seguinte", "kit.menu_more": "Há mais em: {names}. Escolhe um idioma nas Opções.", "kit.save_problem_title": "Não foi possível carregar o teu progresso", "kit.save_unreadable": "O teu progresso guardado está danificado, por isso este jogo não o consegue ler. Fica guardado como está até escolheres recomeçar.", "kit.save_newer": "O teu progresso foi guardado por uma versão mais recente deste jogo. Joga num dispositivo que tenha a versão nova, ou pede a quem cuida deste que o atualize.", "kit.save_play_without": "Jogar sem guardar", "kit.save_start_over": "Recomeçar" },
+    pt: { "kit.keys_button": "Teclas do teclado", "kit.keys_title": "Teclado", "kit.keys_help": "? /", "kit.keys_help_does": "Esta lista", "kit.keys_close": "Fechar", "kit.about": "Sobre", "kit.about_title": "Sobre {game}", "kit.about_credits": "Créditos", "kit.about_version": "Versão {version}", "kit.about_license": "Licença: {license}", "kit.about_authors": "Feito por {authors}", "kit.about_kit": "Feito com {link}.", "kit.about_more": "Mais jogos", "kit.about_more_where": "Cada um está na Internet e pode ser adicionado ao Kolibri, ao Moodle e ao RACHEL:", "kit.text_size": "Tamanho do texto", "kit.text_normal": "Normal", "kit.text_larger": "Maior", "kit.text_largest": "O maior", "kit.game.lit": "Aprende a escrever no teclado sem olhar, uma lição de cada vez.", "kit.game.singe": "Encontra regiões, capitais e bandeiras em mapas.", "kit.game.wick": "Aprende a ler um relógio de ponteiros, passo a passo.", "kit.game.flame": "Aprende a ler música e toca o que lês.", "kit.game.sparkle": "Descobre a palavra escondida com pistas das letras: uma palavra nova por dia.", "kit.game.bobo-na-mi": "Empurra palavras em krio para mudar as regras e chega à bandeira.", "kit.game.plenty-heaps": "Cultiva em montes, vende a tua colheita e conhece uma aldeia à beira-mar.", "kit.help": "Ajuda", "kit.help_auto": "Até eu saber", "kit.help_on": "Sempre", "kit.help_off": "Nunca", "kit.options": "Opções", "kit.options_title": "Opções", "kit.appearance": "Aspeto", "kit.theme_light": "Claro", "kit.theme_dark": "Escuro", "kit.theme_auto": "Automático", "kit.theme_auto_hint": "(segue a definição clara ou escura deste dispositivo)", "kit.language": "Idioma", "kit.apply": "Aplicar", "kit.back": "Voltar", "kit.menu": "Menu", "kit.get_title": "Transferir {game}", "kit.get_download": "Transfere {game} a partir da {link}. O mesmo zip funciona em:", "kit.get_download_link": "versão mais recente", "kit.get_kolibri": "**Kolibri**: carrega-o num canal no Kolibri Studio", "kit.get_scorm": "**Moodle** e outras plataformas de aprendizagem: adiciona-o como pacote SCORM", "kit.get_rachel": "**RACHEL**: descomprime-o na pasta de módulos", "kit.get_standalone": "Para o usares sem o Kolibri nem a Internet, transfere {file}, descomprime-o e abre index.html.", "kit.get_code": "{link} está no GitHub.", "kit.get_code_link": "O código de {game}", "kit.menu_heading": "Lições", "kit.menu_done": "{n} de {total} concluídas", "kit.menu_next": "Seguinte", "kit.keys_menu_move": "Ir para a lição mais próxima nessa direção", "kit.keys_menu_ends": "A primeira ou a última lição", "kit.keys_menu_number": "Abrir a lição com esse número", "kit.keys_menu_number_card": "Abrir a lição com esse número, neste grupo", "kit.keys_menu_mark": "Abrir a lição com essa letra ou sinal", "kit.menu_more": "Há mais em: {names}. Escolhe um idioma nas Opções.", "kit.save_problem_title": "Não foi possível carregar o teu progresso", "kit.save_unreadable": "O teu progresso guardado está danificado, por isso este jogo não o consegue ler. Fica guardado como está até escolheres recomeçar.", "kit.save_newer": "O teu progresso foi guardado por uma versão mais recente deste jogo. Joga num dispositivo que tenha a versão nova, ou pede a quem cuida deste que o atualize.", "kit.save_play_without": "Jogar sem guardar", "kit.save_start_over": "Recomeçar" },
     // Brazilian Portuguese: only the words Brazil says differently (the rest come from pt), addressed as você.
     "pt-BR": { "kit.about_more_where": "Cada um está na internet e pode ser adicionado ao Kolibri, ao Moodle e ao RACHEL:", "kit.game.lit": "Aprenda a digitar sem olhar, uma lição por vez.", "kit.game.singe": "Encontre regiões, capitais e bandeiras em mapas.", "kit.game.wick": "Aprenda a ler um relógio de ponteiros, passo a passo.", "kit.game.flame": "Aprenda a ler música e toque o que você lê.", "kit.game.sparkle": "Descubra a palavra escondida com pistas das letras: uma palavra nova por dia.", "kit.game.bobo-na-mi": "Empurre palavras em krio para mudar as regras e chegue à bandeira.", "kit.game.plenty-heaps": "Cultive em montes, venda sua colheita e conheça uma vila à beira-mar.", "kit.appearance": "Aparência", "kit.theme_auto_hint": "(segue a configuração clara ou escura deste dispositivo)", "kit.get_title": "Baixar {game}", "kit.get_download": "Baixe {game} da {link}. O mesmo zip funciona em:", "kit.get_kolibri": "**Kolibri**: envie-o para um canal no Kolibri Studio", "kit.get_scorm": "**Moodle** e outras plataformas de aprendizagem: adicione-o como pacote SCORM", "kit.get_rachel": "**RACHEL**: descompacte-o na pasta de módulos", "kit.get_standalone": "Para usá-lo sem o Kolibri nem a internet, baixe {file}, descompacte-o e abra index.html.", "kit.menu_next": "Próxima", "kit.menu_more": "Há mais em: {names}. Escolha um idioma em Opções.", "kit.save_problem_title": "Não foi possível carregar seu progresso", "kit.save_unreadable": "Seu progresso salvo está danificado, por isso este jogo não consegue lê-lo. Ele fica guardado como está até você escolher recomeçar.", "kit.save_newer": "Seu progresso foi salvo por uma versão mais nova deste jogo. Jogue em um dispositivo que tenha a versão nova, ou peça a quem cuida deste que o atualize.", "kit.save_play_without": "Jogar sem salvar" }
   };
@@ -1636,6 +1636,36 @@
     setTimeout(function () { area.textContent = sayWaiting[which]; sayWaiting[which] = undefined; }, 30);
   }
 
+  // prompt(el, {text, controls, urgent}): a new question or thing to do. Screen readers read it out: a line
+  // EduGame.say is still waiting to read ("Right.") goes first in the same breath, so the two are never read out of
+  // order or cut short. urgent: true (a timed game) reads it at once, cutting off whatever is being read, and drops
+  // polite lines still waiting, so the question is never stuck behind them. controls: the element (or elements) the
+  // keys go to (a text field, a board): the prompt becomes their description (aria-describedby), so a screen reader's
+  // "where am I" key (NVDA+Tab, Insert+Tab in JAWS) reads it again. el: the prompt's element (its text is read; null
+  // with opts.text for a question only screen readers need).
+  var promptCount = 0;
+  function prompt(el, opts) {
+    opts = opts || {};
+    var text = opts.text != null ? String(opts.text) : (el ? (el.textContent || "").replace(/\s+/g, " ").trim() : "");
+    var controls = opts.controls ? (opts.controls.length != null && !opts.controls.nodeType ? opts.controls : [opts.controls]) : [];
+    if (el && controls.length) {
+      if (!el.id) el.id = "eg-prompt-" + (++promptCount);
+      Array.prototype.forEach.call(controls, function (c) {
+        var ids = (c.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (ids.indexOf(el.id) < 0) { ids.push(el.id); c.setAttribute("aria-describedby", ids.join(" ")); }
+      });
+    }
+    if (!text) return;
+    if (opts.urgent) {
+      var before = sayWaiting.p;
+      if (before !== undefined) sayWaiting.p = "";                       // the polite line: read with the prompt
+      if (sayAreas.p) sayAreas.p.textContent = "";                        // and nothing left over to read after it
+      say((before ? before + " " : "") + text, { urgent: true });
+    } else {
+      say(text);
+    }
+  }
+
   function focusables(root) {
     return Array.prototype.filter.call(root.querySelectorAll(
       "button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])"), function (el) {
@@ -1691,8 +1721,8 @@
   // arrowNav(container, selector, {numbers, start}): the arrow keys move the keyboard between the buttons matching
   // selector inside container, to the nearest one in that direction (for any grid, however it wraps); Home and End
   // go to the first and last. From outside the buttons an arrow goes to the first one, or to `start` (a selector:
-  // ".next"). numbers: true makes 1-9 press the button with that data-number (by the key's place, so they work
-  // without Shift on a French keyboard). Keys inside a dialog, a form field or the Options panel are left alone.
+  // ".next"). numbers: true makes 1-9 press the button with that data-number, and 0 the one numbered 10 (by the key's
+  // place, so they work without Shift on a French keyboard). Keys inside a dialog, a form field or the Options panel are left alone.
   function arrowNav(container, selector, opts) {
     opts = opts || {};
     function nearest(from, list, dx, dy) {
@@ -1715,10 +1745,11 @@
       var items = Array.prototype.filter.call(container.querySelectorAll(selector), function (b) { return b.getClientRects().length > 0; });
       if (!items.length) return;
       if (opts.numbers) {
-        var digit = /^(Digit|Numpad)([1-9])$/.exec(e.code || "") || (/^[1-9]$/.test(e.key) ? [0, 0, e.key] : null);
+        var digit = /^(Digit|Numpad)([0-9])$/.exec(e.code || "") || (/^[0-9]$/.test(e.key) ? [0, 0, e.key] : null);
         if (digit) {
+          var wanted = digit[2] === "0" ? "10" : digit[2];       // 0 is 10, after 9 on the keyboard
           for (var i = 0; i < items.length; i++) {
-            if (items[i].getAttribute("data-number") === digit[2]) { e.preventDefault(); items[i].click(); return; }
+            if (items[i].getAttribute("data-number") === wanted) { e.preventDefault(); items[i].click(); return; }
           }
           return;
         }
@@ -1753,6 +1784,7 @@
   function addKeys(part) {
     keyParts = keyParts.filter(function (p) { return !part.id || p.id !== part.id; });
     keyParts.push(part);
+    checkKeys();
     if (document.querySelector(".eg-header")) addKeysButton();
   }
   function addKeysButton() {
@@ -1780,7 +1812,8 @@
       (p.keys || []).forEach(function (r) {
         if (r.help) { placed = true; list.appendChild(make("dt", { text: t("kit.keys_help") })); list.appendChild(make("dd", { text: t("kit.keys_help_does") })); return; }
         if (!rowOn(r) || (!r.label && !(r.keys || []).length)) return;
-        list.appendChild(make("dt", { text: r.label ? t(r.label) : r.keys.map(keyName).join(" / ") }));
+        var label = typeof r.label === "function" ? r.label() : (r.label ? t(r.label) : r.keys.map(keyName).join(" / "));
+        list.appendChild(make("dt", { text: label }));
         list.appendChild(make("dd", { text: r.does ? t(r.does) : "" }));
       });
       if (!placed && p === parts[parts.length - 1] && !help) { list.appendChild(make("dt", { text: t("kit.keys_help") })); list.appendChild(make("dd", { text: t("kit.keys_help_does") })); }
@@ -1895,6 +1928,41 @@
     }
     return false;
   }
+  // A key the kit runs (a row with run, or the kit's own ? and /) that another row in use also has, in another part
+  // or the same one: only the first runs, and a row the game handles itself blocks a later one the kit would run.
+  // (Rows without run on both sides are the game's to route, like SINGE's arrows on its menu and its map, by where
+  // the keyboard is.) Checked when a part is added and at each key press (a part's "when" changes), and said once in
+  // the console as a warning, which edugame.testing's browser tests fail on. EduGame.keyConflicts() lists them.
+  var conflicts = [], conflictSeen = {};
+  function keyId(k) {
+    if (/^(Digit|Numpad)[0-9]$/.test(k)) return k.slice(-1);
+    return k.length === 1 ? k.toLowerCase() : k;
+  }
+  function checkKeys() {
+    var owners = {};
+    function own(k, who, runs) { (owners[k] = owners[k] || []).push({ who: who, runs: runs }); }
+    own("?", "kit", true); own("/", "kit", true);
+    keyParts.filter(partOn).forEach(function (p, i) {
+      var who = p.id || "part " + (i + 1);
+      (p.keys || []).forEach(function (r) {
+        if (r.help || !rowOn(r)) return;
+        var mine = {};
+        (r.keys || []).forEach(function (k) { mine[keyId(k)] = true; });
+        for (var k in mine) { if (mine.hasOwnProperty(k)) own(k, who, !!r.run); }
+      });
+    });
+    for (var k in owners) {
+      var o = owners.hasOwnProperty(k) ? owners[k] : [];
+      if (o.length < 2 || !o.some(function (x) { return x.runs; })) continue;
+      var names = o.map(function (x) { return x.who; });
+      var line = 'EduGame keys: "' + k + '" is in ' + (names.length === 2 && names[0] === names[1]
+        ? 'two rows of "' + names[0] + '"' : '"' + names.join('" and "') + '"') + ": only the first runs.";
+      if (conflictSeen[line]) continue;
+      conflictSeen[line] = true;
+      conflicts.push({ key: k, parts: names });
+      if (window.console && console.warn) console.warn(line);
+    }
+  }
   function showKeyHint(word) {
     var el = document.querySelector(".eg-key-hint");
     if (!el) { addStyle(); el = make("div", { className: "eg-key-hint", "aria-hidden": "true" }); document.body.appendChild(el); }
@@ -1905,6 +1973,7 @@
   }
   document.addEventListener("keydown", function (e) {
     if (!keyParts.length || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+    checkKeys();
     var tg = e.target;
     if (tg && /^(INPUT|SELECT|TEXTAREA)$/.test(tg.tagName)) return;
     if (up(tg, function (n) { return n.getAttribute("aria-modal") === "true" || (n.className && String(n.className).indexOf("eg-overlay") >= 0); })) return;
@@ -1958,6 +2027,7 @@
     openOptions: openOptions,
     // accessibility
     say: say,
+    prompt: prompt,
     dialog: dialog,
     arrowNav: arrowNav,
     addKeys: addKeys,
@@ -1965,6 +2035,7 @@
     closeKeys: closeKeys,
     keysOpen: function () { return !!(keysPanel && keysPanel.isOpen()); },
     showKeyHint: showKeyHint,
+    keyConflicts: function () { return conflicts.map(function (c) { return { key: c.key, parts: c.parts.slice() }; }); },
     // content
     load: load,
     loadLanguage: loadLanguage,

@@ -460,7 +460,8 @@ def check_site(browser, shots):
 
 def check_starter_menu(browser, shots):
     """edugame menu's starter menu on a site: the packages as buttons, "Download {game}" with the release link,
-    and a package marked done once its page calls EduGame.complete()."""
+    a package marked done once its page calls EduGame.complete(), and a review (the whole row, ★, not counted) with
+    each card numbered from 1."""
     import functools
     import shutil
     from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -474,6 +475,10 @@ def check_starter_menu(browser, shots):
     with open(os.path.join(folder, "edugame.json"), encoding="utf-8") as f:
         data = json.load(f)
     data["packages"][1].setdefault("config", {})["menu"] = {"group": "more"}
+    # A review after the first lesson, in the first card; each card numbered from 1
+    data["packages"].append({"id": "review", "title": "package.review", "files": ["lessons/01/*"],
+                             "config": {"lesson": "01", "menu": {"review": True}}})
+    data.setdefault("pages", {})["menu"] = {"page": "menu.html", "files": ["menu/*"], "numbers": "card"}
     with open(os.path.join(folder, "edugame.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
     for code, title in (("en", "More lessons"), ("fr", "D'autres leçons")):
@@ -482,6 +487,7 @@ def check_starter_menu(browser, shots):
             with open(path, encoding="utf-8") as f:
                 words = json.load(f)
             words["menu.more_heading"] = title
+            words["package.review"] = "Review" if code == "en" else "Révision"
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(words, f, ensure_ascii=False, indent=2)
     cli.main(["menu", folder])
@@ -491,6 +497,10 @@ def check_starter_menu(browser, shots):
         def log_message(self, *a):
             pass
 
+        def end_headers(self):                  # the site is built again below: never the old files from the cache
+            self.send_header("Cache-Control", "no-store")
+            super().end_headers()
+
     server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=os.path.join(work, "root")))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = "http://127.0.0.1:%d/game/" % server.server_address[1]
@@ -499,12 +509,21 @@ def check_starter_menu(browser, shots):
         context = browser.new_context(locale="fr-FR", viewport={"width": 900, "height": 900})
         page = context.new_page()
         page.on("pageerror", lambda e: errors.append(str(e)))
+        warnings = []
+        page.on("console", lambda m: m.type in ("warning", "error") and warnings.append(m.text))
         page.goto(base)
         page.wait_for_url("**/game/fr/")
         items = page.locator(".eg-menu-item")
         items.first.wait_for()
-        assert items.count() == 2 and "next" in items.first.get_attribute("class")
-        assert page.locator("#egMenuDone").inner_text() == "0 sur 1 terminées"
+        assert items.count() == 3 and "next" in items.first.get_attribute("class")
+        assert page.locator("#egMenuDone").inner_text() == "0 sur 1 terminées"         # the review isn't counted
+        marks = page.eval_on_selector_all(".eg-menu-mark", "ms => ms.map(m => m.textContent)")
+        assert marks == ["1", "★", "1"], marks                     # lesson 1, the review; the second card's lesson 1
+        review = page.locator("li[data-review]")
+        assert review.get_attribute("class") == "wide"
+        first, rev = items.first.bounding_box(), review.bounding_box()
+        assert rev["y"] > first["y"] + first["height"] - 1, "a row of its own, below the lesson, even beside a gap"
+        assert rev["width"] > first["width"] * 1.8, "the whole row"
         assert page.locator(".eg-menu-card h2").nth(1).inner_text() == "D'autres leçons"
         # The text starts at the top of its button; the circle sits in the middle
         box = items.first.bounding_box()
@@ -524,10 +543,13 @@ def check_starter_menu(browser, shots):
         page.goto(base + "fr/")
         page.locator(".eg-menu-item.done").wait_for()
         assert page.locator("#egMenuDone").inner_text() == "1 sur 1 terminées"
-        assert "next" in items.nth(1).get_attribute("class")
+        assert "next" not in items.nth(1).get_attribute("class")    # the review comes after lesson 2 in edugame.json
+        assert "next" in items.nth(2).get_attribute("class")
+        numbers = page.eval_on_selector_all(".eg-menu-item", "bs => bs.map(b => b.getAttribute('data-number'))")
+        assert numbers == ["1", None, "1"], numbers                     # each card's own number keys
         if shots:
             page.screenshot(path=os.path.join(shots, "7-starter-menu.png"), full_page=True)
-        # Keys (EduGame.arrowNav): from nowhere an arrow goes to "Next"; Home and End; 2 opens the second package
+        # Keys (EduGame.arrowNav): from nowhere an arrow goes to "Next"; Home and End; 1 in the card you're in
         focused = lambda: page.evaluate("document.activeElement.className")
         page.keyboard.press("ArrowDown")
         assert "next" in focused(), focused()
@@ -538,6 +560,31 @@ def check_starter_menu(browser, shots):
         # EduGame.say and EduGame.dialog
         page.evaluate("EduGame.say('Bonjour')")
         page.wait_for_function("document.querySelector('.eg-say[aria-live=polite]').textContent === 'Bonjour'")
+        # EduGame.prompt: the line waiting goes first, in one breath; urgent drops polite lines and interrupts; the
+        # prompt describes the control the keys go to
+        page.evaluate("""() => {
+            window.q = document.createElement('p'); q.textContent = 'Trouve le  Ghana'; document.body.appendChild(q);
+            window.box = document.createElement('input'); box.setAttribute('aria-describedby', 'other'); document.body.appendChild(box);
+            EduGame.say('Juste.');
+            EduGame.prompt(q, { controls: box, urgent: true });
+        }""")
+        page.wait_for_function("document.querySelector('.eg-say[aria-live=assertive]').textContent === 'Juste. Trouve le Ghana'")
+        page.wait_for_timeout(100)
+        assert page.evaluate("document.querySelector('.eg-say[aria-live=polite]').textContent") == ""
+        assert page.evaluate("box.getAttribute('aria-describedby')") == "other " + page.evaluate("q.id")
+        page.evaluate("EduGame.say('Faux.'); EduGame.prompt(null, { text: 'Encore' })")
+        page.wait_for_function("document.querySelector('.eg-say[aria-live=polite]').textContent === 'Faux. Encore'")
+        page.evaluate("q.remove(); box.remove()")
+        # EduGame.arrowNav: 0 presses the button numbered 10
+        page.evaluate("""() => {
+            const box = document.createElement('div'); box.id = 'ten'; document.body.appendChild(box);
+            box.innerHTML = '<button data-number="9">9</button><button data-number="10">10</button>';
+            box.lastChild.onclick = () => { window.ten = true; };
+            EduGame.arrowNav(box, 'button', { numbers: true });
+        }""")
+        page.keyboard.press("Numpad0")
+        assert page.evaluate("window.ten") is True
+        page.evaluate("document.getElementById('ten').remove()")
         page.evaluate("""() => {
             const back = document.createElement('div'); back.id = 'dlg'; back.hidden = true;
             back.innerHTML = '<div id="dlgCard"><button id="a">A</button><button id="b">B</button></div>';
@@ -570,7 +617,11 @@ def check_starter_menu(browser, shots):
         assert page.locator(".eg-header .eg-buttons .eg-keys-button + .eg-about-button + .eg-options-button").count() == 1
         assert page.get_attribute(".eg-keys-button", "aria-label") == "Touches du clavier"
         rows = testing.check_keys_list(page)
-        assert rows == [("Menu", "Leçons"), ("Appliquer", "Retour"), ("Langue", "Apparence"), ("? /", "Cette liste")], rows
+        assert rows == [("Menu", None), ("← / → / ↑ / ↓", "Aller à la leçon la plus proche dans ce sens"),     # the menu's
+                        ("Début / Fin", "La première ou la dernière leçon"),                                 # own keys
+                        ("1", "Ouvrir la leçon qui porte ce numéro, dans ce groupe"),
+                        ("Menu", None), ("Menu", "Leçons"), ("Appliquer", "Retour"), ("Langue", "Apparence"),
+                        ("? /", "Cette liste")], rows
         page.evaluate("window.otherOn = true")
         rows = testing.check_keys_list(page, keys=("?",))
         assert rows[0] == ("Menu", None) and rows[-2:] == [("Options", None), ("Auto", "(suit le réglage clair ou sombre de cet appareil)")], rows
@@ -579,8 +630,46 @@ def check_starter_menu(browser, shots):
         assert page.evaluate("window.ran") == 11
         assert page.locator(".eg-key-hint").inner_text() == "Suivante"         # the first key showed the hint
         testing.check_panel(page, lambda: page.click(".eg-keys-button"), ".eg-keys", opener=".eg-keys-button")
-        page.keyboard.press("Digit2")
-        page.wait_for_url("**/game/fr/*/")
+        # A key in two parts at once: a warning (which testing.watch fails on), and EduGame.keyConflicts lists it
+        assert not testing.key_conflicts(page) and not warnings, warnings
+        page.evaluate("EduGame.addKeys({ id: 'clash', keys: [{ keys: ['1'], label: 'kit.menu', does: 'kit.back', run: () => {} },"
+                      " { keys: ['/'], label: 'kit.menu', does: 'kit.back' }, { keys: ['Home'], label: 'kit.menu' }] })")
+        clashes = testing.key_conflicts(page)
+        assert {"key": "1", "parts": ["eg-menu", "clash"]} in clashes and {"key": "/", "parts": ["kit", "clash"]} in clashes, clashes
+        assert not [c for c in clashes if c["key"] == "Home"], clashes        # neither runs it: the game routes it
+        assert any('"1" is in "eg-menu" and "clash"' in w for w in warnings), warnings
+        warnings.clear()
+        page.keyboard.press("Digit1")             # numbers per card: the focus isn't in the menu, so the card with Next
+        page.wait_for_url("**/game/fr/lesson-02/")
+        page.wait_for_function("window.EduGame && EduGame.site()")
+        page.evaluate("EduGame.complete()")
+        page.wait_for_timeout(300)
+        page.goto(base + "fr/")
+        page.locator(".eg-menu-item.done >> nth=1").wait_for()
+        assert "next" in items.nth(1).get_attribute("class")    # the review: the first not done after the last done
+        items.nth(2).focus()                                    # in the second card, 1 is its lesson, not the first card's
+        page.keyboard.press("Digit1")
+        page.wait_for_url("**/game/fr/lesson-02/")
+        # "number_keys": false: no number keys
+        with open(os.path.join(folder, "edugame.json"), encoding="utf-8") as f:
+            data = json.load(f)
+        # and "mark_keys": true: the review's own mark R is its key, in either case
+        data["pages"]["menu"].update(number_keys=False, mark_keys=True)
+        data["packages"][2]["config"]["menu"]["mark"] = "R"
+        with open(os.path.join(folder, "edugame.json"), "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2)
+        pages.build_pages(projects.load(folder), os.path.join(work, "root", "game"), repo="owner/game")
+        page.goto(base + "fr/")
+        items.first.wait_for()
+        page.keyboard.press("Digit1")
+        page.wait_for_timeout(500)
+        assert page.url.endswith("/game/fr/"), page.url
+        marks = page.eval_on_selector_all(".eg-menu-mark", "ms => ms.map(m => m.textContent)")
+        assert marks == ["✓", "R", "✓"], marks
+        rows = testing.check_keys_list(page)
+        assert ("R", "Ouvrir la leçon qui porte cette lettre ou ce signe") in rows and not [r for r in rows if r[0] == "1"], rows
+        page.keyboard.press("r")
+        page.wait_for_url("**/game/fr/review/")
         context.close()
         assert not errors, errors
     finally:

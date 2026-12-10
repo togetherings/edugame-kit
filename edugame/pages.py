@@ -294,7 +294,10 @@ def site_config(project, plan, code, pkg, mode, repo=None):
     return {"mode": mode, "language": code, "address": address(code), "package": pkg["id"] if pkg else None,
             "home": url(code), "next": nxt, "languages": langs, "packages": listed, "links": site_links(project, repo),
             # the menu's cards and "Coming soon" lines (pages.menu.groups and .soon)
-            "menu": {"groups": (project.menu or {}).get("groups", []), "soon": (project.menu or {}).get("soon", [])}}
+            "menu": {"groups": (project.menu or {}).get("groups", []), "soon": (project.menu or {}).get("soon", []),
+                     "numbers": (project.menu or {}).get("numbers", "game"),
+                     "number_keys": (project.menu or {}).get("number_keys", True),
+                     "mark_keys": (project.menu or {}).get("mark_keys", False)}}
 
 
 def _page_variant(project, code, pkg):

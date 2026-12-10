@@ -519,6 +519,45 @@ def menu_title_words(data):
     return out
 
 
+def mark_key(mark):
+    """The key a package's mark is with "mark_keys": one letter or sign that can be typed, in lower case (as the
+    menu's menu.js): "A" is "a"; ★, ✓, ?, / and longer marks are no key."""
+    if not isinstance(mark, str) or len(mark) != 1 or mark in "?/":
+        return None
+    return mark.lower() if mark.lower() != mark.upper() or "!" <= mark <= "~" else None
+
+
+def _check_menu_keys(data, menu, problems):
+    """Keys the starter menu would give two packages: two marks with the same key in one card (or in the whole menu
+    when numbers run on), or a mark that is a digit the number keys already use there."""
+    if menu.get("mark_keys") is not True:
+        return
+    per_card = menu.get("numbers") == "card"
+    numbers, marks = {}, {}
+    for pkg in data.get("packages", []):
+        if not isinstance(pkg, dict):
+            continue
+        opts = (pkg.get("config") or {}).get("menu") or {}
+        scope = (opts.get("group") or "") if per_card else ""
+        mark = opts.get("mark", "★" if opts.get("review") is True else None)
+        if not mark and not opts.get("picture"):
+            numbers[scope] = numbers.get(scope, 0) + 1
+            continue
+        key = mark_key(mark)
+        if key:
+            marks.setdefault(scope, {}).setdefault(key, []).append(pkg.get("id"))
+    where = lambda scope: ' in the card "%s"' % scope if scope else (" in the first card" if per_card else "")
+    for scope, keys in marks.items():
+        for key, ids in sorted(keys.items()):
+            if len(ids) > 1:
+                problems.append('pages.menu.mark_keys: %s have the same mark "%s"%s, so its key opens only the first. '
+                                'Give each its own mark.' % (" and ".join(ids), key, where(scope)))
+            elif key.isdigit() and menu.get("number_keys", True) is not False \
+                    and 1 <= (10 if key == "0" else int(key)) <= numbers.get(scope, 0):
+                problems.append('pages.menu.mark_keys: %s\'s mark "%s" is also the number key of the package numbered %s%s. '
+                                'Give it another mark.' % (ids[0], key, 10 if key == "0" else key, where(scope)))
+
+
 def _check_pages(data, folder, problems):
     """The pages section: {"goatcounter": "code", "menu": {"page": "menu.html", "files": [...]}}. (pages.menu.offline,
     which named the standalone copy before 0.3.12, is still allowed: the copy is always <game>-standalone-<version>.zip.)"""
@@ -530,10 +569,20 @@ def _check_pages(data, folder, problems):
     menu = cfg.get("menu")
     if menu is None:
         return
-    if not isinstance(menu, dict) or [k for k in menu if k not in ("page", "files", "offline", "groups", "soon")]:
+    if not isinstance(menu, dict) or [k for k in menu if k not in ("page", "files", "offline", "groups", "soon", "numbers", "number_keys", "mark_keys")]:
         problems.append('pages.menu must be like {"page": "menu.html", "files": ["js/menu.js"], "groups": [...], '
-                        '"soon": [...]}.')
+                        '"soon": [...], "numbers": "card", "number_keys": false}.')
         return
+    if menu.get("numbers", "game") not in ("game", "card"):
+        problems.append('pages.menu.numbers must be "card" (each card numbered from 1) or "game" (the default: one '
+                        'count through every card).')
+    if not isinstance(menu.get("number_keys", True), bool):
+        problems.append('pages.menu.number_keys must be true (the default: 1-9 open the packages with those numbers) '
+                        'or false (no number keys).')
+    if not isinstance(menu.get("mark_keys", False), bool):
+        problems.append('pages.menu.mark_keys must be true (a mark of one letter or sign is a key too: "A" opens the '
+                        'package marked A) or false (the default).')
+    _check_menu_keys(data, menu, problems)
     groups = menu.get("groups", [])
     if not isinstance(groups, list) or not all(isinstance(g, dict) and isinstance(g.get("id"), str)
                                                and isinstance(g.get("title", ""), str) for g in groups):

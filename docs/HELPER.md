@@ -68,13 +68,15 @@ EduGame.goTo(EduGame.site().next);   // another page of the site (also in its on
 // <section data-eg="get"></section> on a site's page: the helper fills in "Download {game}"
 
 // Accessibility (see ACCESSIBILITY.md)
-EduGame.say("Find Ghana");                       // screen readers read it out ({urgent: true} interrupts)
+EduGame.say("Right.");                           // screen readers read it out ({urgent: true} interrupts)
+EduGame.prompt(questionEl, { controls: board, urgent: true });   // a new question: read first, tied to the board
 var help = EduGame.dialog(panel, { close: closeButton });   // help.open(): holds the keyboard; Escape closes
-EduGame.arrowNav(levelList, "button");           // arrow keys between buttons; Home, End; {numbers: true}: 1-9
+EduGame.arrowNav(levelList, "button");           // arrow keys between buttons; Home, End; {numbers: true}: 1-9, 0 (10)
 EduGame.addKeys({ id: "board", title: "keys.on_board", hint: "keys.hint", keys: [
   { keys: [".", ">"], label: "keys.k_skip", does: "keys.t_skip", run: skip }, { help: true }] });
                                                  // a ⌨ button beside Options, the list of keys (? and /)
 EduGame.openKeys();                              // open the list of keys from your own button
+EduGame.keyConflicts();                          // [{key: "1", parts: ["eg-menu", "levels"]}]: keys in two places
 
 // Only do something on the Kolibri Games games page (safe to call anywhere):
 EduGame.move("guess", { value: 42 });   // coaches see every move

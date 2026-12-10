@@ -18,24 +18,27 @@ and is the example to copy from.
 - **The Options panel** holds the keyboard while it's open: Tab stays inside it, Escape cancels, Enter on a choice
   applies, and the keyboard goes back to the Options button when it closes.
 - **The starter menu** (`edugame menu`): Tab and Enter, the arrow keys to the nearest package in that direction
-  (from nowhere, to "Next"), Home and End to the first and last, and 1-9 for the package with that number.
+  (from nowhere, to "Next"), Home and End to the first and last, 1-9 for the package with that number and 0 for
+  10 (in the card you're in, with `"numbers": "card"`), and a mark's key with `"mark_keys": true`. They're in the
+  list of keys like a game's own (platforms/GITHUB_PAGES.md).
 - **Your list of keys** (`EduGame.addKeys`, below): a ⌨ button beside Options in the header, the list of keys
   (also `?` and `/`), keys the kit runs for you, digits matched by their place on the keyboard, and a line of help
-  the first time a key is pressed.
+  the first time a key is pressed. It warns about a key used in two places at once (below).
 - **Colour starting points**: Okabe-Ito answer colours, a pointing outline that shows on any colour, text only
   screen readers read, and a flash that stops when the device asks for less motion (below). Hover and the keyboard
   look the same on the kit's own buttons.
 - **Checks for your browser test**: `edugame.testing` (below).
 - **Three more helpers** (docs/HELPER.md has the full list of calls):
-  - `EduGame.say(text)`: screen readers read the text out. Use it for the prompt, for right and wrong answers, and
-    for anything else that changes on the screen without the keyboard moving. `{urgent: true}` interrupts. Things
-    said at the same moment (a wrong answer, then the place's name) are read together.
+  - `EduGame.say(text)`: screen readers read the text out. Use it for right and wrong answers and for anything
+    else that changes on the screen without the keyboard moving. `{urgent: true}` interrupts. Things said at the
+    same moment (a wrong answer, then the place's name) are read together.
+  - `EduGame.prompt(el, {controls, urgent, text})`: a new question or thing to do (below, "Screen readers").
   - `EduGame.dialog(el, {close, focus})` → `{open(), close(), isOpen()}`: a panel (help, information, a big
     picture) that holds the keyboard while it's open. Tab stays inside, Escape and a click on its backdrop close
     it, and the keyboard goes back to whatever had it. It marks the panel as a dialog for screen readers.
   - `EduGame.arrowNav(container, selector, {numbers, start})`: the arrow keys move between buttons laid out in a
     grid (any grid, however it wraps on a small screen), Home and End go to the first and last, and with
-    `numbers: true` the keys 1-9 press the button with that `data-number`.
+    `numbers: true` the keys 1-9 press the button with that `data-number`, and 0 the one numbered 10.
 
 ```js
 var help = EduGame.dialog(document.getElementById("helpBack"), { close: document.getElementById("helpClose") });
@@ -72,6 +75,19 @@ EduGame.addKeys({ id: "board", title: "keys.on_board", when: function () { retur
 - `hint`: the line shows for 8 seconds the first time one of the part's keys is pressed on the page (not for rows
   with `hint: false`). It can be a function giving the word key, or nothing when no hint is wanted at that moment. `EduGame.showKeyHint(word)` shows a line whenever you like.
 - `EduGame.openKeys()` opens the list from your own button (when `options.header` is false there's no header).
+- `label` can also be a function giving the text itself, for a label made from what's on the page ("1–7").
+- **A key in two places at once**, where the kit runs one of them (a row with `run`, or the kit's own `?` and `/`):
+  only the first runs, and a row your code handles itself, listed earlier, stops the kit running a later one. The
+  kit checks when a part is added and at every key press, and writes a warning in the browser's console, once for
+  each clash: `EduGame keys: "1" is in "eg-menu" and "levels": only the first runs.` `testing.watch` fails a
+  browser test on it (and `check_keys_list` too), so a clash shows in the pull request's checks.
+  `EduGame.keyConflicts()` lists them.
+  - Rows without `run` on both sides aren't a clash to the kit: your code decides, often by where the keyboard is
+    (SINGE's menu list and its map both use the arrows).
+  - It only sees keys described with `addKeys`, so describe every key there. Parts with a `when` that is never true
+    at the same moment don't clash.
+  - The starter menu's number and mark keys are rows with `run` (part `eg-menu`), so a game key on top of them is
+    caught.
 
 ### Colour starting points
 The kit's styles give every page these, to use or to change:
@@ -124,7 +140,44 @@ list's rows so a test can check them.
 - **A hint the first time**: give the part a `hint` ("Tab or Arrows: Move · Enter: Choose · ?: List of keys").
 
 ### Screen readers
-- Say the prompt and every right or wrong answer with `EduGame.say`.
+Screen readers on computers (NVDA, JAWS, Narrator, Orca) read a web page in **browse mode**: they take keys for
+themselves before the page sees them. Single letters jump around the page (H headings, B buttons, F form fields,
+E text fields, K links, and more), 1-6 jump to headings of that level, and the arrow keys, Home and End move their
+reading cursor. The page never gets those keys, so it can't tell, and a game can't override it. In **focus mode**
+every key reaches the page: they switch to it by themselves in a text field and in anything with
+`role="application"`, and the learner can switch with NVDA+Space (Insert+Z in JAWS). VoiceOver on a Mac leaves keys
+alone unless Quick Nav is on.
+
+- **Typing**: take it in a real text field (LIT has an invisible `<input>` with a label, focused while practising).
+  Screen readers switch to focus mode in it, and every letter arrives. Don't give it `role="application"`.
+- **Keys on letters and digits outside a text field** (a piano, a board, a map): give the area that takes them
+  `role="application"` and a label (`aria-label`), and keep the keyboard on it while it's in use. It's one of the
+  few places that role is right: in it, keys reach the game.
+- **Elsewhere, avoid single-letter keys** (menus, results): Tab, Enter, Space, Escape and the arrows are what
+  screen reader users reach for there. The starter menu's number keys work in focus mode only, and in browse mode
+  1-6 jump to headings: the menu's cards have level-2 headings, so 2 moves between the cards, which is what a
+  screen reader user expects anyway. Mark keys (`"mark_keys"`) are off by default for the same reason.
+- **The prompt: `EduGame.prompt(el, {controls, urgent})`** for every new question or thing to do:
+
+  ```js
+  EduGame.say(right ? t("right") : t("wrong"));                   // the answer to the last one
+  showQuestion(next);
+  EduGame.prompt(document.getElementById("question"), { controls: board, urgent: timed });
+  ```
+
+  - It reads the prompt's text out (or `text`, for a question only screen readers need, like SINGE's flags), right
+    after a line `EduGame.say` is still about to read, in one breath ("Right. Find Ghana"): two lines said one after
+    another can be read out of order or cut each other short.
+  - `urgent: true`, for a timed game: it's read at once, cutting off whatever is being read, and polite lines still
+    waiting are dropped, so the question never waits behind them. Without it, the prompt waits for the reader to
+    finish.
+  - `controls`: the element (or elements) the keys go to (the text field, the board, the piano). The prompt becomes
+    their description (`aria-describedby`), so a screen reader's "where am I" key (NVDA+Tab, Insert+Tab in JAWS)
+    reads it again whenever the learner wants. Learners who use screen readers know that key, so a game needs no
+    "read again" key of its own.
+  - Don't move the keyboard to the prompt to have it read: the keys would stop going to the text field or the board.
+- Say every right or wrong answer with `EduGame.say`, once: not also with `role="status"` or `aria-live` on the
+  element that shows it, or it's read twice.
 - Say what the keyboard highlight is on, but **never give the answer away**: a place not found yet is "a place you
   haven't found yet", not its name.
 - A question shown only as a picture (a flag) needs the same question in text for screen readers.
