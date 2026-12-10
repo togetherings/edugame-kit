@@ -161,7 +161,7 @@ def front_page(project, repo=None, counter="", packages=None):
 %(langs)s
 <p class="note">%(kind)s Nothing is sent to a teacher from this page.</p>
 %(get)s
-<footer>Made with <a href="https://github.com/togetherings/edugame-kit">EduGame Kit</a>.%(counted)s</footer>
+<footer>Made with <a href="https://github.com/togetherings/edugame-kit">Edugame Kit</a>.%(counted)s</footer>
 </main>
 </body>
 </html>
@@ -177,7 +177,7 @@ def _site_game(project, folder, counter):
     """One playable copy of the game, for the web only."""
     build.build_folder(project, folder)
     # The platform files would just confuse visitors.
-    for extra in ("imsmanifest.xml", "rachel-index.php", "kolibri-game.json"):
+    for extra in ("imsmanifest.xml", "rachel-index.php", "edugame-hub.json"):
         path = os.path.join(folder, extra)
         if os.path.exists(path):
             os.remove(path)
@@ -235,7 +235,7 @@ def _build_pages(project, target, code, counter, repo):
 
 # ------------------------------------------------------------------ a site with a menu
 
-PLATFORM_FILES = ("imsmanifest.xml", "rachel-index.php", "kolibri-game.json")
+PLATFORM_FILES = ("imsmanifest.xml", "rachel-index.php", "edugame-hub.json")
 
 
 def address(code):
@@ -469,7 +469,7 @@ def standalone_entries(project, languages=None, repo=None):
   document.write(page);
 })();
 """
-    out.append(("site/pages.js", ("/* Made by EduGame Kit: every page of the standalone copy. */\nwindow.EDUGAME_SITE = %s;\n"
+    out.append(("site/pages.js", ("/* Made by Edugame Kit: every page of the standalone copy. */\nwindow.EDUGAME_SITE = %s;\n"
                                   % json.dumps(data, ensure_ascii=False)).encode("utf-8")))
     out.append(("site/router.js", router.encode("utf-8")))
     index = """<!doctype html>

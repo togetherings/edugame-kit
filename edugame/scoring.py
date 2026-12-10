@@ -8,7 +8,7 @@ The short form is for games with one score::
       "order": "asc",          lower is better ("desc": higher is better)
       "tiebreak": "seconds",   a faster round wins a tie ("none": no time at all)
       "counts": "first",       which round counts: first, best, latest or total
-      "min": 1, "max": 1000,   impossible scores are refused (Kolibri Games)
+      "min": 1, "max": 1000,   impossible scores are refused (Edugame Hub)
       "grade": {"full": 1, "zero": 20}   learning systems' gradebooks (not Kolibri)
     }
 
@@ -33,12 +33,12 @@ and levels with a scoreboard each (and one for the whole game)::
 translated); if a language doesn't have the key, the text itself is used.
 
 Each field's ``source`` is "game" (the game reports it), "time" (the helper or
-Kolibri Games times the round) or "plays" (how many rounds were finished).
+Edugame Hub times the round) or "plays" (how many rounds were finished).
 ``total`` says how values add up when every round counts ("counts": "total")
 and on the total scoreboard: sum, average, min, max, best or latest.
 
 ``full()`` turns either form into the full form. ``kolibri()`` turns that into
-the Kolibri Games plugin's ``scoring`` (see its docs/SCORING.md): the same
+the Edugame Hub's ``scoring`` (see its docs/SCORING.md): the same
 thing, with the words in the default language, and no ``saved_data``, because
 the helper saves each board the kit's way: a list of the fields' values, in
 ``fields`` order.
@@ -185,7 +185,7 @@ def full(scoring, problems=None):
 
 
 def kolibri(spec, words):
-    """The Kolibri Games plugin's scoring section. ``words(key, default)`` gives text in the default language."""
+    """The Edugame Hub's scoring section. ``words(key, default)`` gives text in the default language."""
     fields = []
     for f in spec["fields"]:
         out = {"key": f["key"], "label": words(f["label"], _default_label(f)), "source": f["source"], "total": f["total"]}

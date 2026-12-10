@@ -133,7 +133,7 @@ def test_standalone_copy_is_one_page_with_every_page_at_an_address(tmp_path):
     for name in ("index.html", "README.txt", "edugame.js", "site/pages.js", "site/router.js", "js/menu.js",
                  "lessons/01/en.json.js", "lessons/02/fr.json.js"):
         assert name in names, name
-    assert "menu.html" not in names and "edugame-config.js" not in names and "kolibri-game.json" not in names
+    assert "menu.html" not in names and "edugame-config.js" not in names and "edugame-hub.json" not in names
     data = json.loads(re.search(r"window\.EDUGAME_SITE = (.*);\s*$", z.read("site/pages.js").decode("utf-8"), re.S).group(1))
     assert sorted(data["configs"]) == ["en", "en/lesson-01", "fr", "fr/lesson-01", "fr/lesson-02"]
     assert '<script src="{config}">' in data["menu"] and "js/menu.js" in data["menu"]

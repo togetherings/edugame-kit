@@ -1,5 +1,9 @@
 # Notes for working on this repository
 
+- This is **Edugame Kit**; the games page with scoreboards is **Edugame Hub** (was Kolibri Games until hub 0.3.0 /
+  kit 0.6.0). Write "Edugame" in all text; the helper's JavaScript object stays `EduGame`. The hub's names that games
+  meet: `__edugame_hub__/sdk.js`, `window.EdugameHub`, platform `"edugame-hub"`, `edugame-hub.json`.
+
 - `edugame/` is the kit: `runtime/edugame.js` (the save helper every game loads), `runtime/test.html`
   (the test page), `project.py` (reads edugame.json and lang/), `platforms.py` (each platform's
   files), `build.py`, `cli.py` (the `edugame` command), `templates/` (`edugame new`).
@@ -7,14 +11,14 @@
   JavaScript with Promises, for old phones: no build step, no libraries.
 - Scoring is in `scoring.py` (edugame.json's `scoring`: short form, or fields + rank_by + counts +
   boards + grade). The helper saves each board as a list of the fields' values in `fields` order
-  ({"_v": 1, "_save": ..., "main": [...]}), which Kolibri Games reads (its `scoring.py`, `ranking.py`,
-  `channel.py`). Change both together. `Project.kolibri_manifest` must pass the plugin's
-  `manifest.validate` (a test checks, when kolibri-games is installed).
+  ({"_v": 1, "_save": ..., "main": [...]}), which Edugame Hub reads (its `scoring.py`, `ranking.py`,
+  `channel.py`). Change both together. `Project.hub_manifest` must pass the plugin's
+  `manifest.validate` (a test checks, when edugame-hub is installed).
 - Never send a score to Kolibri itself (it reads SCORM score.raw as how much is done). In Kolibri
   the helper only sets status `incomplete`, then `passed` (never `completed`).
 - The kit must be able to score every existing game (LIT, SINGE, Sparkle: `EXISTING` in
   tests/test_project.py). BoBo Na Mi will be a Saved Game.
-- Only Saved and Scored Games are made with the kit. Server Games belong to the plugin.
+- Only Saved and Scored Games are made with the kit. Server Games belong to Edugame Hub (togetherings/edugame-hub).
 - Examples (`examples/`) and templates must stay fully translated (a test checks).
 - Agreed names (keys, languages, games: one name per language) are `KIT_NAMES` in `edugame.js`, plain JSON between
   `/* <names> */` markers that `project.kit_names()` reads; games add theirs in `_names`.
@@ -23,8 +27,8 @@
   header and the Options panel; games don't add their own title or settings page.
 - The template repository (togetherings/edugame-template) is generated from `edugame/templates/` by
   `tools/make_template_repo.py` and pushed by the `Template repository` workflow: change the starter here, not there.
-- Tests: `python -m pytest`; `python -m tests.e2e_browser` (Playwright; plays on the Kolibri Games
-  games page too when kolibri-games is installed).
+- Tests: `python -m pytest`; `python -m tests.e2e_browser` (Playwright; plays on the Edugame Hub
+  games page too when edugame-hub is installed).
 - Games call the kit's `.github/workflows/game.yml` and `game-pages.yml` at a release (`@vX.Y.Z`), and
   Dependabot moves them on (docs/UPDATING.md). Those workflows' `KIT_REF` and the starter's `@v...` must
   equal `v` + `__version__` (a test checks): change all of them with `python tools/bump_version.py X.Y.Z`.

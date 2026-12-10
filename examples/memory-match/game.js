@@ -1,5 +1,5 @@
 /* Memory Match: find every pair in as few moves as you can. The score is the
- * number of moves. On the Kolibri Games games page each move is also reported
+ * number of moves. On the Edugame Hub games page each move is also reported
  * with EduGame.move(), so coaches can review how a game went. */
 (function () {
   "use strict";

@@ -1,7 +1,7 @@
 /* A Scored Game with levels: sums to 10, to 20 and to 100. Each level is a scoreboard of its own
    (its id is the board), and a total board counts the levels passed. A round is ten sums; EduGame
    times it between start() and finish(), keeps the learner's best on that level (most right, then
-   fastest), and reports it to the platform (Kolibri Games scoreboards, a learning system's gradebook).
+   fastest), and reports it to the platform (Edugame Hub scoreboards, a learning system's gradebook).
 
    Three screens most Scored Games need: the levels (best result, a tick once passed, "Next" on the first
    not passed yet), a round, and the result (Next level after a pass, Play again, Levels).

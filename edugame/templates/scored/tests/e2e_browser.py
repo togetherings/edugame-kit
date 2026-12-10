@@ -1,10 +1,10 @@
 """
-The game's browser test: plays it in Chromium on EduGame Kit's test page, which pretends to be a learning
+The game's browser test: plays it in Chromium on Edugame Kit's test page, which pretends to be a learning
 system (Kolibri). The Build workflow runs it (game.yml's "browser-tests" input):
 
     python -m tests.e2e_browser [--screenshots DIR]
 
-Needs EduGame Kit and Playwright: pip install playwright && python -m playwright install chromium.
+Needs Edugame Kit and Playwright: pip install playwright && python -m playwright install chromium.
 It checks every language opens and fits a phone, plays tests/kolibri_play.py (the steps a real Kolibri
 plays later), and fails on any error or warning in the browser. Add the game's own checks in main().
 """

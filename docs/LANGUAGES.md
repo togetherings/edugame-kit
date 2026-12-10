@@ -176,7 +176,7 @@ The helper picks the first of these that the game has:
    them where the platform keeps saves with the learner (Kolibri, learning systems, the Kolibri
    Games games page).
 2. `?lang=fr` in the game's address.
-3. **The platform's language:** Kolibri's language on the Kolibri Games games page, Sugarizer's,
+3. **The platform's language:** Kolibri's language on the Edugame Hub games page, Sugarizer's,
    or `cmi.student_preference.language` from a learning system.
 4. The browser's languages.
 5. The game's default language.
@@ -188,7 +188,7 @@ ways (`margin-inline-start` rather than `margin-left`).
 ## Options
 
 The helper puts a header at the top of the page: the game's title, and an **Options** button beside
-it. On the Kolibri Games games page, which shows the title already, the header has only the button.
+it. On the Edugame Hub games page, which shows the title already, the header has only the button.
 Don't put the title in your page as well.
 
 The button opens a panel over the game, with:
@@ -292,7 +292,7 @@ or per set of maps), so schools can choose what to put on their devices:
 - `config` reaches the game as `EduGame.config.package.config`. `EduGame.config.package.id` says
   which package is playing.
 
-Every package is the same game, with the same `id`, so the Kolibri Games plugin puts their scores
+Every package is the same game, with the same `id`, so Edugame Hub puts their scores
 together.
 
 **Separate languages.** A language that has packages of its own, never offered for the others (LIT's

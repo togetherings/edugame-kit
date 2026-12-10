@@ -168,7 +168,7 @@ def rows(project, code):
                 if key in english:
                     continue
                 if not kit_has or key in own:
-                    out.append([rel, key, text, own.get(key, ""), "", "EduGame Kit's own word (the header, Options, "
+                    out.append([rel, key, text, own.get(key, ""), "", "Edugame Kit's own word (the header, Options, "
                                 "About and other panels)."])
     return out
 
@@ -197,7 +197,7 @@ def name_rows(english, own, rel, code):
             if not kit_has or term in mine:
                 seen.add(term)
                 out.append([rel, "_names [%s]" % term, term, mine.get(term, ""), "",
-                            NAME_NOTE % group + " EduGame Kit's own name."])
+                            NAME_NOTE % group + " Edugame Kit's own name."])
     return out
 
 

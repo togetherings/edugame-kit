@@ -33,7 +33,7 @@ way to save.
 - Whether `edugame-lti` is its own project or part of the kit.
 - How the server is installed on Internet-in-a-Box and other offline servers, and how the
   learning system reaches it.
-- Whether scoreboards are shown inside the game, like on the Kolibri Games games page.
+- Whether scoreboards are shown inside the game, like on the Edugame Hub games page.
 
 ## Order of work
 

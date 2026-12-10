@@ -1,5 +1,5 @@
 # Checks the game, builds its zips and plays it in a real Kolibri, on every pull request and every
-# change to main. Made by "edugame new --github". The steps are EduGame Kit's (its game.yml workflow),
+# change to main. Made by "edugame new --github". The steps are Edugame Kit's (its game.yml workflow),
 # at the kit release named after "@": Dependabot (.github/dependabot.yml) opens a pull request
 # here when a new kit release comes out, and these checks run on it.
 #
@@ -31,10 +31,10 @@ permissions:
 jobs:
   kit:
     name: Kit
-    uses: togetherings/edugame-kit/.github/workflows/game.yml@v0.5.2
+    uses: togetherings/edugame-kit/.github/workflows/game.yml@v0.6.0
     with:
       browser-tests: python -m tests.e2e_browser --screenshots screenshots   # the game's browser test (Playwright)
-      games-page: true                     # also play it on the Kolibri Games games page
+      games-page: true                     # also play it on the Edugame Hub games page
     #   tests: node tests/run-tests.js     # the game's own tests, if it has any
     #   each-language: true                # also one zip per language (for games in several languages)
     #   release-bundles: true              # games with packages: a release gets a zip of zips per language

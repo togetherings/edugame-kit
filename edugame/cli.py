@@ -81,7 +81,7 @@ def cmd_new(args):
 SETUP_STEPS = (
     "Settings > Pages > Source: GitHub Actions (the game's web page)",
     "Settings > General > Pull Requests: tick Automatically delete head branches",
-    "Settings > Rules > Rulesets > New ruleset > Import a ruleset: protect-main.json from EduGame Kit's docs/rulesets",
+    "Settings > Rules > Rulesets > New ruleset > Import a ruleset: protect-main.json from Edugame Kit's docs/rulesets",
 )
 
 
@@ -467,7 +467,7 @@ def cmd_preview(args):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="edugame", description="Make games that save everywhere: Kolibri, Moodle, RACHEL, Sugarizer and Kiwix.")
-    parser.add_argument("--version", action="version", version="EduGame Kit %s" % __version__)
+    parser.add_argument("--version", action="version", version="Edugame Kit %s" % __version__)
     sub = parser.add_subparsers(dest="command", required=True)
 
     p = sub.add_parser("new", help="start a game from a template")
@@ -543,8 +543,8 @@ def main(argv=None):
     p.add_argument("--part", help='play one part of the packages, like 2/3 (for parallel jobs)')
     p.set_defaults(func=cmd_kolibri_test)
 
-    p = sub.add_parser("games-page-test", help="play the game on the Kolibri Games games page, with the same play "
-                                               "steps (needs kolibri-games and playwright)")
+    p = sub.add_parser("games-page-test", help="play the game on the Edugame Hub games page, with the same play "
+                                               "steps (needs edugame-hub and playwright)")
     p.add_argument("folder")
     p.add_argument("--play", help="the game's play steps (default: tests/kolibri_play.py in the folder)")
     p.add_argument("--package", help="the package to play (default: the first, for a game with packages)")

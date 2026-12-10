@@ -23,7 +23,7 @@ def test_the_universal_zip_has_every_platforms_files(tmp_path):
     path = build.build_zip(p, str(tmp_path))
     assert os.path.basename(path) == "number-hunt-1.0.0.zip"
     names = build.zip_names(path)
-    for name in ("index.html", "game.js", "edugame.js", "edugame-config.js", "kolibri-game.json", "imsmanifest.xml", "rachel-index.php"):
+    for name in ("index.html", "game.js", "edugame.js", "edugame-config.js", "edugame-hub.json", "imsmanifest.xml", "rachel-index.php"):
         assert name in names, name
     assert not any(n.startswith("lang/") or n == "edugame.json" or "/" in n and n.endswith("/") for n in names)
     cfg = config_of(build.read_zip(path, "edugame-config.js").decode())
@@ -103,14 +103,14 @@ def test_zim_for_kiwix(tmp_path):
     while main.is_redirect:
         main = main.get_redirect_entry()
     assert main.path == "index.html"
-    assert bytes(zim.get_entry_by_path("edugame.js").get_item().content).startswith(b"/* EduGame")
+    assert bytes(zim.get_entry_by_path("edugame.js").get_item().content).startswith(b"/* Edugame")
     assert bytes(zim.get_metadata("Language")).decode() == "eng,fra"
     assert not zim.has_entry_by_path("imsmanifest.xml")
 
 
-def test_kolibri_games_installs_the_zip(tmp_path):
-    pack = pytest.importorskip("kolibri_games.pack")
-    from kolibri_games.sources import ZipSource
+def test_edugame_hub_installs_the_zip(tmp_path):
+    pack = pytest.importorskip("edugame_hub.pack")
+    from edugame_hub.sources import ZipSource
 
     for folder in GAMES:
         path = build.build_zip(projects.load(folder), str(tmp_path))
@@ -118,11 +118,11 @@ def test_kolibri_games_installs_the_zip(tmp_path):
         assert found == [], (folder, found)
 
 
-def test_kolibri_games_reads_scores_the_helper_saves():
-    channel = pytest.importorskip("kolibri_games.channel")
-    from kolibri_games import manifest as mf
+def test_edugame_hub_reads_scores_the_helper_saves():
+    channel = pytest.importorskip("edugame_hub.channel")
+    from edugame_hub import manifest as mf
 
-    m = mf.validate(number_hunt().kolibri_manifest())
+    m = mf.validate(number_hunt().hub_manifest())
     # What edugame.js puts in cmi.suspend_data after two rounds: the fields' values, in order.
     saved = {"SCORM": {"cmi": {"suspend_data": json.dumps({"_v": 1, "_save": None, "main": [7, 21.4, 2]})}}}
     assert channel.read_boards(m.channel_spec, saved) == {"main": {"score": 7, "time": 21.4, "plays": 2}}

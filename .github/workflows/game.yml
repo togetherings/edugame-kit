@@ -1,4 +1,4 @@
-# The Build workflow of every game made with EduGame Kit, kept here so games get its fixes by
+# The Build workflow of every game made with Edugame Kit, kept here so games get its fixes by
 # changing one line. A game's own .github/workflows/build.yml calls it:
 #
 #   jobs:
@@ -25,9 +25,9 @@
 #     packages' own files (a map, a lesson), only those are played. "kolibri-jobs" splits the
 #     packages between several jobs that run at the same time. Screenshots are in the run's
 #     Artifacts (kolibri-screenshots).
-#   * Games page: the same play steps on the Kolibri Games games page (its scoreboards and saves),
+#   * Games page: the same play steps on the Edugame Hub games page (its scoreboards and saves),
 #     with "games-page: true".
-name: EduGame Kit game
+name: Edugame Kit game
 
 on:
   workflow_call:
@@ -69,7 +69,7 @@ on:
         type: boolean
         default: true
       games-page:
-        description: Also play the game (its tests/kolibri_play.py) on the Kolibri Games games page
+        description: Also play the game (its tests/kolibri_play.py) on the Edugame Hub games page
         type: boolean
         default: false
       skip-for:
@@ -84,7 +84,7 @@ on:
 env:
   # This release of the kit. Always v + __version__ in edugame/__init__.py (a test checks), so a
   # game calling game.yml@vX.Y.Z builds with kit X.Y.Z. tools/bump_version.py changes it.
-  KIT_REF: v0.5.2
+  KIT_REF: v0.6.0
   KIT: ${{ inputs.kit }}
 
 jobs:
@@ -128,7 +128,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
-      - name: Install EduGame Kit
+      - name: Install Edugame Kit
         run: pip install "${KIT:-edugame-kit @ git+https://github.com/togetherings/edugame-kit@$KIT_REF}" && edugame --version
       - name: The game's own tests
         if: inputs.tests != ''
@@ -186,7 +186,7 @@ jobs:
             ~/.cache/pip
             ~/.cache/ms-playwright
           key: edugame-browser-${{ runner.os }}-${{ env.KIT_REF }}
-      - name: Install EduGame Kit and a browser
+      - name: Install Edugame Kit and a browser
         run: |
           pip install playwright "${KIT:-edugame-kit @ git+https://github.com/togetherings/edugame-kit@$KIT_REF}"
           python -m playwright install --with-deps chromium
@@ -224,7 +224,7 @@ jobs:
             ~/.cache/pip
             ~/.cache/ms-playwright
           key: edugame-kolibri-${{ runner.os }}-${{ env.KIT_REF }}
-      - name: Install Kolibri, EduGame Kit and a browser
+      - name: Install Kolibri, Edugame Kit and a browser
         run: |
           pip install kolibri playwright "${KIT:-edugame-kit @ git+https://github.com/togetherings/edugame-kit@$KIT_REF}"
           python -m playwright install --with-deps chromium
@@ -245,7 +245,7 @@ jobs:
           path: kolibri-screenshots
           if-no-files-found: ignore
 
-  # The same play steps on the Kolibri Games games page: the plugin's saves and, for a Scored Game,
+  # The same play steps on the Edugame Hub games page: the plugin's saves and, for a Scored Game,
   # its scoreboards.
   games-page:
     name: Games page
@@ -264,9 +264,9 @@ jobs:
             ~/.cache/pip
             ~/.cache/ms-playwright
           key: edugame-games-page-${{ runner.os }}-${{ env.KIT_REF }}
-      - name: Install Kolibri Games, EduGame Kit and a browser
+      - name: Install Edugame Hub, Edugame Kit and a browser
         run: |
-          pip install playwright "kolibri-games @ git+https://github.com/togetherings/kolibri-games@main" \
+          pip install playwright "edugame-hub @ git+https://github.com/togetherings/edugame-hub@main" \
             "${KIT:-edugame-kit @ git+https://github.com/togetherings/edugame-kit@$KIT_REF}"
           python -m playwright install --with-deps chromium
       - name: Play the game on the games page

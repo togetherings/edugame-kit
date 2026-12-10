@@ -22,7 +22,7 @@ Games builds its scoreboards from it, and learning systems get a grade from it.
 | `order` | `"asc"` if a lower score is better (guesses, moves); `"desc"` if higher is better (points). |
 | `tiebreak` | `"seconds"`: a faster round wins a tie (the helper times rounds). `"none"`: the game has no time at all. |
 | `counts` | Which round is the learner's result: see [Which round counts](#which-round-counts). |
-| `min`, `max` | Kolibri Games refuses scores outside these. |
+| `min`, `max` | Edugame Hub refuses scores outside these. |
 | `grade` | For learning systems' gradebooks: the score that gets 100% (`full`) and 0% (`zero`). Leave it out to send no grade. |
 
 The score is named by `score_label` and `score_unit` in `lang/<code>.json`, so it's translated:
@@ -65,7 +65,7 @@ Each field:
 | `key` | Its name, used in `finish()`: lower-case letters, digits or `_`. |
 | `label`, `unit` | A word in `lang/` (so it's translated), or the text itself. A `unit` of `%` shows as `97%`. |
 | `order` | `"asc"` (lower is better) or `"desc"` (higher is better). Fields in `rank_by` need one. |
-| `source` | `"game"` (the game reports it in `finish()`; the default), `"time"` (the helper times the round; Kolibri Games measures it itself) or `"plays"` (how many rounds the learner has finished). |
+| `source` | `"game"` (the game reports it in `finish()`; the default), `"time"` (the helper times the round; Edugame Hub measures it itself) or `"plays"` (how many rounds the learner has finished). |
 | `total` | How values add up when every round counts (`counts: "total"`) and on a total scoreboard: `"sum"` (the default), `"average"`, `"min"`, `"max"`, `"best"` or `"latest"`. |
 | `min`, `max`, `decimals` | Impossible values are refused; decimals to show. |
 
@@ -81,7 +81,7 @@ reported field in `rank_by`; the others are optional.
 | `"latest"` | their latest round. | Progress checks |
 | `"total"` | every round added up, each field by its `total`. | Points earned day after day |
 
-In Kolibri Games, coaches can change it for their classes.
+In Edugame Hub, coaches can change it for their classes.
 
 ## Not passed
 
@@ -91,7 +91,7 @@ passed round set the SCORM status to `passed`.
 
 ## Levels and lessons
 
-A game with levels (lessons, maps, puzzles) can keep a result for each, and Kolibri Games shows a
+A game with levels (lessons, maps, puzzles) can keep a result for each, and Edugame Hub shows a
 scoreboard for each, and one for the whole game:
 
 ```json
@@ -147,14 +147,14 @@ holding a list of the fields' values, in `fields` order:
 { "_v": 1, "_save": { "unlocked": 3 }, "en-01": [95, 15, 3], "en-02": [97, 41, 1] }
 ```
 
-A game without levels uses `main`. This is how Kolibri Games reads scores in channels. Keep the
+A game without levels uses `main`. This is how Edugame Hub reads scores in channels. Keep the
 order of `fields` once learners have played; add new fields at the end.
 
 ## Grades and Kolibri
 
 **Kolibri itself gets no score.** Kolibri reads a SCORM score as how much of a resource is done,
 so a resource would only count as done at 100. In Kolibri, the helper only sets the status:
-`incomplete`, then `passed`. Its scoreboards come from Kolibri Games instead.
+`incomplete`, then `passed`. Its scoreboards come from Edugame Hub instead.
 
 **Other learning systems** (Moodle and the rest) get a 0-100 grade in `cmi.core.score.raw` when
 `scoring.grade` says how: `field` (the first ranked field if left out), the value for 100%

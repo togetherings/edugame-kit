@@ -41,12 +41,12 @@ The start page must load the two files the build makes, before your own script:
 <script src="game.js"></script>
 ```
 
-Don't add `edugame.js`, `edugame-config.js`, `kolibri-game.json`, `imsmanifest.xml` or
+Don't add `edugame.js`, `edugame-config.js`, `edugame-hub.json`, `imsmanifest.xml` or
 `rachel-index.php` yourself: the build writes them.
 
 ## The rules your game runs under
 
-- **Everything is inside the game.** Kolibri and Kolibri Games block loading files from other
+- **Everything is inside the game.** Kolibri and Edugame Hub block loading files from other
   servers, and the game must work offline. Bundle your libraries, fonts and pictures.
 - **Relative paths only:** `game.js` or `img/cat.png`, never `/game.js`.
 - **Save with the helper,** not `localStorage` or cookies directly. See [HELPER.md](HELPER.md).
@@ -103,9 +103,9 @@ acronyms (LIT, Kolibri) are fine, and a game lists its own names in `_names` ([L
 | `version` | yes | Like `1.0.0`. |
 | `languages` | no | The languages the game is translated into, the default first. Default `["en"]`. Each needs `lang/<code>.json`. |
 | `entry` | no | The start page. Default `index.html`. |
-| `icon`, `color` | no | An icon file (SVG works everywhere) and an accent colour, used by Kolibri Games, RACHEL, Sugarizer and Kiwix. |
+| `icon`, `color` | no | An icon file (SVG works everywhere) and an accent colour, used by Edugame Hub, RACHEL, Sugarizer and Kiwix. |
 | `scoring` | Scored Games | What the scores are and how they compare: see [SCORING.md](SCORING.md). |
-| `settings` | no | Options coaches can change on the Kolibri Games games page (the format is in Kolibri Games' [GAME_FORMAT.md](https://github.com/togetherings/kolibri-games/blob/main/docs/GAME_FORMAT.md)). Everywhere else, the game gets the `default` values. |
+| `settings` | no | Options coaches can change on the Edugame Hub games page (the format is in Edugame Hub' [GAME_FORMAT.md](https://github.com/togetherings/edugame-hub/blob/main/docs/GAME_FORMAT.md)). Everywhere else, the game gets the `default` values. |
 | `options` | no | The Options button: `{"theme": "auto", "header": true}`. See [LANGUAGES.md](LANGUAGES.md). |
 | `exclude` | no | Files in the folder that aren't part of the game, like `["tools/*", "docs/*", "*.md"]`. |
 | `content` | no | Folders of content JSON, loaded when needed: `["lessons", "maps"]`. |
@@ -158,8 +158,8 @@ edugame pages my-game -o site # a GitHub Pages site (see platforms/GITHUB_PAGES.
 - **As a website:** like RACHEL or Kiwix; saves stay in the browser.
 
 You can also switch the language, reload the game to check it carries on where it left off, and
-delete the save to start again. To try a game on the Kolibri Games games page, build it, unzip it
-into a folder and run `kolibri-games-preview <that folder's parent>` (from kolibri-games), or let
+delete the save to start again. To try a game on the Edugame Hub games page, build it, unzip it
+into a folder and run `edugame-hub-preview <that folder's parent>` (from edugame-hub), or let
 `edugame games-page-test my-game` play it there (see [KOLIBRI.md](platforms/KOLIBRI.md)).
 
 ### Browser tests

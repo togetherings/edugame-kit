@@ -2,7 +2,7 @@
 Building a game folder into files for each platform.
 
 * build_zip: the universal zip. The same file works as a Kolibri HTML5 app
-  (channels and the Kolibri Games games page), a SCORM 1.2 package (Moodle and
+  (channels and the Edugame Hub games page), a SCORM 1.2 package (Moodle and
   other learning systems) and, unzipped, a RACHEL module or a website.
 * build_sugarizer: a zip holding <Name>.activity/, for Sugarizer.
 * build_zim: a ZIM file for Kiwix (needs the libzim package).
@@ -35,7 +35,7 @@ def helper_js():
 def config_js(project, **extra):
     cfg = project.config()
     cfg.update(extra)
-    return ("/* Made by EduGame Kit %s from edugame.json and lang/. Don't edit: run edugame build. */\n"
+    return ("/* Made by Edugame Kit %s from edugame.json and lang/. Don't edit: run edugame build. */\n"
             "window.EDUGAME_CONFIG = %s;\n" % (__version__, json.dumps(cfg, ensure_ascii=False, sort_keys=True)))
 
 
@@ -45,7 +45,7 @@ def generated(project, **extra):
     out = {
         "edugame.js": helper_js(),
         "edugame-config.js": config_js(project, **extra),
-        "kolibri-game.json": json.dumps(project.kolibri_manifest(), indent=2, ensure_ascii=False) + "\n",
+        "edugame-hub.json": json.dumps(project.hub_manifest(), indent=2, ensure_ascii=False) + "\n",
         "rachel-index.php": platforms.rachel_index(project),
     }
     listed = sorted(set(files) | set(out) | {"imsmanifest.xml"})
@@ -78,7 +78,7 @@ def content_script(rel, data):
         value = json.loads(data.decode("utf-8"))
     except ValueError as e:
         raise ValueError("%s isn't valid JSON: %s" % (rel, e))
-    return ("/* Made by EduGame Kit from %s. Edit that file, not this one. */\n"
+    return ("/* Made by Edugame Kit from %s. Edit that file, not this one. */\n"
             "EduGame._content(%s, %s);\n" % (rel, json.dumps(rel), json.dumps(value, ensure_ascii=False, separators=(",", ":"))))
 
 
@@ -202,7 +202,7 @@ def build_zim(project, out_dir):
     with Creator(path).config_indexing(False, platforms.zim_languages(project).split(",")[0]) as creator:
         creator.set_mainpath(project.entry)
         for name, data in entries(project):
-            if name in ("imsmanifest.xml", "rachel-index.php", "kolibri-game.json"):
+            if name in ("imsmanifest.xml", "rachel-index.php", "edugame-hub.json"):
                 continue
             creator.add_item(Entry(name, data, project.title if name == project.entry else ""))
         meta = {

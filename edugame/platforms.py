@@ -1,7 +1,7 @@
 """
 The extra files each platform needs, made from a Project. Standard library only.
 
-* Kolibri (games page and channels): kolibri-game.json (Project.kolibri_manifest)
+* Kolibri (games page and channels): edugame-hub.json (Project.hub_manifest)
 * Moodle and other learning systems: imsmanifest.xml, a SCORM 1.2 package
 * RACHEL: rachel-index.php, the module's entry on the RACHEL home page
 * Sugarizer: activity/activity.info, in an <Name>.activity folder
@@ -18,7 +18,7 @@ def scorm_manifest(project, files):
     ident = re.sub(r"[^A-Za-z0-9_.-]", "_", project.id)
     file_lines = "\n".join('      <file href=%s/>' % quoteattr(name) for name in files)
     return """<?xml version="1.0" encoding="UTF-8"?>
-<!-- Made by EduGame Kit. A SCORM 1.2 package: the game saves with cmi.suspend_data. -->
+<!-- Made by Edugame Kit. A SCORM 1.2 package: the game saves with cmi.suspend_data. -->
 <manifest identifier=%(id)s version=%(version)s
     xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2"
     xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2"
@@ -57,7 +57,7 @@ def rachel_index(project):
     if project.icon:
         icon = '<a href="<?php echo $dir ?>/%s"><img src="<?php echo $dir ?>/%s" alt=""></a>\n' % (
             escape(project.entry), escape(project.icon))
-    return """<!-- Made by EduGame Kit. Saves are kept in each browser. -->
+    return """<!-- Made by Edugame Kit. Saves are kept in each browser. -->
 <div class="indexmodule">
 %s<h2><a href="<?php echo $dir ?>/%s">%s</a></h2>
 <p>%s</p>

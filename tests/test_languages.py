@@ -133,7 +133,7 @@ def test_packages_make_several_zips_from_one_folder(tmp_path):
     with zipfile.ZipFile(os.path.join(out, made[0])) as z:
         names = z.namelist()
         cfg = z.read("edugame-config.js").decode("utf-8")
-        manifest = json.loads(z.read("kolibri-game.json"))
+        manifest = json.loads(z.read("edugame-hub.json"))
     assert "lessons/01/en.json.js" in names and not any(n.startswith("lessons/02") for n in names)
     assert '"lesson-01"' in cfg
     assert manifest["title"] == "Lesson one"

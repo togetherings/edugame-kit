@@ -1,5 +1,5 @@
 /* Number Hunt: the game picks a secret number and answers each guess. The
- * score is the number of guesses. On the Kolibri Games games page every guess
+ * score is the number of guesses. On the Edugame Hub games page every guess
  * is also reported with EduGame.move(), so coaches can see how a game went. */
 (function () {
   "use strict";
