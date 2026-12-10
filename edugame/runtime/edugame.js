@@ -1928,9 +1928,11 @@
     }
     return false;
   }
-  // Two parts in use with the same key (or one part with it in two rows in use, or a part with the kit's ? or /):
-  // the second never runs. Checked when a part is added and at each key press (a part's "when" changes), and said
-  // once in the console as a warning, which edugame.testing's browser tests fail on. EduGame.keyConflicts() lists them.
+  // A key the kit runs (a row with run, or the kit's own ? and /) that another row in use also has, in another part
+  // or the same one: only the first runs, and a row the game handles itself blocks a later one the kit would run.
+  // (Rows without run on both sides are the game's to route, like SINGE's arrows on its menu and its map, by where
+  // the keyboard is.) Checked when a part is added and at each key press (a part's "when" changes), and said once in
+  // the console as a warning, which edugame.testing's browser tests fail on. EduGame.keyConflicts() lists them.
   var conflicts = [], conflictSeen = {};
   function keyId(k) {
     if (/^(Digit|Numpad)[0-9]$/.test(k)) return k.slice(-1);
@@ -1938,24 +1940,26 @@
   }
   function checkKeys() {
     var owners = {};
-    function own(k, who) { (owners[k] = owners[k] || []).push(who); }
-    own("?", "kit"); own("/", "kit");
+    function own(k, who, runs) { (owners[k] = owners[k] || []).push({ who: who, runs: runs }); }
+    own("?", "kit", true); own("/", "kit", true);
     keyParts.filter(partOn).forEach(function (p, i) {
       var who = p.id || "part " + (i + 1);
       (p.keys || []).forEach(function (r) {
         if (r.help || !rowOn(r)) return;
         var mine = {};
         (r.keys || []).forEach(function (k) { mine[keyId(k)] = true; });
-        for (var k in mine) { if (mine.hasOwnProperty(k)) own(k, who); }
+        for (var k in mine) { if (mine.hasOwnProperty(k)) own(k, who, !!r.run); }
       });
     });
     for (var k in owners) {
-      if (!owners.hasOwnProperty(k) || owners[k].length < 2) continue;
-      var line = 'EduGame keys: "' + k + '" is in ' + (owners[k][0] === owners[k][1] && owners[k].length === 2
-        ? "two rows of \"" + owners[k][0] + "\"" : "\"" + owners[k].join("\" and \"") + "\"") + ": only the first runs.";
+      var o = owners.hasOwnProperty(k) ? owners[k] : [];
+      if (o.length < 2 || !o.some(function (x) { return x.runs; })) continue;
+      var names = o.map(function (x) { return x.who; });
+      var line = 'EduGame keys: "' + k + '" is in ' + (names.length === 2 && names[0] === names[1]
+        ? 'two rows of "' + names[0] + '"' : '"' + names.join('" and "') + '"') + ": only the first runs.";
       if (conflictSeen[line]) continue;
       conflictSeen[line] = true;
-      conflicts.push({ key: k, parts: owners[k].slice() });
+      conflicts.push({ key: k, parts: names });
       if (window.console && console.warn) console.warn(line);
     }
   }

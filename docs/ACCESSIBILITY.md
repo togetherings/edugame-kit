@@ -76,13 +76,18 @@ EduGame.addKeys({ id: "board", title: "keys.on_board", when: function () { retur
   with `hint: false`). It can be a function giving the word key, or nothing when no hint is wanted at that moment. `EduGame.showKeyHint(word)` shows a line whenever you like.
 - `EduGame.openKeys()` opens the list from your own button (when `options.header` is false there's no header).
 - `label` can also be a function giving the text itself, for a label made from what's on the page ("1–7").
-- **A key in two places at once** (two parts in use, two rows in use of one part, or a part and the kit's own `?`
-  and `/`): only the first one runs. The kit checks when a part is added and at every key press, and writes a
-  warning in the browser's console, once for each clash: `EduGame keys: "1" is in "eg-menu" and "levels": only the
-  first runs.` `testing.watch` fails a browser test on it (and `check_keys_list` too), so a clash shows in the
-  pull request's checks. `EduGame.keyConflicts()` lists them. It only sees keys described with `addKeys`, so
-  describe every key there, even those your own code handles (rows without `run`). Parts with a `when` that is
-  never true at the same moment don't clash.
+- **A key in two places at once**, where the kit runs one of them (a row with `run`, or the kit's own `?` and `/`):
+  only the first runs, and a row your code handles itself, listed earlier, stops the kit running a later one. The
+  kit checks when a part is added and at every key press, and writes a warning in the browser's console, once for
+  each clash: `EduGame keys: "1" is in "eg-menu" and "levels": only the first runs.` `testing.watch` fails a
+  browser test on it (and `check_keys_list` too), so a clash shows in the pull request's checks.
+  `EduGame.keyConflicts()` lists them.
+  - Rows without `run` on both sides aren't a clash to the kit: your code decides, often by where the keyboard is
+    (SINGE's menu list and its map both use the arrows).
+  - It only sees keys described with `addKeys`, so describe every key there. Parts with a `when` that is never true
+    at the same moment don't clash.
+  - The starter menu's number and mark keys are rows with `run` (part `eg-menu`), so a game key on top of them is
+    caught.
 
 ### Colour starting points
 The kit's styles give every page these, to use or to change:

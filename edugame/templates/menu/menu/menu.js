@@ -200,12 +200,8 @@
     }
     return null;
   }
-  document.addEventListener("keydown", function (e) {
-    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) { return; }
-    for (var n = e.target; n && n.getAttribute; n = n.parentNode) {   // a form field, a dialog, Options: theirs
-      if (/^(INPUT|SELECT|TEXTAREA)$/.test(n.tagName) || n.getAttribute("aria-modal") === "true" ||
-          String(n.className || "").indexOf("eg-overlay") >= 0) { return; }
-    }
+  // 1-9, 0 and marks' keys: run by the kit (EduGame.addKeys, below), which leaves form fields and open panels alone
+  function openByKey(e) {
     var holder = el("egMenuCards");
     if (!holder || holder.getClientRects().length === 0) { return; }
     var digit = /^(Digit|Numpad)([0-9])$/.exec(e.code || "") || (/^[0-9]$/.test(e.key) ? [0, 0, e.key] : null);
@@ -222,8 +218,8 @@
       box = (focused && cardOf(focused, holder)) || holder.querySelector(".eg-menu-card") || holder;
     }
     var item = box.querySelector(selector);
-    if (item) { e.preventDefault(); item.click(); }
-  });
+    if (item) { item.click(); }
+  }
 
   // The menu's keys in the kit's list of keys (⌨, ? and /): only those this menu has, so EduGame.addKeys can warn
   // when a game's own keys would clash with them
@@ -241,9 +237,9 @@
     if (numbers.length) {
       rows.push({ keys: numbers.map(function (d) { return d === 10 ? "0" : String(d); }),
                   label: function () { return last === 1 ? "1" : last === 10 ? "1–9, 0" : "1–" + last; },
-                  does: cardKeys ? "kit.keys_menu_number_card" : "kit.keys_menu_number" });
+                  does: cardKeys ? "kit.keys_menu_number_card" : "kit.keys_menu_number", run: openByKey });
     }
-    if (marks.length) { rows.push({ keys: marks, does: "kit.keys_menu_mark" }); }
+    if (marks.length) { rows.push({ keys: marks, does: "kit.keys_menu_mark", run: openByKey }); }
     EduGame.addKeys({ id: "eg-menu", title: "kit.menu", keys: rows });
   }
 

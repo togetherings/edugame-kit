@@ -7,8 +7,9 @@
 - Nothing, usually. Two fixes found while moving FLAME to 0.5.1, menu settings FLAME needed, and help for keys and
   screen readers. A game whose menu was made by `edugame menu` before 0.5.2 gets the new menu by copying the kit's
   `menu/menu.js` again (`edugame menu` adds a menu only where there's none).
-- A browser test that uses `testing.watch` now fails when two parts of `EduGame.addKeys` use the same key at once:
-  the warning names the key and the parts. Give one of them another key, or a `when` so they're never in use together.
+- A browser test that uses `testing.watch` now fails when two rows of `EduGame.addKeys` in use have the same key and
+  the kit runs one of them: the warning names the key and the parts. Give one of them another key, or a `when` so
+  they're never in use together.
 
 ### New
 
@@ -26,8 +27,9 @@
 - **`"mark_keys": true`** in `pages.menu`: a mark of one letter or sign is a key too ("A" or "a" opens the package
   marked A). Off by default. `edugame check` says when two packages would share one, or a mark is a number key.
 - **The starter menu's keys are in the list of keys** (⌨, `?` and `/`).
-- **Warnings for a key in two places at once:** two parts of `EduGame.addKeys` in use (or a part and the kit's `?`
-  and `/`) with the same key, of which only the first runs. A console warning, which `edugame.testing`'s browser
+- **Warnings for a key in two places at once:** two rows of `EduGame.addKeys` in use (or a row and the kit's `?`
+  and `/`) with the same key, where the kit runs one of them, so only the first runs. Rows without `run` on both
+  sides are the game's to route (SINGE's arrows), so they aren't warned about. A console warning, which `edugame.testing`'s browser
   tests fail on, `EduGame.keyConflicts()`, and `testing.key_conflicts(where)`; `testing.check_keys_list` checks too.
 - **`EduGame.prompt(el, {controls, urgent, text})`** for screen readers: reads a new question out, after a line
   `EduGame.say` is about to read, in one breath ("Right. Find Ghana"); `urgent: true` reads it at once and drops

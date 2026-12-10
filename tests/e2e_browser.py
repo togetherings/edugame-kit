@@ -497,6 +497,10 @@ def check_starter_menu(browser, shots):
         def log_message(self, *a):
             pass
 
+        def end_headers(self):                  # the site is built again below: never the old files from the cache
+            self.send_header("Cache-Control", "no-store")
+            super().end_headers()
+
     server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=os.path.join(work, "root")))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = "http://127.0.0.1:%d/game/" % server.server_address[1]
@@ -628,10 +632,11 @@ def check_starter_menu(browser, shots):
         testing.check_panel(page, lambda: page.click(".eg-keys-button"), ".eg-keys", opener=".eg-keys-button")
         # A key in two parts at once: a warning (which testing.watch fails on), and EduGame.keyConflicts lists it
         assert not testing.key_conflicts(page) and not warnings, warnings
-        page.evaluate("EduGame.addKeys({ id: 'clash', keys: [{ keys: ['1'], label: 'kit.menu', does: 'kit.back' },"
-                      " { keys: ['/'], label: 'kit.menu', does: 'kit.back' }] })")
+        page.evaluate("EduGame.addKeys({ id: 'clash', keys: [{ keys: ['1'], label: 'kit.menu', does: 'kit.back', run: () => {} },"
+                      " { keys: ['/'], label: 'kit.menu', does: 'kit.back' }, { keys: ['Home'], label: 'kit.menu' }] })")
         clashes = testing.key_conflicts(page)
         assert {"key": "1", "parts": ["eg-menu", "clash"]} in clashes and {"key": "/", "parts": ["kit", "clash"]} in clashes, clashes
+        assert not [c for c in clashes if c["key"] == "Home"], clashes        # neither runs it: the game routes it
         assert any('"1" is in "eg-menu" and "clash"' in w for w in warnings), warnings
         warnings.clear()
         page.keyboard.press("Digit1")             # numbers per card: the focus isn't in the menu, so the card with Next
