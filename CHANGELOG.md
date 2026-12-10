@@ -4,7 +4,16 @@
 
 ### What games need to do
 
-- Nothing. Two fixes found while moving FLAME to 0.5.1.
+- Nothing. Two fixes found while moving FLAME to 0.5.1, and two menu settings FLAME needed. A game whose menu
+  was made by `edugame menu` before 0.5.2 gets them by copying the kit's `menu/menu.js` again (`edugame menu` adds a
+  menu only where there's none).
+
+### New
+
+- **Reviews in the menu:** `{"review": true}` in a package's `config.menu` takes the whole row (always starting a
+  row of its own), shows a ★ (or its own `mark`), and leaves it out of "x of y done" and "Next".
+- **Numbers per card:** `"numbers": "card"` in `pages.menu` numbers each card from 1, for games whose cards are units
+  of lessons. The default (`"game"`) counts on through every card, as before. `edugame check` allows only these two.
 
 ### Fixes
 

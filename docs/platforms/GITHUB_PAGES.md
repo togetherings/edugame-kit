@@ -81,8 +81,9 @@ It lists the packages as buttons (a tick once a package is done, the first one n
 with "3 of 8 done" and "Download {game}" (below). Its words are the kit's (`kit.menu_heading`
 "Lessons", `kit.menu_done`, `kit.menu_next`, `kit.menu_more`): change any of them in the game's
 `lang/` files, like `"kit.menu_heading": "Maps"`. A package's `config.menu` changes how it shows:
-`{"wide": true}` takes a whole row, `{"count": false}` leaves it out of "3 of 8 done", and
-`{"mark": "★"}` shows in its circle in place of its number. Then change the page as you like, or
+`{"wide": true}` takes a whole row, `{"count": false}` leaves it out of "3 of 8 done",
+`{"mark": "★"}` shows in its circle in place of its number, and `{"review": true}` is all three, for a review
+of the lessons before it (below). Then change the page as you like, or
 write your own (LIT has its own menu, in its own look).
 
 To use a menu page of your own, add it to the game and name it in `edugame.json`:
@@ -143,7 +144,9 @@ its country maps under continent headings with their flags):
 A package's `config.menu` can name a `group`, any name you like, and each group is a card of its own, titled by
 the word `menu.<group>_heading` in `lang/` (`"group": "countries"` is titled by `menu.countries_heading`), in the
 order the packages come. `pages.menu.groups` is only needed to change that: the cards' order, another title word, or
-`"count": false` for a card without "x of y done":
+`"count": false` for a card without "x of y done". Numbers run on through every card, unless `pages.menu` has
+`"numbers": "card"`: then each card starts at 1, as for units of lessons (FLAME: Rhythm 1 to 8, then The staff 1 to
+7). The number keys 1-9 open the first nine packages either way.
 
 ```json
 "pages": {"menu": {"page": "menu.html", "files": ["menu/*"],
@@ -159,6 +162,7 @@ In each package's `config.menu`:
 | `heading` | a heading inside the card (a word in `lang/`). Keep packages with the same heading together; one alone under its heading takes the whole row |
 | `picture` | a file of the package (a flag, an icon) in place of the numbered circle; it has no number |
 | `wide`, `count`, `mark` | as before: the whole row, left out of "x of y done", a symbol in place of the number |
+| `review` | a review of the lessons before it (LIT's, FLAME's): the whole row, a ★ (or its own `mark`), and left out of "x of y done" and "Next", so a review is recommended, not required. A wide package always starts a row of its own, so after an odd number of lessons the space beside the last one stays empty, and every review looks the same |
 
 In each button the text starts at the top, and the circle or picture at its left sits in the middle.
 

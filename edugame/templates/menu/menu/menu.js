@@ -8,10 +8,14 @@
   group is a card of its own, titled by the word "menu.<group>_heading" in lang/ ("menu.physical_heading"), in the
   order the packages come. pages.menu.groups in edugame.json can set their order, another title word, or "count": false
   for a card without "x of y done":  "groups": [{"id": "physical", "title": "menu.physical", "count": false}]
+  Numbers run on through every card; "numbers": "card" in pages.menu starts each card at 1 (each card a unit of
+  lessons). The number keys 1-9 open the first nine, whichever card they're in.
 
   A package's config can change how it shows here:
     "menu": { "wide": true, "count": false, "mark": "★", "group": "physical", "heading": "menu.europe",
-              "picture": "maps/france/flag.svg" }
+              "picture": "maps/france/flag.svg", "review": true }
+    review   a review of the lessons before it: the whole row (starting a row of its own, below the last lesson),
+             a ★ in its circle (or its own "mark"), and not counted in "3 of 8 done" or picked as "Next"
     wide     take a whole row (like a review after the lessons it covers)
     count    false: not counted in "3 of 8 done"
     mark     what shows in its circle instead of its place in the list
@@ -40,7 +44,7 @@
     var done = make("span", "eg-menu-done");
     if (counted) { top.appendChild(done); }
     box.appendChild(top);
-    return { box: box, done: done, counted: counted, blocks: [], n: [0, 0] };
+    return { box: box, done: done, counted: counted, blocks: [], n: [0, 0], number: 0 };
   }
   function block(c, heading) {
     var last = c.blocks[c.blocks.length - 1];
@@ -91,10 +95,18 @@
         }
       });
     }
+    var perCard = menu.numbers === "card";
     site.packages.forEach(function (pkg) {
       var opts = (pkg.config && pkg.config.menu) || {}, c = cards[opts.group || ""] || cards[""];
+      if (opts.review) {                       // a review: the whole row, a star, not counted
+        var r = { mark: "★" };
+        for (var k in opts) { if (opts.hasOwnProperty(k)) { r[k] = opts[k]; } }
+        r.wide = true;
+        r.count = false;
+        opts = r;
+      }
       var numbered = !opts.mark && !opts.picture;
-      if (numbered) { n++; }
+      if (numbered) { n++; c.number++; }
       if (opts.count !== false && c.counted) { c.n[1]++; if (pkg.done) { c.n[0]++; } }
       var b = make("button", "eg-menu-item" + (pkg.done ? " done" : "") + (opts.wide ? " wide" : ""));
       b.type = "button";
@@ -107,7 +119,7 @@
         img.src = pkg.url + opts.picture;
         mark.appendChild(img);
       } else {
-        mark = make("span", "eg-menu-mark", pkg.done ? "✓" : (opts.mark || String(n)));
+        mark = make("span", "eg-menu-mark", pkg.done ? "✓" : (opts.mark || String(perCard ? c.number : n)));
         mark.className += " eg-symbol-ok";
       }
       mark.setAttribute("aria-hidden", "true");
@@ -125,6 +137,7 @@
       b.appendChild(text);
       b.addEventListener("click", function () { EduGame.goTo(pkg.url); });
       var li = make("li", opts.wide ? "wide" : null);
+      if (opts.review) { li.setAttribute("data-review", ""); }
       li.appendChild(b);
       var bl = block(c, opts.heading || null);
       bl.ul.appendChild(li);
