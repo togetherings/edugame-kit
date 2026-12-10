@@ -7,7 +7,8 @@
     cmi, record = testing.saved(page, "org.example.my-game")    # what the pretend learning system keeps
     testing.play_steps(page, base, "my-game")                   # tests/kolibri_play.py, here on the test page
     assert testing.fits(frame)                                  # nothing wider than the page (try 390 px)
-    rows = testing.check_keys_list(page, where=frame)           # ? and /: the list of keys
+    rows = testing.check_keys_list(page, where=frame)           # ? and /: the list of keys (and no key in two places)
+    assert not testing.key_conflicts(frame)                     # no key in two parts of EduGame.addKeys at once
     testing.check_panel(page, lambda: frame.click("#helpButton"), "#helpBack", where=frame)
 
 `page` is the Playwright page (it has the keyboard); `where` is the frame the game is in, if it's in one (the kit's
@@ -174,4 +175,13 @@ def check_keys_list(page, where=None, keys=("?", "/")):
         return out; }, [])""")
     where.evaluate("EduGame.closeKeys()")
     assert rows, "the list of keys is empty"
+    clashes = key_conflicts(where)
+    assert not clashes, "keys in more than one place, so only the first runs: %r" % clashes
     return [tuple(r) for r in rows]
+
+
+def key_conflicts(where):
+    """The keys EduGame.addKeys found in two parts in use at once (or two rows of one, or a part and the kit's ? /), so far:
+    [{"key": "1", "parts": ["eg-menu", "levels"]}]. Each is also a console warning, which watch() collects, so a
+    browser test that watches the page fails on one wherever it happens; this is for checking a page on purpose."""
+    return where.evaluate("window.EduGame && EduGame.keyConflicts ? EduGame.keyConflicts() : []")

@@ -505,6 +505,8 @@ def check_starter_menu(browser, shots):
         context = browser.new_context(locale="fr-FR", viewport={"width": 900, "height": 900})
         page = context.new_page()
         page.on("pageerror", lambda e: errors.append(str(e)))
+        warnings = []
+        page.on("console", lambda m: m.type in ("warning", "error") and warnings.append(m.text))
         page.goto(base)
         page.wait_for_url("**/game/fr/")
         items = page.locator(".eg-menu-item")
@@ -554,6 +556,31 @@ def check_starter_menu(browser, shots):
         # EduGame.say and EduGame.dialog
         page.evaluate("EduGame.say('Bonjour')")
         page.wait_for_function("document.querySelector('.eg-say[aria-live=polite]').textContent === 'Bonjour'")
+        # EduGame.prompt: the line waiting goes first, in one breath; urgent drops polite lines and interrupts; the
+        # prompt describes the control the keys go to
+        page.evaluate("""() => {
+            window.q = document.createElement('p'); q.textContent = 'Trouve le  Ghana'; document.body.appendChild(q);
+            window.box = document.createElement('input'); box.setAttribute('aria-describedby', 'other'); document.body.appendChild(box);
+            EduGame.say('Juste.');
+            EduGame.prompt(q, { controls: box, urgent: true });
+        }""")
+        page.wait_for_function("document.querySelector('.eg-say[aria-live=assertive]').textContent === 'Juste. Trouve le Ghana'")
+        page.wait_for_timeout(100)
+        assert page.evaluate("document.querySelector('.eg-say[aria-live=polite]').textContent") == ""
+        assert page.evaluate("box.getAttribute('aria-describedby')") == "other " + page.evaluate("q.id")
+        page.evaluate("EduGame.say('Faux.'); EduGame.prompt(null, { text: 'Encore' })")
+        page.wait_for_function("document.querySelector('.eg-say[aria-live=polite]').textContent === 'Faux. Encore'")
+        page.evaluate("q.remove(); box.remove()")
+        # EduGame.arrowNav: 0 presses the button numbered 10
+        page.evaluate("""() => {
+            const box = document.createElement('div'); box.id = 'ten'; document.body.appendChild(box);
+            box.innerHTML = '<button data-number="9">9</button><button data-number="10">10</button>';
+            box.lastChild.onclick = () => { window.ten = true; };
+            EduGame.arrowNav(box, 'button', { numbers: true });
+        }""")
+        page.keyboard.press("Numpad0")
+        assert page.evaluate("window.ten") is True
+        page.evaluate("document.getElementById('ten').remove()")
         page.evaluate("""() => {
             const back = document.createElement('div'); back.id = 'dlg'; back.hidden = true;
             back.innerHTML = '<div id="dlgCard"><button id="a">A</button><button id="b">B</button></div>';
@@ -586,7 +613,11 @@ def check_starter_menu(browser, shots):
         assert page.locator(".eg-header .eg-buttons .eg-keys-button + .eg-about-button + .eg-options-button").count() == 1
         assert page.get_attribute(".eg-keys-button", "aria-label") == "Touches du clavier"
         rows = testing.check_keys_list(page)
-        assert rows == [("Menu", "Leçons"), ("Appliquer", "Retour"), ("Langue", "Apparence"), ("? /", "Cette liste")], rows
+        assert rows == [("Menu", None), ("← / → / ↑ / ↓", "Aller à la leçon la plus proche dans ce sens"),     # the menu's
+                        ("Début / Fin", "La première ou la dernière leçon"),                                 # own keys
+                        ("1", "Ouvrir la leçon qui porte ce numéro, dans ce groupe"),
+                        ("Menu", None), ("Menu", "Leçons"), ("Appliquer", "Retour"), ("Langue", "Apparence"),
+                        ("? /", "Cette liste")], rows
         page.evaluate("window.otherOn = true")
         rows = testing.check_keys_list(page, keys=("?",))
         assert rows[0] == ("Menu", None) and rows[-2:] == [("Options", None), ("Auto", "(suit le réglage clair ou sombre de cet appareil)")], rows
@@ -595,6 +626,14 @@ def check_starter_menu(browser, shots):
         assert page.evaluate("window.ran") == 11
         assert page.locator(".eg-key-hint").inner_text() == "Suivante"         # the first key showed the hint
         testing.check_panel(page, lambda: page.click(".eg-keys-button"), ".eg-keys", opener=".eg-keys-button")
+        # A key in two parts at once: a warning (which testing.watch fails on), and EduGame.keyConflicts lists it
+        assert not testing.key_conflicts(page) and not warnings, warnings
+        page.evaluate("EduGame.addKeys({ id: 'clash', keys: [{ keys: ['1'], label: 'kit.menu', does: 'kit.back' },"
+                      " { keys: ['/'], label: 'kit.menu', does: 'kit.back' }] })")
+        clashes = testing.key_conflicts(page)
+        assert {"key": "1", "parts": ["eg-menu", "clash"]} in clashes and {"key": "/", "parts": ["kit", "clash"]} in clashes, clashes
+        assert any('"1" is in "eg-menu" and "clash"' in w for w in warnings), warnings
+        warnings.clear()
         page.keyboard.press("Digit1")             # numbers per card: the focus isn't in the menu, so the card with Next
         page.wait_for_url("**/game/fr/lesson-02/")
         page.wait_for_function("window.EduGame && EduGame.site()")
@@ -609,7 +648,9 @@ def check_starter_menu(browser, shots):
         # "number_keys": false: no number keys
         with open(os.path.join(folder, "edugame.json"), encoding="utf-8") as f:
             data = json.load(f)
-        data["pages"]["menu"]["number_keys"] = False
+        # and "mark_keys": true: the review's own mark R is its key, in either case
+        data["pages"]["menu"].update(number_keys=False, mark_keys=True)
+        data["packages"][2]["config"]["menu"]["mark"] = "R"
         with open(os.path.join(folder, "edugame.json"), "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2)
         pages.build_pages(projects.load(folder), os.path.join(work, "root", "game"), repo="owner/game")
@@ -618,6 +659,12 @@ def check_starter_menu(browser, shots):
         page.keyboard.press("Digit1")
         page.wait_for_timeout(500)
         assert page.url.endswith("/game/fr/"), page.url
+        marks = page.eval_on_selector_all(".eg-menu-mark", "ms => ms.map(m => m.textContent)")
+        assert marks == ["✓", "R", "✓"], marks
+        rows = testing.check_keys_list(page)
+        assert ("R", "Ouvrir la leçon qui porte cette lettre ou ce signe") in rows and not [r for r in rows if r[0] == "1"], rows
+        page.keyboard.press("r")
+        page.wait_for_url("**/game/fr/review/")
         context.close()
         assert not errors, errors
     finally:

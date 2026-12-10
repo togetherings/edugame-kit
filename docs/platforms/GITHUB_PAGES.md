@@ -146,10 +146,17 @@ the word `menu.<group>_heading` in `lang/` (`"group": "countries"` is titled by 
 order the packages come. `pages.menu.groups` is only needed to change that: the cards' order, another title word, or
 `"count": false` for a card without "x of y done". Numbers run on through every card, unless `pages.menu` has
 `"numbers": "card"`: then each card starts at 1, as for units of lessons (FLAME: Rhythm 1 to 8, then The staff 1 to
-7). The number keys 1-9 open the package with that number: with `"numbers": "card"`, the one in the card you're in
-(the card with the keyboard's focus, or else the one with "Next"), so every unit's first nine have keys.
-`"number_keys": false` in `pages.menu` turns them off. A package with its own `mark` (a letter, a symbol) or a
-`picture` has no number, so no number key; every other package's mark is its number.
+7). The number keys 1-9 open the package with that number, and 0 the one numbered 10: with `"numbers": "card"`, the
+one in the card you're in (the card with the keyboard's focus, or else the one with "Next"), so every unit's first ten
+have keys. `"number_keys": false` in `pages.menu` turns them off. A package with its own `mark` (a letter, a symbol)
+or a `picture` has no number, so no number key; every other package's mark is its number.
+
+`"mark_keys": true` in `pages.menu` makes a mark of one letter or sign a key too: a package marked "A" opens with A,
+in either case, in the card you're in or the whole menu, as for numbers. ★, ✓, `?` and `/` (the list of keys) are
+never keys. `edugame check` says when two packages would share a mark's key, or a mark is a digit the number keys
+already use. It's off by default: screen readers take single letters for themselves (ACCESSIBILITY.md).
+
+The menu's keys are in the kit's list of keys (⌨, `?` and `/`), only those the menu has.
 
 "Next" is the first package not done after the last one done, in `edugame.json`'s order (or, when there's none
 after it, the first one not done). A review can be "Next"; a package with `"count": false`, a `mark` or a `picture`

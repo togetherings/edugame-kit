@@ -217,7 +217,8 @@ def test_menu_settings_are_checked(tmp_path):
                       ({"page": "nothere.html"}, "isn't in the game folder"),
                       ({"page": "menu.html", "colour": "red"}, "pages.menu must be like"),
                       ({"page": "menu.html", "numbers": "unit"}, "pages.menu.numbers must be"),
-                      ({"page": "menu.html", "number_keys": "no"}, "pages.menu.number_keys must be")]:
+                      ({"page": "menu.html", "number_keys": "no"}, "pages.menu.number_keys must be"),
+                      ({"page": "menu.html", "mark_keys": 1}, "pages.menu.mark_keys must be")]:
         edit(folder, lambda d: d.update(pages={"menu": bad}))
         try:
             projects.load(folder)
@@ -244,6 +245,38 @@ def test_numbers_per_card_reach_the_menu(tmp_path):
     edit(folder, lambda d: d["pages"]["menu"].update(number_keys=False))
     pages.build_pages(projects.load(folder), site)
     assert config_of(os.path.join(site, "en", "edugame-config.js"))["site"]["menu"]["number_keys"] is False
+    assert config_of(os.path.join(site, "en", "edugame-config.js"))["site"]["menu"]["mark_keys"] is False
+
+
+def test_marks_that_are_keys_are_checked(tmp_path):
+    folder = with_menu(tmp_path)
+
+    def problems_with(menu, marks):
+        def change(d):
+            d["pages"]["menu"].update(menu)
+            for pkg, mark in zip(d["packages"], marks):
+                pkg.setdefault("config", {})["menu"] = mark
+        edit(folder, change)
+        try:
+            projects.load(folder)
+            return []
+        except projects.ProjectError as e:
+            return e.problems
+    assert projects.mark_key("A") == "a" and projects.mark_key("+") == "+"
+    assert projects.mark_key("★") is None and projects.mark_key("?") is None and projects.mark_key("AB") is None
+    # Marks only matter as keys with "mark_keys": true
+    assert not problems_with({}, [{"mark": "A"}, {"mark": "a"}])
+    said = problems_with({"mark_keys": True}, [{"mark": "A"}, {"mark": "a"}])
+    assert any('the same mark "a"' in p for p in said), said
+    # In different cards with numbers per card, the same mark is fine (each card has its own keys)
+    said = problems_with({"mark_keys": True, "numbers": "card"}, [{"mark": "A", "group": "x"}, {"mark": "a"}])
+    assert not [p for p in said if "mark" in p], said
+    # A digit mark the number keys already use
+    said = problems_with({"mark_keys": True, "numbers": "game"}, [{}, {"mark": "1"}])
+    assert any("also the number key" in p for p in said), said
+    assert not problems_with({"mark_keys": True, "number_keys": False}, [{}, {"mark": "1"}])
+    # Reviews' ★ is never a key
+    assert not problems_with({"mark_keys": True}, [{"review": True}, {"review": True}])
 
 
 def test_a_site_built_inside_the_game_never_ends_up_in_its_pages(tmp_path):

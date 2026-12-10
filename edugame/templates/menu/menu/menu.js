@@ -10,8 +10,11 @@
   order the packages come. pages.menu.groups in edugame.json can set their order, another title word, or "count": false
   for a card without "x of y done":  "groups": [{"id": "physical", "title": "menu.physical", "count": false}]
   Numbers run on through every card; "numbers": "card" in pages.menu starts each card at 1 (each card a unit of
-  lessons). The number keys 1-9 open the package with that number: with "numbers": "card", in the card you're in (the
-  one with the keyboard's focus, or else the one with "Next"). "number_keys": false in pages.menu turns them off.
+  lessons). The number keys 1-9 open the package with that number, and 0 the one numbered 10: with "numbers": "card",
+  in the card you're in (the one with the keyboard's focus, or else the one with "Next"). "number_keys": false in
+  pages.menu turns them off. "mark_keys": true makes a package's mark a key too, when it's one letter or sign ("A" opens
+  the package marked A, in either case; not ★, and not ? or /, the kit's list of keys). The menu's keys are in the
+  kit's list of keys (⌨, ? and /).
 
   A package's config can change how it shows here:
     "menu": { "wide": true, "count": false, "mark": "★", "group": "physical", "heading": "menu.europe",
@@ -37,6 +40,13 @@
     if (cls) { e.className = cls; }
     if (text != null) { e.textContent = text; }
     return e;
+  }
+
+  // A mark that is a key: one letter or sign that can be typed (A, b, +), in lower case; not ★, ✓, ? or /
+  function markKey(mark) {
+    if (typeof mark !== "string" || mark.length !== 1 || mark === "?" || mark === "/") { return null; }
+    var k = mark.toLowerCase();
+    return (k !== mark.toUpperCase() || /^[!-~]$/.test(mark)) ? k : null;
   }
 
   // One card: a heading, "x of y done", and its list (or lists, under headings).
@@ -122,7 +132,9 @@
       if (opts.count !== false && c.counted) { c.n[1]++; if (pkg.done) { c.n[0]++; } }
       var b = make("button", "eg-menu-item" + (pkg.done ? " done" : "") + (opts.wide ? " wide" : ""));
       b.type = "button";
-      if (numbered) { b.setAttribute("data-number", String(perCard ? c.number : n)); }   // (its number key: 1-9)
+      if (numbered) { b.setAttribute("data-number", String(perCard ? c.number : n)); }   // (its number key: 1-9, 0)
+      var key = markKey(opts.mark);
+      if (!numbered && key && menu.mark_keys === true) { b.setAttribute("data-key", key); }   // (its mark's key)
       var mark;
       if (opts.picture) {                      // a picture (a flag ...) instead of the circle
         mark = make("span", "eg-menu-picture");
@@ -177,39 +189,64 @@
   }
 
   // Keys: Tab and Enter as usual; the arrow keys go to the nearest package in that direction (from nowhere: to "Next"),
-  // Home and End to the first and last, and 1-9 open the package with that number (in the card you're in, with
-  // numbers per card); "number_keys": false turns 1-9 off.
+  // Home and End to the first and last (EduGame.arrowNav), and 1-9 and 0 (10) open the package with that number, in
+  // the card you're in with numbers per card; "number_keys": false turns them off. "mark_keys": true: a mark's key.
   var keysMenu = (site && site.menu) || {}, numberKeys = keysMenu.number_keys !== false;
-  var cardKeys = numberKeys && keysMenu.numbers === "card";
-  EduGame.arrowNav(el("egMenuCards"), ".eg-menu-item", { numbers: numberKeys && !cardKeys, start: ".next" });
-  if (cardKeys) {
-    document.addEventListener("keydown", function (e) {
-      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) { return; }
-      var digit = /^(Digit|Numpad)([1-9])$/.exec(e.code || "") || (/^[1-9]$/.test(e.key) ? [0, 0, e.key] : null);
-      if (!digit) { return; }
-      for (var n = e.target; n && n.getAttribute; n = n.parentNode) {   // a form field, a dialog, Options: theirs
-        if (/^(INPUT|SELECT|TEXTAREA)$/.test(n.tagName) || n.getAttribute("aria-modal") === "true" ||
-            String(n.className || "").indexOf("eg-overlay") >= 0) { return; }
-      }
-      var holder = el("egMenuCards");
-      if (!holder || holder.getClientRects().length === 0) { return; }
-      var focused = document.activeElement, box = null;
-      for (n = focused; n && n !== holder; n = n.parentNode) {
-        if (n.className && String(n.className).indexOf("eg-menu-card") >= 0) { box = n; }
-      }
-      if (!n) { box = null; }                    // the focus isn't in the menu
-      var nextItem = holder.querySelector(".next");
-      if (!box && nextItem) {
-        for (n = nextItem; n && n !== holder; n = n.parentNode) {
-          if (n.className && String(n.className).indexOf("eg-menu-card") >= 0) { box = n; }
-        }
-      }
-      box = box || holder.querySelector(".eg-menu-card");
-      var item = box && box.querySelector('.eg-menu-item[data-number="' + digit[2] + '"]');
-      if (item) { e.preventDefault(); item.click(); }
+  var markKeys = keysMenu.mark_keys === true, cardKeys = keysMenu.numbers === "card";
+  EduGame.arrowNav(el("egMenuCards"), ".eg-menu-item", { start: ".next" });
+  function cardOf(node, holder) {
+    for (var n = node; n && n !== holder; n = n.parentNode) {
+      if (n.className && String(n.className).indexOf("eg-menu-card") >= 0) { return n; }
+    }
+    return null;
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) { return; }
+    for (var n = e.target; n && n.getAttribute; n = n.parentNode) {   // a form field, a dialog, Options: theirs
+      if (/^(INPUT|SELECT|TEXTAREA)$/.test(n.tagName) || n.getAttribute("aria-modal") === "true" ||
+          String(n.className || "").indexOf("eg-overlay") >= 0) { return; }
+    }
+    var holder = el("egMenuCards");
+    if (!holder || holder.getClientRects().length === 0) { return; }
+    var digit = /^(Digit|Numpad)([0-9])$/.exec(e.code || "") || (/^[0-9]$/.test(e.key) ? [0, 0, e.key] : null);
+    var selector = null;
+    if (digit && numberKeys) {
+      selector = '.eg-menu-item[data-number="' + (digit[2] === "0" ? "10" : digit[2]) + '"]';
+    } else if (markKeys && e.key && e.key.length === 1) {
+      selector = '.eg-menu-item[data-key="' + e.key.toLowerCase().replace(/["\\]/g, "\\$&") + '"]';
+    }
+    if (!selector) { return; }
+    var box = holder;
+    if (cardKeys) {                            // the card with the focus, or else the one with "Next", or the first
+      var focused = holder.contains(document.activeElement) ? document.activeElement : holder.querySelector(".next");
+      box = (focused && cardOf(focused, holder)) || holder.querySelector(".eg-menu-card") || holder;
+    }
+    var item = box.querySelector(selector);
+    if (item) { e.preventDefault(); item.click(); }
+  });
+
+  // The menu's keys in the kit's list of keys (⌨, ? and /): only those this menu has, so EduGame.addKeys can warn
+  // when a game's own keys would clash with them
+  function listKeys() {
+    var holder = el("egMenuCards"), numbers = [], marks = [];
+    Array.prototype.forEach.call(holder.querySelectorAll(".eg-menu-item"), function (b) {
+      var d = b.getAttribute("data-number"), k = b.getAttribute("data-key");
+      if (d && numberKeys && +d <= 10 && numbers.indexOf(+d) < 0) { numbers.push(+d); }
+      if (k && marks.indexOf(k) < 0) { marks.push(k); }
     });
+    numbers.sort(function (a, b) { return a - b; });
+    var last = numbers[numbers.length - 1], rows = [
+      { keys: ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"], does: "kit.keys_menu_move" },
+      { keys: ["Home", "End"], does: "kit.keys_menu_ends" }];
+    if (numbers.length) {
+      rows.push({ keys: numbers.map(function (d) { return d === 10 ? "0" : String(d); }),
+                  label: function () { return last === 1 ? "1" : last === 10 ? "1–9, 0" : "1–" + last; },
+                  does: cardKeys ? "kit.keys_menu_number_card" : "kit.keys_menu_number" });
+    }
+    if (marks.length) { rows.push({ keys: marks, does: "kit.keys_menu_mark" }); }
+    EduGame.addKeys({ id: "eg-menu", title: "kit.menu", keys: rows });
   }
 
   if (!site) { return; }                     // only on the website and in the standalone copy
-  EduGame.ready().then(render);
+  EduGame.ready().then(function () { render(); listKeys(); });
 })();
