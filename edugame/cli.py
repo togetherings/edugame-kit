@@ -18,6 +18,7 @@ import re
 import shutil
 import sys
 import tempfile
+import urllib.parse
 import threading
 import webbrowser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -301,7 +302,7 @@ class _PreviewHandler(SimpleHTTPRequestHandler):
                 shutil.rmtree(self.state["old"].pop(0), ignore_errors=True)
 
     def translate_path(self, path):
-        path = path.split("?", 1)[0]
+        path = urllib.parse.unquote(path.split("?", 1)[0])     # names with accents or spaces come %-encoded
         if path.startswith("/test/"):
             return os.path.join(build.RUNTIME, "test.html")
         if path.startswith("/game/"):

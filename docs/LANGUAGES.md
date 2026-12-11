@@ -243,6 +243,11 @@ JSON files):
 EduGame.load("keyboards/azerty.json").then(function (keyboard) { ... });   // null if it isn't there
 ```
 
+A content folder can hold HTML pages too (a pretend website, say): the build makes `page.html.js` of each, and
+`EduGame.load("sites/en/news/index.html")` gives the page's HTML as text, for the game to show as it likes. Pages
+in a folder named for a language, just inside the content folder (`sites/fr/...`), are left out of the builds
+without that language, like `lessons/01/fr.json`.
+
 A content folder keeps its data and its languages side by side. There are two ways to translate
 content:
 

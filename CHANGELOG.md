@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.6.3
+
+### What games need to do
+
+- Nothing.
+
+### New
+
+- **HTML pages in content folders:** a content folder can hold `.html` files as well as `.json`. The build makes a
+  script of each (`page.html.js`), so `EduGame.load("sites/en/index.html")` gives the page's text, even when the
+  game is opened straight from its folder. Pages in a language's folder (`sites/fr/...`) stay out of builds
+  without that language. Faya Digital Skills uses it for its pretend websites.
+
+### Fixed
+
+- `edugame preview` and the test page's server found no file whose name has accents or spaces (`Forêt.html`):
+  they now read the %-encoded names browsers send.
+
 ## 0.6.2
 
 ### What games need to do

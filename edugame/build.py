@@ -9,9 +9,10 @@ Building a game folder into files for each platform.
 * build_folder: the game with its generated files, unzipped (used by the test page).
 * build_all: everything the command line asks for, for every package and language.
 
-Content JSON (in the folders edugame.json lists under "content") goes into the
-zips as small scripts, file.json.js, so the save helper can load it when it's
-needed, even from a folder (see EduGame.load in runtime/edugame.js).
+Content JSON and HTML pages (in the folders edugame.json lists under "content")
+go into the zips as small scripts, file.json.js and file.html.js, so the save
+helper can load them when they're needed, even from a folder (see EduGame.load
+in runtime/edugame.js).
 """
 import json
 import os
@@ -73,11 +74,18 @@ def _read(project, rel):
 
 
 def content_script(rel, data):
-    """A content JSON file as a script the save helper loads (EduGame.load)."""
+    """A content file as a script the save helper loads (EduGame.load): JSON as its data, an HTML page as its text."""
     try:
-        value = json.loads(data.decode("utf-8"))
-    except ValueError as e:
-        raise ValueError("%s isn't valid JSON: %s" % (rel, e))
+        text = data.decode("utf-8")
+    except UnicodeDecodeError as e:
+        raise ValueError("%s isn't UTF-8: %s" % (rel, e))
+    if rel.endswith(".html"):
+        value = text
+    else:
+        try:
+            value = json.loads(text)
+        except ValueError as e:
+            raise ValueError("%s isn't valid JSON: %s" % (rel, e))
     return ("/* Made by Edugame Kit from %s. Edit that file, not this one. */\n"
             "EduGame._content(%s, %s);\n" % (rel, json.dumps(rel), json.dumps(value, ensure_ascii=False, separators=(",", ":"))))
 

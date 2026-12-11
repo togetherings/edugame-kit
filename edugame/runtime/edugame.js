@@ -85,7 +85,7 @@
  *
  * Content (maps, lessons, word lists: the folders under "content" in edugame.json).
  *
- *   EduGame.load("words/fr.json")          -> Promise of the data, or null
+ *   EduGame.load("words/fr.json")          -> Promise of the data, or null (an .html file: its text)
  *   EduGame.loadLanguage("maps/us/lang")   -> Promise of the current language's file, over the default's
  *   EduGame.loadLanguage(dir, {merge: false}) the nearest language's file only (an edition)
  *   EduGame.config.package      the package this build is ({id, title, config}), or undefined
@@ -1375,10 +1375,11 @@
 
   // ------------------------------------------------------------- content
   // Content that's too big to load all at once (maps, lessons, word lists) lives
-  // in JSON files in the folders edugame.json lists under "content". The build
-  // turns each into a small script (file.json.js), so it also loads straight
-  // from a folder:
+  // in JSON files in the folders edugame.json lists under "content", and so can
+  // HTML pages (a pretend website). The build turns each into a small script
+  // (file.json.js, file.html.js), so it also loads straight from a folder:
   //   EduGame.load("words/fr.json")              one file, or null if it isn't there
+  //   EduGame.load("sites/en/index.html")        a page's HTML, as text
   //   EduGame.loadLanguage("maps/us/lang")       maps/us/lang/<language>.json for the current
   //                                              language, with the default language filling gaps
   //   EduGame.loadLanguage("lessons/01", {merge: false})
