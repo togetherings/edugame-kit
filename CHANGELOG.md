@@ -13,6 +13,11 @@
   game is opened straight from its folder. Pages in a language's folder (`sites/fr/...`) stay out of builds
   without that language. Faya Digital Skills uses it for its pretend websites.
 
+### Fixed
+
+- `edugame preview` and the test page's server found no file whose name has accents or spaces (`Forêt.html`):
+  they now read the %-encoded names browsers send.
+
 ## 0.6.2
 
 ### What games need to do
