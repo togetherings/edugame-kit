@@ -258,6 +258,7 @@ def check_options(browser, base, shots):
         page.screenshot(path=os.path.join(shots, "6-about.png"))
     page.keyboard.press("Escape")
     assert panel.is_hidden() and frame.locator(":focus").get_attribute("class") == "eg-about-button"
+    assert frame.locator(".eg-about").count() == 0, "a closed About leaves the page"
     assert frame.locator("body").evaluate("() => EduGame.keyName('Enter') + '|' + EduGame.keyName('PageUp')") == "Enter|Page Up"
     frame.locator(".eg-options-button").click()
     card.locator("input[name=eg-theme][value=dark]").check()
@@ -630,6 +631,22 @@ def check_starter_menu(browser, shots):
         assert page.evaluate("window.ran") == 11
         assert page.locator(".eg-key-hint").inner_text() == "Suivante"         # the first key showed the hint
         testing.check_panel(page, lambda: page.click(".eg-keys-button"), ".eg-keys", opener=".eg-keys-button")
+        # Closed panels leave the page, and EduGame.panelOpen says whether one shows (or an event came from one)
+        page.evaluate("EduGame.openKeys()")
+        assert page.evaluate("EduGame.panelOpen()") is True
+        page.evaluate("EduGame.closeKeys()")
+        assert page.evaluate("document.querySelectorAll('.eg-overlay').length") == 0          # (the test's own dialog stays, hidden)
+        assert page.evaluate("EduGame.panelOpen()") is False
+        assert page.evaluate("""() => {
+            const d = document.createElement('div'); d.setAttribute('role', 'dialog');
+            const b = document.createElement('button'); d.appendChild(b); document.body.appendChild(d);
+            let inside = null, outside = null;
+            const look = e => { if (e.target === b) inside = EduGame.panelOpen(e); else outside = EduGame.panelOpen(e); };
+            document.addEventListener('click', look);
+            b.click(); document.body.click();
+            document.removeEventListener('click', look); d.remove();
+            return [inside, outside];
+        }""") == [True, False]
         # A key in two parts at once: a warning (which testing.watch fails on), and EduGame.keyConflicts lists it
         assert not testing.key_conflicts(page) and not warnings, warnings
         page.evaluate("EduGame.addKeys({ id: 'clash', keys: [{ keys: ['1'], label: 'kit.menu', does: 'kit.back', run: () => {} },"
