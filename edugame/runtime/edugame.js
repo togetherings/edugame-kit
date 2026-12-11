@@ -1740,7 +1740,7 @@
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
       var tg = e.target;
       if (tg && /^(INPUT|SELECT|TEXTAREA)$/.test(tg.tagName)) return;
-      if (up(tg, function (n) { return n.getAttribute("aria-modal") === "true" || (n.className && String(n.className).indexOf("eg-overlay") >= 0); })) return;
+      if (panelOpen(e)) return;
       if (!container.offsetParent && container.getClientRects().length === 0) return;   // not on screen
       var items = Array.prototype.filter.call(container.querySelectorAll(selector), function (b) { return b.getClientRects().length > 0; });
       if (!items.length) return;
@@ -1823,10 +1823,12 @@
     var card = make("div", { className: "eg-card", "aria-labelledby": "eg-keys-title" },
                     [close, make("h2", { id: "eg-keys-title", text: t("kit.keys_title") }), list]);
     keysBox.appendChild(card);
-    keysPanel = dialog(keysBox, { card: card, close: close });
+    keysPanel = dialog(keysBox, { card: card, close: close, onClose: function () { removeBox(keysBox); } });
     keysPanel.open();
   }
   function closeKeys() { if (keysPanel) keysPanel.close(); }
+  // A closed panel leaves the page, as Options does, so nothing on the page looks like an open panel
+  function removeBox(box) { if (box && box.parentNode) box.parentNode.removeChild(box); }
 
   // ------------------------------------------------------------- About (ⓘ in the header)
   // What the game is (its "about" word: text or a list of paragraphs), its credits ("credits": a list), its
@@ -1890,7 +1892,7 @@
     }
     var card = make("div", { className: "eg-card", "aria-labelledby": "eg-about-title" }, kids);
     aboutBox.appendChild(card);
-    aboutPanel = dialog(aboutBox, { card: card, close: close });
+    aboutPanel = dialog(aboutBox, { card: card, close: close, onClose: function () { removeBox(aboutBox); } });
     aboutPanel.open();
   }
 
@@ -1976,7 +1978,7 @@
     checkKeys();
     var tg = e.target;
     if (tg && /^(INPUT|SELECT|TEXTAREA)$/.test(tg.tagName)) return;
-    if (up(tg, function (n) { return n.getAttribute("aria-modal") === "true" || (n.className && String(n.className).indexOf("eg-overlay") >= 0); })) return;
+    if (panelOpen(e)) return;
     if (e.key === "?" || e.key === "/") { e.preventDefault(); openKeys(); return; }
     var parts = keyParts.filter(partOn);
     for (var i = 0; i < parts.length; i++) {
@@ -2028,6 +2030,7 @@
     // accessibility
     say: say,
     prompt: prompt,
+    panelOpen: panelOpen,
     dialog: dialog,
     arrowNav: arrowNav,
     addKeys: addKeys,
@@ -2058,6 +2061,21 @@
   function up(el, test) {
     for (; el && el.nodeType === 1; el = el.parentNode) if (test(el)) return el;
     return null;
+  }
+
+  // panelOpen(e): is a panel over the page, so keys and clicks are its and not the game's? True while a modal panel
+  // shows (the kit's Options, list of keys, About and save problem, a game's EduGame.dialog, anything with
+  // aria-modal="true"), or, given an event, when it came from inside a dialog. Games ask this rather than looking
+  // for the kit's elements: their names can change, and a check for any on the page goes wrong.
+  function isPanel(n) {
+    var role = n.getAttribute("role");
+    return n.getAttribute("aria-modal") === "true" || role === "dialog" || role === "alertdialog" ||
+      (n.className && String(n.className).indexOf("eg-overlay") >= 0);
+  }
+  function panelOpen(e) {
+    if (e && e.target && up(e.target, isPanel)) return true;
+    return Array.prototype.some.call(document.querySelectorAll("[aria-modal=true], .eg-overlay"),
+      function (n) { return n.getClientRects().length > 0; });
   }
 
   function sendSubmit(form, e, noValidate) {

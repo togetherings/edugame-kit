@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.6.1
+
+### What games need to do
+
+- **Games that check whether a panel is open** should ask `EduGame.panelOpen()` (or `EduGame.panelOpen(e)` for a
+  key or click) instead of looking for the kit's elements. LIT and FLAME looked for any `.eg-overlay` or
+  `[role=dialog]` on the page; SINGE looks around the event's target for `.eg-overlay`, which works but relies on a
+  class name of the kit's.
+- Nothing else: with this version LIT's check works again unchanged (below).
+
+### Fixes
+
+- **The list of keys and About leave the page when they close**, as Options always has. They used to stay, hidden,
+  so a game that looked for an open panel on the page found one for the rest of the visit: in LIT, after the ⌨
+  list or About had been opened once, typing did nothing; in FLAME the computer keyboard stopped playing the piano.
+
+### New
+
+- **`EduGame.panelOpen(e)`**: true while a modal panel shows (Options, the list of keys, About, the save problem, a
+  game's `EduGame.dialog`, anything with `aria-modal="true"`), or, given an event, when it came from inside a
+  dialog. The kit's own keys (`addKeys`, `arrowNav`) use it too.
+
 ## 0.6.0
 
 **Kolibri Games is now Edugame Hub** (github.com/togetherings/edugame-hub, version 0.3.0, game API 3), and the

@@ -74,6 +74,9 @@ EduGame.addKeys({ id: "board", title: "keys.on_board", when: function () { retur
   dialog before anything else, so a game's own Escape (back to the menu) only runs when nothing is open.
 - `hint`: the line shows for 8 seconds the first time one of the part's keys is pressed on the page (not for rows
   with `hint: false`). It can be a function giving the word key, or nothing when no hint is wanted at that moment. `EduGame.showKeyHint(word)` shows a line whenever you like.
+- **While a panel is open** (Options, the list of keys, About, a dialog of your own), its keys aren't the game's.
+  The kit's keys leave them alone already; for your own key or click handlers, ask `EduGame.panelOpen(e)` rather
+  than looking for the kit's elements (`.eg-overlay` and the like can change, and closed panels may come and go).
 - `EduGame.openKeys()` opens the list from your own button (when `options.header` is false there's no header).
 - `label` can also be a function giving the text itself, for a label made from what's on the page ("1–7").
 - **A key in two places at once**, where the kit runs one of them (a row with `run`, or the kit's own `?` and `/`):

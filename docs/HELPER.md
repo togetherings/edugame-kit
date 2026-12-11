@@ -70,6 +70,7 @@ EduGame.goTo(EduGame.site().next);   // another page of the site (also in its on
 // Accessibility (see ACCESSIBILITY.md)
 EduGame.say("Right.");                           // screen readers read it out ({urgent: true} interrupts)
 EduGame.prompt(questionEl, { controls: board, urgent: true });   // a new question: read first, tied to the board
+if (EduGame.panelOpen(e)) return;                // a panel (Options, keys, About, a dialog) has this key or click
 var help = EduGame.dialog(panel, { close: closeButton });   // help.open(): holds the keyboard; Escape closes
 EduGame.arrowNav(levelList, "button");           // arrow keys between buttons; Home, End; {numbers: true}: 1-9, 0 (10)
 EduGame.addKeys({ id: "board", title: "keys.on_board", hint: "keys.hint", keys: [
