@@ -246,6 +246,7 @@ def test_numbers_per_card_reach_the_menu(tmp_path):
     pages.build_pages(projects.load(folder), site)
     assert config_of(os.path.join(site, "en", "edugame-config.js"))["site"]["menu"]["number_keys"] is False
     assert config_of(os.path.join(site, "en", "edugame-config.js"))["site"]["menu"]["mark_keys"] is False
+    assert config_of(os.path.join(site, "en", "edugame-config.js"))["site"]["menu"]["headings"] == []
 
 
 def test_marks_that_are_keys_are_checked(tmp_path):

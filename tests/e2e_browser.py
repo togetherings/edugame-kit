@@ -459,6 +459,65 @@ def check_site(browser, shots):
         shutil.rmtree(work, ignore_errors=True)
 
 
+def check_menu_order(browser):
+    """The starter menu's headings in pages.menu.headings' order (not edugame.json's), a package's short name
+    ("name"), and a picture that can't load left out (0.6.2)."""
+    import functools
+    import shutil
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+    from edugame import cli, pages
+    from tests.test_languages import packaged
+
+    work = tempfile.mkdtemp(prefix="edugame-order-")
+    folder = packaged(__import__("pathlib").Path(work))
+    with open(os.path.join(folder, "edugame.json"), encoding="utf-8") as f:
+        data = json.load(f)
+    data["packages"][0]["config"]["menu"] = {"heading": "menu.later"}
+    data["packages"][1].setdefault("config", {})["menu"] = {"heading": "menu.sooner", "name": "menu.short",
+                                                             "picture": "missing.svg"}
+    data.setdefault("pages", {})["menu"] = {"page": "menu.html", "files": ["menu/*"],
+                                            "headings": ["menu.sooner", "menu.later"]}
+    with open(os.path.join(folder, "edugame.json"), "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+    for code, words in (("en", {"menu.sooner": "Sooner", "menu.later": "Later", "menu.short": "Two"}),
+                        ("fr", {"menu.sooner": "Avant", "menu.later": "Après", "menu.short": "Deux"})):
+        path = os.path.join(folder, "lang", code + ".json")
+        with open(path, encoding="utf-8") as f:
+            all_words = json.load(f)
+        all_words.update(words)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(all_words, f, ensure_ascii=False, indent=2)
+    cli.main(["menu", folder])
+    pages.build_pages(projects.load(folder), os.path.join(work, "root", "game"))
+
+    class Quiet(SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=os.path.join(work, "root")))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        context = browser.new_context(locale="fr-FR")
+        page = context.new_page()
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto("http://127.0.0.1:%d/game/fr/" % server.server_address[1])
+        page.locator(".eg-menu-item").first.wait_for()
+        heads = page.eval_on_selector_all(".eg-menu-heading", "hs => hs.map(h => h.textContent)")
+        assert heads == ["Avant", "Après"], heads                       # pages.menu.headings' order
+        names = page.eval_on_selector_all(".eg-menu-name", "ns => ns.map(n => n.firstChild.textContent.trim())")
+        assert names == ["Deux", "Leçon un"], names                     # the short name; then lesson 1
+        page.wait_for_function("document.querySelector('.eg-menu-picture img').style.display === 'none'")
+        assert page.eval_on_selector_all(".eg-menu-item", "bs => bs.map(b => b.getAttribute('data-number'))") == [None, "1"]
+        assert "next" in page.locator(".eg-menu-item").nth(1).get_attribute("class")
+        assert not errors, errors
+        context.close()
+    finally:
+        server.shutdown()
+        shutil.rmtree(work, ignore_errors=True)
+
+
 def check_starter_menu(browser, shots):
     """edugame menu's starter menu on a site: the packages as buttons, "Download {game}" with the release link,
     a package marked done once its page calls EduGame.complete(), and a review (the whole row, ★, not counted) with
@@ -830,6 +889,7 @@ def main():
             check_pages_counting(browser, shots)
             check_site(browser, shots)
             check_starter_menu(browser, shots)
+            check_menu_order(browser)
             check_edugame_hub(browser, shots)
             browser.close()
     finally:

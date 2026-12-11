@@ -49,7 +49,7 @@ Some words have one agreed name in each language, which a translator shouldn't w
 arrière), languages (English is anglais), places (Ivory Coast is Côte d'Ivoire), and the names of
 games and apps. They also keep their capitals, so `edugame check`'s Title Case note leaves them alone.
 
-The kit has its own: **Keys**, **Languages**, **Keyboards** (Gallium) and **Games and apps** (Kolibri, LIT, SINGE
+The kit has its own: **Keys**, **Languages**, **Keyboards** (Gallium) and **Games and apps** (Kolibri, LIT, Singe Maps
 ...), with their names in French, Spanish and Portuguese (`KIT_NAMES` in `edugame.js`). A game adds its own in
 `_names`. In the default language, `_names` lists the English names in groups (the group is only for the people
 working on the game: the review spreadsheet tells translators which kind of name each is):

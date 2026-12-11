@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.6.2
+
+### What games need to do
+
+- Nothing. A game with a site menu gets the new settings below by copying the kit's `menu/menu.js` again
+  (`edugame menu` adds a menu only where there's none). Singe Maps does, and drops its own changes to it.
+
+### New
+
+- **A package's short name on the menu:** `"menu": {"name": "menu.france"}` (a word in `lang/`) shows "France"
+  rather than its title ("Singe Maps: France", which Kolibri shows).
+- **The headings' order:** `pages.menu.headings` lists the headings in the order they show in each card
+  (`["menu.europe", "menu.asia", ...]`), so packages no longer need to be kept together by heading in
+  `edugame.json`. Headings it doesn't list come after; packages with no heading come first.
+- **A picture that can't load is left out**, not shown as a broken image.
+- Numbers run on in the order the menu shows the packages (card by card); "Next" still follows `edugame.json`.
+- `edugame check` says when a menu heading or name isn't a word in the first language, or a package's `heading`,
+  `name` or `picture` isn't text.
+- **SINGE is now Singe Maps** in About's "More games", in each language's agreed name ("Cartes Singe" in French,
+  "Mapas Singe" in Spanish and Portuguese). About shows every game there by its agreed name.
+
 ## 0.6.1
 
 ### What games need to do

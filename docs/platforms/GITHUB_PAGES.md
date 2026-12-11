@@ -138,13 +138,14 @@ them. The helper also:
 
 ### Cards, headings, pictures and "Coming soon"
 
-The starter menu lists every package in one card. A game with many can arrange them (SINGE's menu has three cards,
-its country maps under continent headings with their flags):
+The starter menu lists every package in one card. A game with many can arrange them (Singe Maps' menu has three
+cards, its country maps under continent headings with their flags, and each set by its short name):
 
 A package's `config.menu` can name a `group`, any name you like, and each group is a card of its own, titled by
 the word `menu.<group>_heading` in `lang/` (`"group": "countries"` is titled by `menu.countries_heading`), in the
 order the packages come. `pages.menu.groups` is only needed to change that: the cards' order, another title word, or
-`"count": false` for a card without "x of y done". Numbers run on through every card, unless `pages.menu` has
+`"count": false` for a card without "x of y done". Numbers run on through every card, in the order the menu shows
+the packages, unless `pages.menu` has
 `"numbers": "card"`: then each card starts at 1, as for units of lessons (FLAME: Rhythm 1 to 8, then The staff 1 to
 7). The number keys 1-9 open the package with that number, and 0 the one numbered 10: with `"numbers": "card"`, the
 one in the card you're in (the card with the keyboard's focus, or else the one with "Next"), so every unit's first ten
@@ -165,16 +166,22 @@ can't.
 ```json
 "pages": {"menu": {"page": "menu.html", "files": ["menu/*"],
   "groups": [{"id": "physical", "title": "menu.globes"}, {"id": "countries", "count": false}],
+  "headings": ["menu.europe", "menu.asia", "menu.africa", "menu.oceania"],
   "soon": [{"title": "menu.soon_oceania", "about": "menu.soon", "group": "countries", "heading": "menu.oceania"}]}}
 ```
+
+`headings` sets the order of the headings in each card, whatever order the packages come in `edugame.json`; headings
+it doesn't list come after, in the order their packages come, and packages with no heading come first in their card.
+Without it, keep packages with the same heading together in `edugame.json`.
 
 In each package's `config.menu`:
 
 | | |
 |---|---|
 | `group` | the card it's in (any name; the first card, "Lessons", without one). Each card has its own "x of y done" unless `"count": false` |
-| `heading` | a heading inside the card (a word in `lang/`). Keep packages with the same heading together; one alone under its heading takes the whole row |
-| `picture` | a file of the package (a flag, an icon) in place of the numbered circle; it has no number |
+| `heading` | a heading inside the card (a word in `lang/`), in `pages.menu.headings`' order. One alone under its heading takes the whole row |
+| `picture` | a file of the package (a flag, an icon) in place of the numbered circle; it has no number. A picture that can't load is left out |
+| `name` | its name on the menu (a word in `lang/`), when that's shorter than its title: Kolibri shows "Singe Maps: France", the menu "France" |
 | `wide`, `count`, `mark` | as before: the whole row, left out of "x of y done", a symbol in place of the number |
 | `review` | a review of the lessons before it (LIT's, FLAME's): the whole row, a ★ (or its own `mark`), and left out of "x of y done". It's "Next" after the lessons before it are done, but a learner who goes on without it
 isn't stopped: a review is recommended, not required. A wide package always starts a row of its own, so after an odd number of lessons the space beside the last one stays empty, and every review looks the same |

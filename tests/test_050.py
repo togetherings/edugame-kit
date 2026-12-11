@@ -328,3 +328,20 @@ def test_libraries_arent_the_games_words(tmp_path):
             f.write('var x = t("continue");')
     assert "continue" not in projects.used_keys(projects.load(folder))
     assert projects.is_library("vendor/abcjs/abcjs-basic-min.js") and not projects.is_library("js/game.js")
+
+
+def test_menu_headings_and_names_are_checked(tmp_path):
+    # 0.6.2: pages.menu.headings (the headings' order) and a package's menu "name" (its short name on the menu)
+    folder = copy_game("scored", tmp_path)
+    data = json.load(open(os.path.join(folder, "edugame.json")))
+    data["packages"] = [{"id": "one", "title": "title", "files": ["*"],
+                         "config": {"menu": {"heading": "menu.nope", "name": "menu.short", "picture": 3}}}]
+    data["pages"] = {"menu": {"page": "index.html", "headings": ["menu.first", "menu.first"]}}
+    json.dump(data, open(os.path.join(folder, "edugame.json"), "w"))
+    with pytest.raises(projects.ProjectError) as e:
+        projects.load(folder)
+    text = " ".join(e.value.problems)
+    assert "pages.menu.headings must list" in text                      # (menu.first twice)
+    assert "one: config.menu.picture must be" in text
+    for word in ("menu.first", "menu.nope", "menu.short"):
+        assert "needs the word %s" % word in text, text

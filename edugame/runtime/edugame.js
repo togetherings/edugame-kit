@@ -162,10 +162,10 @@
   // the English one, or nothing when it's the same. A game's "_names" in lang/ adds to these and can change them.
   // Plain JSON between the markers: edugame check and edugame review read it.
   var KIT_NAMES = /* <names> */{
-    "en": {"Keys": ["Enter", "Return", "Space", "Tab", "Shift", "Ctrl", "Control", "Alt", "Option", "Cmd", "Command", "Esc", "Escape", "Backspace", "Delete", "Del", "Insert", "Home", "End", "Page Up", "Page Down", "PgUp", "PgDn", "Arrows", "Arrow", "Caps Lock", "AltGr", "Fn"], "Languages": ["English", "French", "Spanish", "Portuguese", "Krio", "Arabic", "Swahili", "Kiswahili", "German", "Italian", "Chinese", "Japanese", "Korean", "Hindi", "Bengali", "Russian", "Latin"], "Keyboards": ["Gallium"], "Games and apps": ["Edugame Kit", "Kolibri", "Edugame Hub", "Moodle", "RACHEL", "LIT", "SINGE", "WICK", "FLAME", "Sparkle", "BoBo Na Mi", "Plenty Heaps"]},
-    "fr": {"Enter": "Entrée", "Space": "Espace", "Shift": "Maj", "Esc": "Échap", "Escape": "Échap", "Backspace": "Retour arrière", "Delete": "Suppr", "Home": "Début", "End": "Fin", "Page Up": "Page préc.", "Page Down": "Page suiv.", "Arrows": "Flèches", "Arrow": "Flèche", "Caps Lock": "Verr. maj", "English": "anglais", "French": "français", "Spanish": "espagnol", "Portuguese": "portugais", "Krio": "krio", "Arabic": "arabe", "Swahili": "swahili", "Kiswahili": "kiswahili", "German": "allemand", "Italian": "italien", "Chinese": "chinois", "Japanese": "japonais", "Korean": "coréen", "Hindi": "hindi", "Bengali": "bengali", "Russian": "russe", "Latin": "latin"},
-    "es": {"Space": "Espacio", "Backspace": "Retroceso", "Delete": "Supr", "Home": "Inicio", "End": "Fin", "Page Up": "Re Pág", "Page Down": "Av Pág", "Arrows": "Flechas", "Arrow": "Flecha", "Caps Lock": "Bloq Mayús", "English": "inglés", "French": "francés", "Spanish": "español", "Portuguese": "portugués", "Krio": "krio", "Arabic": "árabe", "Swahili": "suajili", "Kiswahili": "kiswahili", "German": "alemán", "Italian": "italiano", "Chinese": "chino", "Japanese": "japonés", "Korean": "coreano", "Hindi": "hindi", "Bengali": "bengalí", "Russian": "ruso", "Latin": "latín"},
-    "pt": {"Space": "Espaço", "Backspace": "Retrocesso", "Arrows": "Setas", "Arrow": "Seta", "English": "inglês", "French": "francês", "Spanish": "espanhol", "Portuguese": "português", "Krio": "krio", "Arabic": "árabe", "Swahili": "suaíli", "Kiswahili": "kiswahili", "German": "alemão", "Italian": "italiano", "Chinese": "chinês", "Japanese": "japonês", "Korean": "coreano", "Hindi": "hindi", "Bengali": "bengali", "Russian": "russo", "Latin": "latim"},
+    "en": {"Keys": ["Enter", "Return", "Space", "Tab", "Shift", "Ctrl", "Control", "Alt", "Option", "Cmd", "Command", "Esc", "Escape", "Backspace", "Delete", "Del", "Insert", "Home", "End", "Page Up", "Page Down", "PgUp", "PgDn", "Arrows", "Arrow", "Caps Lock", "AltGr", "Fn"], "Languages": ["English", "French", "Spanish", "Portuguese", "Krio", "Arabic", "Swahili", "Kiswahili", "German", "Italian", "Chinese", "Japanese", "Korean", "Hindi", "Bengali", "Russian", "Latin"], "Keyboards": ["Gallium"], "Games and apps": ["Edugame Kit", "Kolibri", "Edugame Hub", "Moodle", "RACHEL", "LIT", "Singe Maps", "WICK", "FLAME", "Sparkle", "BoBo Na Mi", "Plenty Heaps"]},
+    "fr": {"Singe Maps": "Cartes Singe", "Enter": "Entrée", "Space": "Espace", "Shift": "Maj", "Esc": "Échap", "Escape": "Échap", "Backspace": "Retour arrière", "Delete": "Suppr", "Home": "Début", "End": "Fin", "Page Up": "Page préc.", "Page Down": "Page suiv.", "Arrows": "Flèches", "Arrow": "Flèche", "Caps Lock": "Verr. maj", "English": "anglais", "French": "français", "Spanish": "espagnol", "Portuguese": "portugais", "Krio": "krio", "Arabic": "arabe", "Swahili": "swahili", "Kiswahili": "kiswahili", "German": "allemand", "Italian": "italien", "Chinese": "chinois", "Japanese": "japonais", "Korean": "coréen", "Hindi": "hindi", "Bengali": "bengali", "Russian": "russe", "Latin": "latin"},
+    "es": {"Singe Maps": "Mapas Singe", "Space": "Espacio", "Backspace": "Retroceso", "Delete": "Supr", "Home": "Inicio", "End": "Fin", "Page Up": "Re Pág", "Page Down": "Av Pág", "Arrows": "Flechas", "Arrow": "Flecha", "Caps Lock": "Bloq Mayús", "English": "inglés", "French": "francés", "Spanish": "español", "Portuguese": "portugués", "Krio": "krio", "Arabic": "árabe", "Swahili": "suajili", "Kiswahili": "kiswahili", "German": "alemán", "Italian": "italiano", "Chinese": "chino", "Japanese": "japonés", "Korean": "coreano", "Hindi": "hindi", "Bengali": "bengalí", "Russian": "ruso", "Latin": "latín"},
+    "pt": {"Singe Maps": "Mapas Singe", "Space": "Espaço", "Backspace": "Retrocesso", "Arrows": "Setas", "Arrow": "Seta", "English": "inglês", "French": "francês", "Spanish": "espanhol", "Portuguese": "português", "Krio": "krio", "Arabic": "árabe", "Swahili": "suaíli", "Kiswahili": "kiswahili", "German": "alemão", "Italian": "italiano", "Chinese": "chinês", "Japanese": "japonês", "Korean": "coreano", "Hindi": "hindi", "Bengali": "bengali", "Russian": "russo", "Latin": "latim"},
     "pt-BR": {"Hindi": "híndi"}
   }/* </names> */;
 
@@ -1833,12 +1833,13 @@
   // ------------------------------------------------------------- About (ⓘ in the header)
   // What the game is (its "about" word: text or a list of paragraphs), its credits ("credits": a list), its
   // version, licence and authors (edugame.json), "Made with Edugame Kit", and for togetherings' games, the others
-  // (MORE_GAMES; config.about.more_games, from edugame.json's "about": {"more_games": ...}). On a site the games
+  // (MORE_GAMES; config.about.more_games, from edugame.json's "about": {"more_games": ...}), each by its agreed
+  // name in the learner's language (KIT_NAMES: "Singe Maps" is "Cartes Singe" in French). On a site the games
   // are links; in a zip (Kolibri, Moodle, RACHEL) the game runs offline in a frame that can't open links, so their
   // addresses are written out instead.
   var MORE_GAMES = [
     { id: "org.togetherings.lit", name: "LIT", words: "kit.game.lit", site: "https://togetherings.github.io/lit/" },
-    { id: "org.togetherings.singe", name: "SINGE", words: "kit.game.singe", site: "https://togetherings.github.io/singe/" },
+    { id: "org.togetherings.singe", name: "Singe Maps", words: "kit.game.singe", site: "https://togetherings.github.io/singe/" },
     { id: "org.togetherings.wick", name: "WICK", words: "kit.game.wick", site: "https://togetherings.github.io/wick/" },
     { id: "org.togetherings.flame", name: "FLAME", words: "kit.game.flame", site: "https://togetherings.github.io/flame/" },
     { id: "org.togetherings.sparkle", name: "Sparkle", words: "kit.game.sparkle", site: "https://togetherings.github.io/sparkle/" },
@@ -1884,7 +1885,7 @@
       kids.push(make("h3", { text: t("kit.about_more") }));
       kids.push(make("p", { text: t("kit.about_more_where") }));
       kids.push(make("ul", { className: "eg-games" }, others.map(function (g) {
-        var li = make("li", {}, [make("b", { text: g.name }), document.createTextNode(t(g.words) + " ")]);
+        var li = make("li", {}, [make("b", { text: agreedName(g.name) }), document.createTextNode(t(g.words) + " ")]);
         li.appendChild(online ? link(g.site, g.site.replace(/^https:\/\//, "").replace(/\/$/, ""))
                               : make("span", { className: "eg-address", text: g.site }));
         return li;
