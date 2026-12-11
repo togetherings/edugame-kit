@@ -1,4 +1,4 @@
-# The GitHub Pages workflow of every game made with EduGame Kit: a front page, and the game to
+# The GitHub Pages workflow of every game made with Edugame Kit: a front page, and the game to
 # play in the browser. A game's own .github/workflows/pages.yml calls it, like game.yml:
 #
 #   jobs:
@@ -6,7 +6,7 @@
 #       uses: togetherings/edugame-kit/.github/workflows/game-pages.yml@vX.Y.Z
 #
 # Dependabot moves the "@vX.Y.Z" on with each kit release. See docs/platforms/GITHUB_PAGES.md.
-name: EduGame Kit game pages
+name: Edugame Kit game pages
 
 on:
   workflow_call:
@@ -21,7 +21,7 @@ on:
         default: ""
 
 env:
-  KIT_REF: v0.5.2          # v + __version__ in edugame/__init__.py (a test checks)
+  KIT_REF: v0.6.0          # v + __version__ in edugame/__init__.py (a test checks)
   KIT: ${{ inputs.kit }}
 
 jobs:

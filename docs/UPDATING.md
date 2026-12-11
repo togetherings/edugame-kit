@@ -48,7 +48,7 @@ kit's `kit.get_title`, and draft languages marked only with `"_draft"`.
 
 1. `push:` only for `main` (`branches: [main]`): pull requests run the checks themselves, so they ran twice.
 2. The `concurrency:` section: a newer push to a pull request stops the older run's checks.
-3. `games-page: true`, to play the game on the Kolibri Games games page too (its play steps may need
+3. `games-page: true`, to play the game on the Edugame Hub games page too (its play steps may need
    `game.where == "games-page"`: see [platforms/KOLIBRI.md](platforms/KOLIBRI.md)).
 4. A game with many packages: `kolibri-jobs: N` to play them in N jobs at once. Pull requests that change only
    some packages already play only those.

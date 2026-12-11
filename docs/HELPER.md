@@ -11,12 +11,12 @@ EduGame.ready().then(function (info) {
   // info.results    Scored Games: the learner's kept result on each level, {main: {score: 7, time: 41.5, plays: 3}}
   // info.best       the first ranked score of "main" (games without levels), or null
   // info.bestSeconds, info.plays
-  // info.settings   the settings (from Kolibri Games, or the defaults in edugame.json)
+  // info.settings   the settings (from Edugame Hub, or the defaults in edugame.json)
   // info.language   the language chosen, like "fr"; info.languages: [{code, name, dir}]
   // info.theme      "light", "dark" or "auto"
-  // info.platform   "kolibri-games", "scorm", "sugarizer" or "local"
+  // info.platform   "edugame-hub", "scorm", "sugarizer" or "local"
   // info.canExit    true if the platform has a page to go back to (show a "back" button)
-  // info.rules, info.challenge   Kolibri Games only: the coach's rules and challenge, or null
+  // info.rules, info.challenge   Edugame Hub only: the coach's rules and challenge, or null
 });
 
 EduGame.save({ level: 3, stars: [1, 1, 0] });  // a Promise; call it after each step
@@ -30,7 +30,7 @@ EduGame.start();                       // a round begins: the helper starts timi
 EduGame.start({ board: "en-02" });     // ... on a level
 EduGame.finish(12).then(function (r) { // the round's score
   // r.score, r.values, r.seconds, r.kept (the learner's result now), r.best, r.newBest
-  // r.platform: on the Kolibri Games games page, the plugin's result ({attempt, standing}), else null
+  // r.platform: on the Edugame Hub games page, the plugin's result ({attempt, standing}), else null
 });
 EduGame.finish({ acc: 97, wpm: 41 });           // several scores
 EduGame.finish({ acc: 72, wpm: 9 }, { passed: false });  // played, but not a result
@@ -78,7 +78,7 @@ EduGame.addKeys({ id: "board", title: "keys.on_board", hint: "keys.hint", keys: 
 EduGame.openKeys();                              // open the list of keys from your own button
 EduGame.keyConflicts();                          // [{key: "1", parts: ["eg-menu", "levels"]}]: keys in two places
 
-// Only do something on the Kolibri Games games page (safe to call anywhere):
+// Only do something on the Edugame Hub games page (safe to call anywhere):
 EduGame.move("guess", { value: 42 });   // coaches see every move
 EduGame.scoreboard({ board: "en-02" }); // Promise of {rows: [...], board, boards}, or null elsewhere
 EduGame.on("timeup", function () {});   // the coach's time limit ran out
@@ -88,7 +88,7 @@ In HTML, `data-t="key"` fills an element's text, and `data-t-attr="aria-label:ke
 attribute. See [LANGUAGES.md](LANGUAGES.md).
 
 `EduGame.scoreboard({board})` answers with **another board's scoreboard when the board asked
-for has nobody on it yet** (Kolibri Games shows the first board with results). Check `board` in
+for has nobody on it yet** (Edugame Hub shows the first board with results). Check `board` in
 the answer before showing its rows:
 
 ```js
@@ -103,7 +103,7 @@ The helper checks, in this order:
 
 | Where | How it knows | Saves | Scores |
 |---|---|---|---|
-| **Kolibri Games games page** | the game is served from the plugin's `play/` address | `KolibriGames.setState` (up to 64 KB), in the learner's account | the plugin's attempts: scoreboards, challenges, every move for coaches |
+| **Edugame Hub games page** | the game is served from the plugin's `play/` address | `EdugameHub.setState` (up to 64 KB), in the learner's account | the plugin's attempts: scoreboards, challenges, every move for coaches |
 | **SCORM 1.2**: Kolibri Learn, Moodle, other learning systems | a SCORM `API` object in this page or a parent page (inside a frame, it waits up to 1.5 seconds for it, and keeps looking for 10: if it turns up later, the learner's own play since the page opened moves there, never what other learners left in the browser) | `cmi.suspend_data` (up to 4,096 characters) | kept in `cmi.suspend_data`; outside Kolibri, a 0-100 grade in `cmi.core.score.raw` |
 | **Sugarizer** with sugar-web | built with `--sugar-lib` | the Journal entry of this activity | kept with the save |
 | **Anywhere else**: RACHEL, Kiwix, a website | nothing above | the browser's `localStorage`, under `edugame:<id>` | kept with the save |
@@ -113,7 +113,7 @@ still works.
 
 ## What it saves
 
-Outside Kolibri Games, the helper keeps one JSON object:
+Outside Edugame Hub, the helper keeps one JSON object:
 
 ```json
 { "_v": 1, "_save": { "level": 3 }, "main": [12, 41.5, 4] }
@@ -124,7 +124,7 @@ Outside Kolibri Games, the helper keeps one JSON object:
   learner's kept result: one value for each of `scoring.fields`, in that order. For one score
   that's `[score, seconds, times played]`.
 
-Kolibri Games reads these to show **scoreboards for Scored Games in Kolibri channels**, and
+Edugame Hub reads these to show **scoreboards for Scored Games in Kolibri channels**, and
 skips keys that start with `_`. In SCORM systems, the helper also sets `cmi.core.lesson_status` to
 `incomplete` when the game opens and `passed` after `complete()` or a passed round (never
 `completed`, which Kolibri ignores), and `cmi.core.exit` to `suspend`, so systems keep the save for
@@ -206,7 +206,7 @@ The About panel shows, in the learner's language:
 - the game's own words: `"about"` in `lang/` (text, or a list of paragraphs). Without it, the `description`.
 - `"credits"` in `lang/` (a list): the people, data and pictures the game uses, with their licences. This is where
   attribution goes that a licence asks for (CC BY data, OFL fonts), so it reaches learners in every zip.
-- the version, `license` and `authors` from edugame.json, and "Made with EduGame Kit".
+- the version, `license` and `authors` from edugame.json, and "Made with Edugame Kit".
 - **More games:** togetherings' other games, each with a line about it (the kit's list, `MORE_GAMES` in
   edugame.js, with words in its languages). It's on for games whose id starts with `org.togetherings.`;
   `"about": {"more_games": false}` in edugame.json turns it off, `true` turns it on for any game. On the website

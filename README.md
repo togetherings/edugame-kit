@@ -1,7 +1,15 @@
-# EduGame Kit
+# Edugame Kit
 
 Make a learning game once, and play it in **Kolibri**, **Moodle** (and other learning systems),
 **RACHEL**, **Sugarizer** and **Kiwix**, with each learner's progress saved wherever they play.
+
+Edugame Kit is made by [Togetherings](https://github.com/togetherings), the makers of Faya Games. Anyone can use it
+to make their own games: they don't need to be part of Faya Games or mention it. Games made with it also run on
+[Edugame Hub](https://togetherings.github.io/edugame-hub/), which adds a games page, scoreboards, challenges, and
+multiplayer games, in Kolibri or on its own.
+
+- Docs and an example game: <https://togetherings.github.io/edugame-kit/>
+- A starting point for a new game: [Edugame Template](https://github.com/togetherings/edugame-template)
 
 A game is a folder of ordinary web files (HTML, JavaScript, CSS, pictures) plus a small
 `edugame.json`. The kit gives it:
@@ -10,7 +18,7 @@ A game is a folder of ordinary web files (HTML, JavaScript, CSS, pictures) plus 
   learner's progress the best way there: in their Kolibri or Moodle account, in Sugarizer's
   Journal, or in the browser.
 - **A build tool**, `edugame`, that makes **one zip that works everywhere**: a Kolibri HTML5 app
-  (with Kolibri Games scoreboards), a SCORM 1.2 package for Moodle and other learning systems, and
+  (with Edugame Hub scoreboards), a SCORM 1.2 package for Moodle and other learning systems, and
   (unzipped) a RACHEL module. It can also make a Sugarizer activity and a ZIM file for Kiwix.
 - **Translations** from the start: put each language's words in `lang/<code>.json`.
 - **A test page** that plays your game as a learning system or a website and shows what it saves.
@@ -22,12 +30,12 @@ Two kinds of game can be made with the kit:
 | **Saved Games** (`"type": "saved"`) | The learner's progress, like their level | Story paths, practice levels, puzzles |
 | **Scored Games** (`"type": "scored"`) | Progress and scores: one score or several (like accuracy and speed), each ranked its own way, with or without a time, for the whole game or for each level | [Number Hunt](examples/number-hunt), [Memory Match](examples/memory-match) |
 
-Scored Games get scoreboards in [Kolibri Games](https://github.com/togetherings/kolibri-games)
+Scored Games get scoreboards in [Edugame Hub](https://github.com/togetherings/edugame-hub)
 (one for each level, and one for the whole game), and grades in Moodle's gradebook. Kolibri
 itself gets no score: it would read one as how much of a resource is done.
 
-*Server Games*, the third kind in Kolibri Games, need that plugin's server to run their rules
-(like [Wiki BLAZE](https://github.com/togetherings/kolibri-games) and
+*Server Games*, the third kind in Edugame Hub, need that plugin's server to run their rules
+(like [Wiki BLAZE](https://github.com/togetherings/edugame-hub) and
 [BeaconHunt](https://github.com/togetherings/beacon-hunt)), so they aren't made with this kit.
 
 ## Start
@@ -46,7 +54,7 @@ edugame build my-game                # dist/my-game-0.1.0.zip
 edugame build my-game --all          # also the Sugarizer activity and, with libzim, the ZIM file
 edugame pages my-game -o site        # a GitHub Pages site for the game
 edugame kolibri-test my-game         # play it in a real Kolibri (needs kolibri and playwright)
-edugame games-page-test my-game      # play it on the Kolibri Games games page (needs kolibri-games and playwright)
+edugame games-page-test my-game      # play it on the Edugame Hub games page (needs edugame-hub and playwright)
 edugame review my-game               # spreadsheets for reviewing each language (--apply to put changes back)
 edugame fonts my-game --font F.otf   # a small font for a script the game shows (needs fonttools)
 edugame bundle my-game               # a game with packages: a zip of zips for each language, for releases
@@ -61,7 +69,7 @@ write your game in `game.js`, and put its words in `lang/en.json`. See
 
 | Platform | Use | Saves go to | Guide |
 |---|---|---|---|
-| Kolibri, through Kolibri Studio (Learn) | the zip, as an HTML5 app in a channel | the learner's account; synced between Kolibri servers; scoreboards in Kolibri Games | [KOLIBRI.md](docs/platforms/KOLIBRI.md) |
+| Kolibri, through Kolibri Studio (Learn) | the zip, as an HTML5 app in a channel | the learner's account; synced between Kolibri servers; scoreboards in Edugame Hub | [KOLIBRI.md](docs/platforms/KOLIBRI.md) |
 | Moodle | the zip, as a SCORM package | the learner's attempt; scores go to the gradebook | [MOODLE.md](docs/platforms/MOODLE.md) |
 | Other learning systems | the zip, as a SCORM 1.2 package | the learner's record | [OTHER_LMS.md](docs/platforms/OTHER_LMS.md) |
 | RACHEL and OER2Go | the zip, unzipped into the modules folder | the browser | [RACHEL.md](docs/platforms/RACHEL.md) |
@@ -90,7 +98,7 @@ python -m pytest                 # unit tests
 python -m tests.e2e_browser      # plays the examples in Chromium
 ```
 
-Install [kolibri-games](https://github.com/togetherings/kolibri-games) as well to also test the
+Install [edugame-hub](https://github.com/togetherings/edugame-hub) as well to also test the
 games on its games page and check the zips with its own checks.
 
 The template repository, [edugame-template](https://github.com/togetherings/edugame-template), is made from the

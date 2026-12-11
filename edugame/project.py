@@ -26,7 +26,7 @@ edugame.json::
       "languages": ["en", "fr"],         the first is the default; each needs lang/<code>.json
       "icon": "icon.svg", "color": "#2f6f8f",
       "scoring": {"order": "asc", "tiebreak": "seconds", "min": 1, "max": 1000},   (see scoring.py)
-      "settings": [...],                 options coaches can change in Kolibri Games
+      "settings": [...],                 options coaches can change in Edugame Hub
       "options": {"theme": "auto", "header": true},   the Options button and panel (see edugame.js)
       "content": ["words", "maps"],      folders of content JSON, loaded when needed
       "exclude": ["tools/*", "docs/*"],  files in the folder that aren't part of the game
@@ -51,9 +51,9 @@ own, so its lessons get their own bundle and the other lessons never offer it).
 
 A package's title and description are words in lang/; its config reaches the
 game as EduGame.config.package.config. Every package is the same game (the
-same id), so Kolibri Games puts their scores together.
+same id), so Edugame Hub puts their scores together.
 
-Server Games aren't made with the kit: they need the Kolibri Games plugin's server.
+Server Games aren't made with the kit: they need the Edugame Hub's server.
 """
 import collections
 import copy
@@ -72,7 +72,7 @@ COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 #: Words every game needs in its default language.
 REQUIRED_STRINGS = ("title",)
 #: Files the build makes; a game folder mustn't have its own.
-GENERATED = ("edugame.js", "edugame-config.js", "kolibri-game.json", "imsmanifest.xml", "rachel-index.php")
+GENERATED = ("edugame.js", "edugame-config.js", "edugame-hub.json", "imsmanifest.xml", "rachel-index.php")
 #: Left out of builds.
 SKIP_NAMES = {".git", ".DS_Store", "Thumbs.db", "__pycache__", "node_modules", "dist", "bundles", "_site", ".github"}
 #: A game's play steps for `edugame kolibri-test`; never part of the game.
@@ -280,8 +280,8 @@ class Project(object):
             cfg["settings"] = [{"key": s["key"], "default": s["default"]} for s in self.settings]
         return cfg
 
-    def kolibri_manifest(self):
-        """kolibri-game.json for the Kolibri Games plugin (see its docs/GAME_FORMAT.md)."""
+    def hub_manifest(self):
+        """edugame-hub.json for Edugame Hub (see its docs/GAME_FORMAT.md)."""
         m = {
             "format": 1,
             "type": self.type,
@@ -292,7 +292,7 @@ class Project(object):
             "entry": self.entry,
             "language": self.language,
             "languages": self.languages,
-            "requires_platform": ">=0.2",
+            "requires_platform": ">=0.3",
             "color": self.color,
             "authors": self.authors,
             "license": self.license,
@@ -342,7 +342,7 @@ def load(folder):
     if data.get("format") != FORMAT:
         problems.append("format must be %d." % FORMAT)
     if data.get("type") not in TYPES:
-        problems.append("type must be 'saved' or 'scored'. (Server Games are made for the Kolibri Games plugin, not with the kit.)")
+        problems.append("type must be 'saved' or 'scored'. (Server Games are made for Edugame Hub, not with the kit.)")
     if not isinstance(data.get("id"), str) or not ID_RE.match(data["id"]):
         problems.append("id must be 3-100 lower-case letters, digits, '.', '_' or '-' (e.g. org.example.my-game).")
     if not isinstance(data.get("version"), str) or not VERSION_RE.match(data["version"]):

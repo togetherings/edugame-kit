@@ -50,5 +50,5 @@ jobs:
               gh release edit "$TAG" --notes "$notes"
             fi
           else
-            gh release create "$TAG" --title "EduGame Kit $VERSION" --notes "$notes" "${files[@]}"
+            gh release create "$TAG" --title "Edugame Kit $VERSION" --notes "$notes" "${files[@]}"
           fi

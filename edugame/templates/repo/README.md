@@ -4,8 +4,8 @@
 
 {{description}}
 
-A {{type}} Game made with [EduGame Kit](https://github.com/togetherings/edugame-kit): one zip works in Kolibri
-(through Kolibri Studio, with Kolibri Games scoreboards for Scored Games), in Moodle and other SCORM 1.2 learning
+A {{type}} Game made with [Edugame Kit](https://github.com/togetherings/edugame-kit): one zip works in Kolibri
+(through Kolibri Studio, with Edugame Hub scoreboards for Scored Games), in Moodle and other SCORM 1.2 learning
 systems, and unzipped on RACHEL.
 
 ## How it plays
@@ -43,7 +43,7 @@ On GitHub, the **Build** workflow checks, builds and plays the game on every pul
 
 - **Settings > Pages > Source: GitHub Actions**, for the game's web page.
 - **Settings > General > Pull Requests: Automatically delete head branches.**
-- **Settings > Rules > Rulesets > New ruleset > Import a ruleset**: `protect-main.json` from EduGame Kit's
+- **Settings > Rules > Rulesets > New ruleset > Import a ruleset**: `protect-main.json` from Edugame Kit's
   [docs/rulesets](https://github.com/togetherings/edugame-kit/tree/main/docs/rulesets). Changes then reach `main`
   only through pull requests, once **Checks passed** passes.
 

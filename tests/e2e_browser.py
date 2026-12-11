@@ -4,7 +4,7 @@ Plays the example games in Chromium, the way each platform runs them:
 * in the test page as a learning system (SCORM 1.2, like Kolibri Learn and Moodle)
 * in the test page as a website (RACHEL, Kiwix: saves in the browser)
 * in French, with ?lang=fr, and with the kit's Options panel
-* on the Kolibri Games games page (when kolibri-games is installed)
+* on the Edugame Hub games page (when edugame-hub is installed)
 * as a site of pages with a menu (edugame pages with pages.menu), and its standalone copy from a folder
 
     python -m tests.e2e_browser [--screenshots DIR]
@@ -677,12 +677,12 @@ def check_starter_menu(browser, shots):
         shutil.rmtree(work, ignore_errors=True)
 
 
-def check_kolibri_games(browser, shots):
-    """The same games on the Kolibri Games games page, through the plugin's SDK."""
+def check_edugame_hub(browser, shots):
+    """The same games on the Edugame Hub games page, through the plugin's SDK."""
     try:
-        from kolibri_games import devserver, registry
+        from edugame_hub import devserver, registry
     except ImportError:
-        print("skip Kolibri Games games page (kolibri-games isn't installed)")
+        print("skip Edugame Hub games page (edugame-hub isn't installed)")
         return
     from http.server import ThreadingHTTPServer
 
@@ -691,8 +691,8 @@ def check_kolibri_games(browser, shots):
         p = projects.load(folder)
         build.build_folder(p, os.path.join(games, p.slug))
     os.environ["KOLIBRI_HOME"] = tempfile.mkdtemp(prefix="edugame-kolibri-")
-    os.environ["KOLIBRI_GAMES_PATH"] = games
-    os.environ["KOLIBRI_GAMES_DEV_QUIET"] = "1"
+    os.environ["EDUGAME_HUB_PATH"] = games
+    os.environ["EDUGAME_HUB_DEV_QUIET"] = "1"
     registry.discover(refresh=True)
     server = ThreadingHTTPServer(("127.0.0.1", 0), devserver.Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -711,7 +711,7 @@ def check_kolibri_games(browser, shots):
         assert frame.locator("#board tbody tr").count() == 1
         assert frame.locator("#btn-exit").is_visible()
         if shots:
-            page.screenshot(path=os.path.join(shots, "3-kolibri-games.png"), full_page=True)
+            page.screenshot(path=os.path.join(shots, "3-edugame-hub.png"), full_page=True)
         page.goto(base + "?as=amina#/board/g-org.togetherings.number-hunt")
         page.locator(".scores, table").first.wait_for()
         assert str(guesses) in page.locator("body").inner_text()
@@ -731,7 +731,7 @@ def check_kolibri_games(browser, shots):
         # Two scores and lessons: the plugin ranks them and has a board for each lesson, and a total.
         page.goto(base + "?as=amina#/play/g-org.example.lessons-test")
         frame = page.frame_locator("iframe.game-frame")
-        frame.locator("#out:has-text('kolibri-games')").wait_for()
+        frame.locator("#out:has-text('edugame-hub')").wait_for()
         finish_lesson(frame, "l1", 90, 20)
         finish_lesson(frame, "l2", 95, 30)
         finish_lesson(frame, "l2", 99, 50, passed=False)  # not passed: no result
@@ -745,7 +745,7 @@ def check_kolibri_games(browser, shots):
         total = page.locator(".panel.board tbody tr").first.inner_text()
         assert "92.5%" in total and "Amina" in total, total  # (90 + 95) / 2
         if shots:
-            page.screenshot(path=os.path.join(shots, "4-kolibri-games-lessons.png"), full_page=True)
+            page.screenshot(path=os.path.join(shots, "4-edugame-hub-lessons.png"), full_page=True)
         page.close()
     finally:
         server.shutdown()
@@ -813,7 +813,7 @@ def main():
             check_pages_counting(browser, shots)
             check_site(browser, shots)
             check_starter_menu(browser, shots)
-            check_kolibri_games(browser, shots)
+            check_edugame_hub(browser, shots)
             browser.close()
     finally:
         hunt.shutdown()
@@ -823,7 +823,7 @@ def main():
     if errors:
         print("\n".join(errors))
         sys.exit("Browser errors (see above).")
-    print("EduGame browser test passed.")
+    print("Edugame browser test passed.")
 
 
 if __name__ == "__main__":

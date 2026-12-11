@@ -79,7 +79,7 @@ EduGame.addKeys({ id: "board", title: "keys.on_board", when: function () { retur
 - **A key in two places at once**, where the kit runs one of them (a row with `run`, or the kit's own `?` and `/`):
   only the first runs, and a row your code handles itself, listed earlier, stops the kit running a later one. The
   kit checks when a part is added and at every key press, and writes a warning in the browser's console, once for
-  each clash: `EduGame keys: "1" is in "eg-menu" and "levels": only the first runs.` `testing.watch` fails a
+  each clash: `Edugame keys: "1" is in "eg-menu" and "levels": only the first runs.` `testing.watch` fails a
   browser test on it (and `check_keys_list` too), so a clash shows in the pull request's checks.
   `EduGame.keyConflicts()` lists them.
   - Rows without `run` on both sides aren't a clash to the kit: your code decides, often by where the keyboard is

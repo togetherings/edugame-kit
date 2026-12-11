@@ -22,12 +22,12 @@ and stops listening before it closes the game's page, so a save made as the page
 arrives. Save after every step that matters (the starters do), or every few seconds while something
 changes. See "Saving as the page closes" in [HELPER.md](../HELPER.md).
 
-**Scoreboards:** with [Kolibri Games](https://github.com/togetherings/kolibri-games) 0.2 or later
+**Scoreboards:** with [Edugame Hub](https://github.com/togetherings/edugame-hub) 0.2 or later
 on the device, Scored Games in channels appear on its games page under **Scored Games in Learn**,
 with scoreboards made from the scores they save: one for each level or lesson, and one for the
 whole game if `scoring.boards.total` asks for it. Coaches choose what learners see (names,
 initials or only their own result) and can download them. Nothing else is needed: the zip already
-has the `kolibri-game.json` that tells Kolibri Games how to read them. Saved Games aren't listed
+has the `edugame-hub.json` that tells Edugame Hub how to read them. Saved Games aren't listed
 there; they're just played in Learn.
 
 ## Scores in Kolibri
@@ -35,24 +35,24 @@ there; they're just played in Learn.
 The helper never sends Kolibri a score: Kolibri reads a SCORM score as how much of a resource is
 done, so a resource would only count as done at 100. It sets the status instead: `incomplete`
 when the game opens, and `passed` after `EduGame.complete()` or a passed round. Scoreboards come
-from Kolibri Games, above.
+from Edugame Hub, above.
 
-(Kolibri Games can also install a zip on its games page, which is handy for trying a game with
+(Edugame Hub can also install a zip on its games page, which is handy for trying a game with
 coaches' challenges. Studio is the way to give games to learners.)
 
 ## Trying it
 
 `edugame preview` plays the game as a learning system, which is how Kolibri Learn runs it. To try
 the games page, unzip the built zip into a folder (say `games/my-game`) and run
-`kolibri-games-preview games` from kolibri-games.
+`edugame-hub-preview games` from edugame-hub.
 
 ## Testing on the games page
 
 `edugame games-page-test my-game` plays the same play steps (`tests/kolibri_play.py`, below) on the Kolibri
 Games games page, with the plugin's preview server: the save helper must use the plugin, the save must come
 back on a second visit, and for a Scored Game whose first visit finishes a round (`game.expect_complete`), the
-learner must be on a scoreboard. It needs kolibri-games and Playwright
-(`pip install playwright "kolibri-games @ git+https://github.com/togetherings/kolibri-games"`). In the Build
+learner must be on a scoreboard. It needs edugame-hub and Playwright
+(`pip install playwright "edugame-hub @ git+https://github.com/togetherings/edugame-hub"`). In the Build
 workflow it's `games-page: true` (a job called **Games page**; the starter has it on). The games page counts
 some attempts its own way (Number Hunt's first attempt), so play steps can check `game.where == "games-page"`.
 

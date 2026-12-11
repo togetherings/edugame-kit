@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.6.0
+
+**Kolibri Games is now Edugame Hub** (github.com/togetherings/edugame-hub, version 0.3.0, game API 3), and the
+kit is **Edugame Kit**. Edugame Hub also runs on its own, without Kolibri. The kit follows the hub's new names, with
+no fallbacks for the old ones.
+
+### What games need to do
+
+- **Games that check `info.platform`:** the hub's games page is now `"edugame-hub"` (was `"kolibri-games"`). The
+  starters' `WHERE` lists in `game.js` use the new name: change yours the same way.
+- **Games whose own tests talk to the hub** (like a scoreboard check in a games-page test): the SDK is
+  `window.EdugameHub` (was `KolibriGames`), the hub's package is `edugame-hub` (`pip install "edugame-hub @
+  git+https://github.com/togetherings/edugame-hub"`, import `edugame_hub`) and its settings are `EDUGAME_HUB_*`.
+- Nothing else: zips made with 0.6.0 have an `edugame-hub.json` (was `kolibri-game.json`) for Edugame Hub 0.3 or
+  later, and `game.yml`'s `games-page` job installs Edugame Hub.
+
+### Changed
+
+- The helper finds the hub's SDK at `__edugame_hub__/sdk.js` and uses `window.EdugameHub`; its platform is
+  `"edugame-hub"`. `Project.hub_manifest` writes `edugame-hub.json` with `requires_platform: ">=0.3"`.
+- `edugame games-page-test` plays the game on Edugame Hub's games page (`edugame_hub`, `EDUGAME_HUB_PATH`).
+- "Edugame" in all text: Edugame Kit, Edugame Hub, Edugame Template (the JavaScript object is still `EduGame`).
+
 ## 0.5.2
 
 ### What games need to do

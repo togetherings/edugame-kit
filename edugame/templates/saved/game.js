@@ -9,7 +9,7 @@
   var $ = function (id) { return document.getElementById(id); };
 
   // Where saves go, in words the learner understands (lang/*.json: where_account ...).
-  var WHERE = { "kolibri-games": "where_account", scorm: "where_account", sugarizer: "where_journal", local: "where_browser" };
+  var WHERE = { "edugame-hub": "where_account", scorm: "where_account", sugarizer: "where_journal", local: "where_browser" };
   var platform = "local";
 
   function newQuestion() {

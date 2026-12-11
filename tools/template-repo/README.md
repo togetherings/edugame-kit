@@ -1,11 +1,15 @@
-# EduGame template
+# Edugame Template
 
-A starting point for an educational game made with [EduGame Kit](https://github.com/togetherings/edugame-kit),
+A starting point for an educational game made with [Edugame Kit](https://github.com/togetherings/edugame-kit),
 that you can change and publish **without installing anything**: GitHub checks and builds the game for you.
 
 The same game works in Kolibri (through Kolibri Studio), Moodle and other learning systems, RACHEL, Sugarizer and
 Kiwix, and on its own web page. This starter is a **Saved Game**: it keeps each learner's progress (a level to
 reach). For a game that keeps scores too, see [making games](https://github.com/togetherings/edugame-kit/blob/main/docs/MAKING_GAMES.md).
+
+Edugame Template and Edugame Kit are made by [Togetherings](https://github.com/togetherings), the makers of Faya
+Games. Games made from them are yours: they don't need to mention Faya Games or Togetherings. They also run on
+[Edugame Hub](https://togetherings.github.io/edugame-hub/), for a games page with scoreboards and challenges.
 
 ## Start
 
@@ -14,7 +18,7 @@ reach). For a game that keeps scores too, see [making games](https://github.com/
 2. In your new repository, open **Settings > Pages**, and under **Build and deployment** set **Source** to
    **GitHub Actions**. Also in **Settings**: under **General > Pull Requests** tick **Automatically delete head
    branches**, and under **Rules > Rulesets** choose **New ruleset > Import a ruleset** with `protect-main.json`
-   from EduGame Kit's [docs/rulesets](https://github.com/togetherings/edugame-kit/tree/main/docs/rulesets), so
+   from Edugame Kit's [docs/rulesets](https://github.com/togetherings/edugame-kit/tree/main/docs/rulesets), so
    changes reach `main` only through pull requests whose checks passed.
 3. Change the game in GitHub's editor (open a file, then the pencil button):
    - `edugame.json`: change `id` to one of your own, like `org.yourname.my-game`. Never change it once learners
@@ -48,5 +52,5 @@ and run `edugame preview .` to play the game as you change it.
 
 ---
 
-*This repository is made by EduGame Kit's `tools/make_template_repo.py`, and kept up to date by its workflow. Change
+*This repository is made by Edugame Kit's `tools/make_template_repo.py`, and kept up to date by its workflow. Change
 the starter in the kit (`edugame/templates/`), not here: changes made here are replaced.*

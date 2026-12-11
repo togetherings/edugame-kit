@@ -36,7 +36,7 @@ wrong; with them it checks saving and coming back. tests/kolibri_play.py in the 
 game without packages), data (a dict kept between visits, one for each package),
 js(expression), wait_for(expression), click(selector), fill(selector, text), text(selector),
 press(*keys), hold(key, ms), check(condition, what), shot(name), expect_complete, and where: "kolibri" here,
-"games-page" when `edugame games-page-test` plays the same steps on the Kolibri Games games page (which
+"games-page" when `edugame games-page-test` plays the same steps on the Edugame Hub games page (which
 counts some games' attempts its own way), "test-page" in a game's own tests on the kit's test page.
 
 Standard library only, apart from Playwright (imported when this runs). Kolibri runs as its own

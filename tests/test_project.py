@@ -35,7 +35,7 @@ def test_examples_and_templates_are_valid_and_fully_translated():
 def test_the_type_decides_scoring(tmp_path):
     folder = copy_game("saved", tmp_path)
     edit(folder, type="server")
-    assert "Server Games are made for the Kolibri Games plugin" in problems(folder)
+    assert "Server Games are made for Edugame Hub" in problems(folder)
     edit(folder, type="saved", scoring={"order": "asc"})
     assert "Saved Games don't keep scores" in problems(folder)
     edit(folder, type="scored", scoring=None)
@@ -68,9 +68,9 @@ def test_the_start_page_loads_the_helper_and_generated_files_arent_kept(tmp_path
     assert "must load edugame.js" in found and "Remove imsmanifest.xml" in found
 
 
-def test_kolibri_manifest_takes_words_from_the_default_language():
+def test_hub_manifest_takes_words_from_the_default_language():
     p = projects.load(os.path.join(os.path.dirname(GAMES[0]), "number-hunt"))
-    m = p.kolibri_manifest()
+    m = p.hub_manifest()
     assert m["type"] == "scored" and m["title"] == "Number Hunt" and m["languages"] == ["en", "fr"]
     score, time, plays = m["scoring"]["fields"]
     assert score == {"key": "score", "label": "Guesses", "unit": "guesses", "order": "asc", "min": 1, "max": 1000,
@@ -81,10 +81,10 @@ def test_kolibri_manifest_takes_words_from_the_default_language():
     assert m["settings"][0]["key"] == "max"
 
 
-def test_kolibri_games_accepts_every_kit_manifest():
-    mf = pytest.importorskip("kolibri_games.manifest")
+def test_edugame_hub_accepts_every_kit_manifest():
+    mf = pytest.importorskip("edugame_hub.manifest")
     for folder in GAMES:
-        m = mf.validate(projects.load(folder).kolibri_manifest())
+        m = mf.validate(projects.load(folder).hub_manifest())
         assert m.in_channels
         if m.type == "scored":
             # In a channel, the plugin reads the kit's boards with the scoreboard built from scoring: the short
@@ -137,12 +137,12 @@ EXISTING = {
 
 
 def test_the_kit_can_score_every_existing_game(tmp_path):
-    mf = pytest.importorskip("kolibri_games.manifest")
+    mf = pytest.importorskip("edugame_hub.manifest")
     for name, scoring in EXISTING.items():
         folder = copy_game("scored", tmp_path / name)
         edit(folder, scoring=scoring)
         p = projects.load(folder)
-        m = mf.validate(p.kolibri_manifest())
+        m = mf.validate(p.hub_manifest())
         spec = m.scoring
         assert spec["saved_data"]["format"] == "kit", name
         if name == "lit":

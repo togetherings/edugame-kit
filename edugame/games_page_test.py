@@ -1,16 +1,16 @@
-"""Plays a game on the Kolibri Games games page, as a learner, with the same play steps as
+"""Plays a game on the Edugame Hub games page, as a learner, with the same play steps as
 `edugame kolibri-test` (the game's tests/kolibri_play.py):
 
     edugame games-page-test my-game [--package ID] [--screenshots DIR]
 
 It builds the game's zip (the first package's, for a game with packages), puts it where the plugin's
-preview server (kolibri_games.devserver) finds games, and plays it twice as one learner:
+preview server (edugame_hub.devserver) finds games, and plays it twice as one learner:
 
-1. first_visit(game): the helper must use the plugin (platform "kolibri-games"). For a Scored Game whose
+1. first_visit(game): the helper must use the plugin (platform "edugame-hub"). For a Scored Game whose
    play steps finish a round (game.expect_complete = True), the learner must then be on a scoreboard.
 2. came_back(game): the save came back from the learner's account.
 
-Needs Playwright with Chromium, and the plugin: pip install "kolibri-games @ git+https://github.com/togetherings/kolibri-games".
+Needs Playwright with Chromium, and the plugin: pip install "edugame-hub @ git+https://github.com/togetherings/edugame-hub".
 The games page is a website for many learners, so the game must also work without a SCORM connection
 (the helper takes care of that) and without its own title (the page shows it).
 """
@@ -58,9 +58,9 @@ def on_a_board(page, base, key):
 
 def run(folder, play_file=None, package=None, shots="games-page-screenshots"):
     try:
-        from kolibri_games import devserver, registry
+        from edugame_hub import devserver, registry
     except ImportError:
-        sys.exit('This needs Kolibri Games: pip install "kolibri-games @ git+https://github.com/togetherings/kolibri-games"')
+        sys.exit('This needs Edugame Hub: pip install "edugame-hub @ git+https://github.com/togetherings/edugame-hub"')
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
@@ -74,7 +74,7 @@ def run(folder, play_file=None, package=None, shots="games-page-screenshots"):
     except projects.ProjectError as e:
         sys.exit("%s can't be built yet:\n  - %s" % (folder, "\n  - ".join(e.problems)))
     play_steps = load_play(play_file or os.path.join(folder, PLAY_FILE))
-    print("Playing %s on the Kolibri Games games page%s%s." % (
+    print("Playing %s on the Edugame Hub games page%s%s." % (
         game.title, " as package %s" % pkg if pkg else "",
         " with its play steps" if play_steps else " (no play steps)"), flush=True)
     if shots:
@@ -84,8 +84,8 @@ def run(folder, play_file=None, package=None, shots="games-page-screenshots"):
     games = os.path.join(work, "games")
     build.build_folder(variant, os.path.join(games, game.slug))
     os.environ["KOLIBRI_HOME"] = os.path.join(work, "kolibri-home")
-    os.environ["KOLIBRI_GAMES_PATH"] = games
-    os.environ["KOLIBRI_GAMES_DEV_QUIET"] = "1"
+    os.environ["EDUGAME_HUB_PATH"] = games
+    os.environ["EDUGAME_HUB_DEV_QUIET"] = "1"
     registry.discover(refresh=True)
     server = ThreadingHTTPServer(("127.0.0.1", 0), devserver.Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -109,7 +109,7 @@ def run(folder, play_file=None, package=None, shots="games-page-screenshots"):
                 if not report.check(g.frame is not None, "visit %d: the game opened on the games page" % visit):
                     break
                 platform = helper_platform(g.frame)
-                report.check(platform == "kolibri-games",
+                report.check(platform == "edugame-hub",
                              "visit %d: the save helper uses the games page (%s)" % (visit, platform))
                 if play_steps and hasattr(play_steps, step):
                     getattr(play_steps, step)(g)

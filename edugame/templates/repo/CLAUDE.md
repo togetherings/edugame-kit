@@ -1,6 +1,6 @@
 # Notes for working on this repository
 
-- {{title}} is a **{{type}} Game** made with EduGame Kit (github.com/togetherings/edugame-kit). Read the kit's
+- {{title}} is a **{{type}} Game** made with Edugame Kit (github.com/togetherings/edugame-kit). Read the kit's
   docs/MAKING_GAMES.md, docs/HELPER.md (saving) and docs/SCORING.md (scores) before changing saving or scoring.
 - The game's files are at the top of the repository; `exclude` in `edugame.json` keeps the README, tests and other
   repository files out of the zip.
@@ -15,5 +15,5 @@
   labels too), plain words, active voice, and the Oxford comma in English lists.
 - Every update: bump `version` in `edugame.json`, add a CHANGELOG section (a plain `## X.Y.Z` heading), and run
   `edugame check .` and `python -m tests.e2e_browser`. GitHub also plays it in a real Kolibri and on the
-  Kolibri Games games page.
+  Edugame Hub games page.
 - Changes reach `main` through pull requests only; the owner merges and publishes releases (tag `vX.Y.Z`).

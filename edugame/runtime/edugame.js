@@ -1,10 +1,10 @@
-/* EduGame save helper, version 1.
+/* Edugame save helper, version 1.
  *
  * One small script that lets the same game save its progress (and, for Scored
  * Games, its scores) wherever it's played. It finds out where it is and uses
  * the best way to save there:
  *
- *   "kolibri-games"  the Kolibri Games plugin's games page (saves in the learner's
+ *   "edugame-hub"  the Edugame Hub games page (saves in the learner's
  *                    account, scores on the plugin's scoreboards and challenges)
  *   "scorm"          a SCORM 1.2 connection: Kolibri channels (Learn), Moodle and
  *                    other learning systems (saved with the learner's record)
@@ -48,7 +48,7 @@
  *   EduGame.setLanguage(code)   change it (and remember the learner's choice)
  *
  * Options. The helper puts a header at the top of the page, with the title and an
- * Options button (only the button on the Kolibri Games games page). The panel has
+ * Options button (only the button on the Edugame Hub games page). The panel has
  * Appearance (light, dark or auto: <html data-theme>), Language and the game's own options.
  *
  *   EduGame.addOption({key, label, choices: [{value, label}], default, keep: "device"|"learner"})
@@ -90,7 +90,7 @@
  *   EduGame.loadLanguage(dir, {merge: false}) the nearest language's file only (an edition)
  *   EduGame.config.package      the package this build is ({id, title, config}), or undefined
  *
- * Extras that only do something on the Kolibri Games games page (elsewhere
+ * Extras that only do something on the Edugame Hub games page (elsewhere
  * they do nothing, so a game can always call them):
  *
  *   EduGame.move(type, data)    report a move, so coaches can see how a round went
@@ -104,8 +104,8 @@
  * board (a level, or "main" for a game without levels) holding the learner's
  * kept result as a list: one value for each of scoring.fields, in that order.
  * Which round is kept follows scoring.counts: the first, the best, the latest,
- * or every round added up. Kolibri Games reads these lists to show scoreboards
- * for Scored Games in channels (kolibri-games docs/SCORING.md).
+ * or every round added up. Edugame Hub reads these lists to show scoreboards
+ * for Scored Games in channels (edugame-hub docs/SCORING.md).
  *
  * KOLIBRI. Scores are never sent to Kolibri itself: Kolibri reads a SCORM score
  * as how much of a resource is done, so a game would only count as done at 100.
@@ -162,7 +162,7 @@
   // the English one, or nothing when it's the same. A game's "_names" in lang/ adds to these and can change them.
   // Plain JSON between the markers: edugame check and edugame review read it.
   var KIT_NAMES = /* <names> */{
-    "en": {"Keys": ["Enter", "Return", "Space", "Tab", "Shift", "Ctrl", "Control", "Alt", "Option", "Cmd", "Command", "Esc", "Escape", "Backspace", "Delete", "Del", "Insert", "Home", "End", "Page Up", "Page Down", "PgUp", "PgDn", "Arrows", "Arrow", "Caps Lock", "AltGr", "Fn"], "Languages": ["English", "French", "Spanish", "Portuguese", "Krio", "Arabic", "Swahili", "Kiswahili", "German", "Italian", "Chinese", "Japanese", "Korean", "Hindi", "Bengali", "Russian", "Latin"], "Keyboards": ["Gallium"], "Games and apps": ["EduGame Kit", "Kolibri", "Kolibri Games", "Moodle", "RACHEL", "LIT", "SINGE", "WICK", "FLAME", "Sparkle", "BoBo Na Mi", "Plenty Heaps"]},
+    "en": {"Keys": ["Enter", "Return", "Space", "Tab", "Shift", "Ctrl", "Control", "Alt", "Option", "Cmd", "Command", "Esc", "Escape", "Backspace", "Delete", "Del", "Insert", "Home", "End", "Page Up", "Page Down", "PgUp", "PgDn", "Arrows", "Arrow", "Caps Lock", "AltGr", "Fn"], "Languages": ["English", "French", "Spanish", "Portuguese", "Krio", "Arabic", "Swahili", "Kiswahili", "German", "Italian", "Chinese", "Japanese", "Korean", "Hindi", "Bengali", "Russian", "Latin"], "Keyboards": ["Gallium"], "Games and apps": ["Edugame Kit", "Kolibri", "Edugame Hub", "Moodle", "RACHEL", "LIT", "SINGE", "WICK", "FLAME", "Sparkle", "BoBo Na Mi", "Plenty Heaps"]},
     "fr": {"Enter": "Entrée", "Space": "Espace", "Shift": "Maj", "Esc": "Échap", "Escape": "Échap", "Backspace": "Retour arrière", "Delete": "Suppr", "Home": "Début", "End": "Fin", "Page Up": "Page préc.", "Page Down": "Page suiv.", "Arrows": "Flèches", "Arrow": "Flèche", "Caps Lock": "Verr. maj", "English": "anglais", "French": "français", "Spanish": "espagnol", "Portuguese": "portugais", "Krio": "krio", "Arabic": "arabe", "Swahili": "swahili", "Kiswahili": "kiswahili", "German": "allemand", "Italian": "italien", "Chinese": "chinois", "Japanese": "japonais", "Korean": "coréen", "Hindi": "hindi", "Bengali": "bengali", "Russian": "russe", "Latin": "latin"},
     "es": {"Space": "Espacio", "Backspace": "Retroceso", "Delete": "Supr", "Home": "Inicio", "End": "Fin", "Page Up": "Re Pág", "Page Down": "Av Pág", "Arrows": "Flechas", "Arrow": "Flecha", "Caps Lock": "Bloq Mayús", "English": "inglés", "French": "francés", "Spanish": "español", "Portuguese": "portugués", "Krio": "krio", "Arabic": "árabe", "Swahili": "suajili", "Kiswahili": "kiswahili", "German": "alemán", "Italian": "italiano", "Chinese": "chino", "Japanese": "japonés", "Korean": "coreano", "Hindi": "hindi", "Bengali": "bengalí", "Russian": "ruso", "Latin": "latín"},
     "pt": {"Space": "Espaço", "Backspace": "Retrocesso", "Arrows": "Setas", "Arrow": "Seta", "English": "inglês", "French": "francês", "Spanish": "espanhol", "Portuguese": "português", "Krio": "krio", "Arabic": "árabe", "Swahili": "suaíli", "Kiswahili": "kiswahili", "German": "alemão", "Italian": "italiano", "Chinese": "chinês", "Japanese": "japonês", "Korean": "coreano", "Hindi": "hindi", "Bengali": "bengali", "Russian": "russo", "Latin": "latim"},
@@ -691,8 +691,8 @@
     };
   }
 
-  /** The Kolibri Games plugin serves games under .../play/<token>/ and its SDK at __kolibri_games__/sdk.js. */
-  function looksLikeKolibriGames() {
+  /** The Edugame Hub serves games under .../play/<token>/ and its SDK at __edugame_hub__/sdk.js. */
+  function looksLikeHub() {
     return window.parent !== window && /\/play\/[A-Za-z0-9_\-:.]+\//.test(location.pathname);
   }
 
@@ -707,10 +707,10 @@
     });
   }
 
-  function kolibriGamesBackend(KG) {
+  function hubBackend(KG) {
     var hello = null;
     return {
-      name: "kolibri-games",
+      name: "edugame-hub",
       open: function () {
         return KG.ready().then(function (h) {
           hello = h;
@@ -789,9 +789,9 @@
   }
 
   function pickBackend() {
-    if (looksLikeKolibriGames()) {
-      return loadScript("__kolibri_games__/sdk.js", 4000).then(function (ok) {
-        return ok && window.KolibriGames ? kolibriGamesBackend(window.KolibriGames) : pickOther();
+    if (looksLikeHub()) {
+      return loadScript("__edugame_hub__/sdk.js", 4000).then(function (ok) {
+        return ok && window.EdugameHub ? hubBackend(window.EdugameHub) : pickOther();
       });
     }
     return pickOther();
@@ -1089,7 +1089,7 @@
   // By default the kit puts a header at the top of the page: the game's title, and
   // an Options button beside it. "options": {"header": false} in edugame.json leaves
   // it out; then any element with data-edugame-options opens the panel, and so does
-  // EduGame.openOptions(). On the Kolibri Games games page, which shows the title
+  // EduGame.openOptions(). On the Edugame Hub games page, which shows the title
   // already, the header has only the button.
   // The panel lays over the page: Appearance, Language, and the game's own options.
   // Appearance and the game's options change as they're clicked; the language changes
@@ -1235,7 +1235,7 @@
     addStyle();
     if (OPTIONS.header === false || document.querySelector(".eg-header")) return;
     var menu = SITE && SITE.package ? make("a", { className: "eg-menu-link", href: SITE.home, "data-t": "kit.menu", text: t("kit.menu") }) : null;
-    var header = make("header", { className: "eg-header" + (looksLikeKolibriGames() ? " eg-no-title" : "") }, [
+    var header = make("header", { className: "eg-header" + (looksLikeHub() ? " eg-no-title" : "") }, [
       menu,
       make("h1", { className: "eg-title", "data-t": titleKey(), text: t(titleKey()) }),
       make("div", { className: "eg-buttons" }, [
@@ -1481,7 +1481,7 @@
     function write() {
       // The plugin keeps up to 64 KB; everywhere else the SCORM 1.2 limit applies, so games
       // behave the same on every platform.
-      if (backend.name !== "kolibri-games" && text.length > MAX_SAVE) {
+      if (backend.name !== "edugame-hub" && text.length > MAX_SAVE) {
         throw new Error("The save is too big (" + text.length + " characters; at most " + MAX_SAVE + ").");
       }
       if (problem) {
@@ -1520,7 +1520,7 @@
     try { document.dispatchEvent(new CustomEvent("edugame:" + name, { detail: detail || {} })); } catch (e) { /* old browser */ }
   }
 
-  /** A round begins. opts.board: the level. opts.resume: on the Kolibri Games games page,
+  /** A round begins. opts.board: the level. opts.resume: on the Edugame Hub games page,
    *  carry on an attempt the learner left unfinished (the result says resumed: true). */
   function start(opts) {
     opts = opts || {};
@@ -1565,7 +1565,7 @@
       if (kept) record[board] = toList(kept);
       var platform = backend.finish ? backend.finish(values, kept, passed) : Promise.resolve(null);
       // The plugin keeps scores itself; everywhere else they're kept in the record.
-      var saved = backend.name === "kolibri-games" ? Promise.resolve() : writeRecord();
+      var saved = backend.name === "edugame-hub" ? Promise.resolve() : writeRecord();
       announce("finish", { board: board, passed: passed });
       return Promise.all([platform, saved]).then(function (out) {
         updateInfo();
@@ -1830,7 +1830,7 @@
 
   // ------------------------------------------------------------- About (ⓘ in the header)
   // What the game is (its "about" word: text or a list of paragraphs), its credits ("credits": a list), its
-  // version, licence and authors (edugame.json), "Made with EduGame Kit", and for togetherings' games, the others
+  // version, licence and authors (edugame.json), "Made with Edugame Kit", and for togetherings' games, the others
   // (MORE_GAMES; config.about.more_games, from edugame.json's "about": {"more_games": ...}). On a site the games
   // are links; in a zip (Kolibri, Moodle, RACHEL) the game runs offline in a frame that can't open links, so their
   // addresses are written out instead.
@@ -1874,7 +1874,7 @@
     kids.push(make("p", { className: "eg-facts", text: facts.join(" \u00b7 ") }));
     var made = t("kit.about_kit").split("{link}"), kitP = make("p", { className: "eg-facts" });
     kitP.appendChild(document.createTextNode(made[0]));
-    kitP.appendChild(online ? link("https://github.com/togetherings/edugame-kit", "EduGame Kit") : document.createTextNode("EduGame Kit"));
+    kitP.appendChild(online ? link("https://github.com/togetherings/edugame-kit", "Edugame Kit") : document.createTextNode("Edugame Kit"));
     if (made.length > 1) kitP.appendChild(document.createTextNode(made[1]));
     kids.push(kitP);
     var others = info.more_games ? MORE_GAMES.filter(function (g) { return g.id !== config.id; }) : [];
@@ -1955,7 +1955,7 @@
       var o = owners.hasOwnProperty(k) ? owners[k] : [];
       if (o.length < 2 || !o.some(function (x) { return x.runs; })) continue;
       var names = o.map(function (x) { return x.who; });
-      var line = 'EduGame keys: "' + k + '" is in ' + (names.length === 2 && names[0] === names[1]
+      var line = 'Edugame keys: "' + k + '" is in ' + (names.length === 2 && names[0] === names[1]
         ? 'two rows of "' + names[0] + '"' : '"' + names.join('" and "') + '"') + ": only the first runs.";
       if (conflictSeen[line]) continue;
       conflictSeen[line] = true;
