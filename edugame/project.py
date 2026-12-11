@@ -220,8 +220,16 @@ class Project(object):
         return [d.strip("/") for d in self.data.get("content", [])]
 
     def is_content(self, rel):
-        """A content JSON file: the build makes a script of it (file.json.js)."""
-        return rel.endswith(".json") and any(rel.startswith(d + "/") for d in self.content_dirs)
+        """A content file (JSON, or an HTML page): the build makes a script of it (file.json.js, file.html.js)."""
+        return rel.endswith((".json", ".html")) and any(rel.startswith(d + "/") for d in self.content_dirs)
+
+    def content_language(self, rel):
+        """The language a content file is in, if its name or its folder says: lessons/01/fr.json, or the folder
+        just inside the content folder, sites/fr/page.html. Builds without that language leave it out."""
+        parts = rel.split("/")
+        if rel.endswith(".json"):
+            return parts[-1][:-5]
+        return parts[1] if len(parts) > 2 else None
 
     @property
     def slug(self):
@@ -250,7 +258,7 @@ class Project(object):
                     continue
                 if self.package and matches(rel, self.package.get("exclude", [])):
                     continue
-                if self.is_content(rel) and rel.rsplit("/", 1)[-1][:-5] in getattr(self, "dropped_languages", ()):
+                if self.is_content(rel) and self.content_language(rel) in getattr(self, "dropped_languages", ()):
                     continue
                 out.append(rel)
         return out

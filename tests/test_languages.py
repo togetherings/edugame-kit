@@ -125,6 +125,32 @@ def packaged(tmp_path):
     return folder
 
 
+def test_content_html_pages_become_scripts_and_stay_with_their_language(tmp_path):
+    folder = copy_game("saved", tmp_path)
+    os.makedirs(os.path.join(folder, "sites", "en", "news.example"))
+    os.makedirs(os.path.join(folder, "sites", "fr", "news.example"))
+    with open(os.path.join(folder, "sites", "en", "news.example", "index.html"), "w", encoding="utf-8") as f:
+        f.write("<!doctype html><title>News</title><p>It's \"sunny\" today.</p>\n")
+    with open(os.path.join(folder, "sites", "fr", "news.example", "index.html"), "w", encoding="utf-8") as f:
+        f.write("<!doctype html><title>Nouvelles</title><p>Il fait beau.</p>\n")
+    edit(folder, lambda d: d.update(content=["sites"], languages=["en", "fr"]))
+    write(folder, "lang/fr.json", dict(json.load(open(os.path.join(folder, "lang", "en.json"), encoding="utf-8")),
+                                       _language={"name": "Français", "dir": "ltr"}))
+    p = projects.load(folder)
+    out = str(tmp_path / "out")
+    build.build_folder(p, out)
+    with open(os.path.join(out, "sites", "en", "news.example", "index.html.js"), encoding="utf-8") as f:
+        script = f.read()
+    assert 'EduGame._content("sites/en/news.example/index.html", "<!doctype html><title>News</title><p>It\'s \\"sunny\\" today.</p>\\n");' in script
+    assert not os.path.exists(os.path.join(out, "sites", "en", "news.example", "index.html"))
+    assert "sites/fr/news.example/index.html" in p.config()["content"]
+    made = build.build_all(p, str(tmp_path / "each"), each_language=True)
+    english = [m for m in made if m.endswith("-en-%s.zip" % p.version)][0]
+    with zipfile.ZipFile(english) as z:
+        assert "sites/en/news.example/index.html.js" in z.namelist()
+        assert not any(n.startswith("sites/fr/") for n in z.namelist())
+
+
 def test_packages_make_several_zips_from_one_folder(tmp_path):
     p = projects.load(packaged(tmp_path))
     out = str(tmp_path / "dist")
