@@ -9,8 +9,8 @@
   group is a card of its own, titled by the word "menu.<group>_heading" in lang/ ("menu.physical_heading"), in the
   order the packages come. pages.menu.groups in edugame.json can set their order, another title word, or "count": false
   for a card without "x of y done":  "groups": [{"id": "physical", "title": "menu.physical", "count": false}]
-  Numbers run on through every card; "numbers": "card" in pages.menu starts each card at 1 (each card a unit of
-  lessons). The number keys 1-9 open the package with that number, and 0 the one numbered 10: with "numbers": "card",
+  Numbers run on through every card, in the order the menu shows the packages; "numbers": "card" in pages.menu starts
+  each card at 1 (each card a unit of lessons). "Next" follows edugame.json's order. The number keys 1-9 open the package with that number, and 0 the one numbered 10: with "numbers": "card",
   in the card you're in (the one with the keyboard's focus, or else the one with "Next"). "number_keys": false in
   pages.menu turns them off. "mark_keys": true makes a package's mark a key too, when it's one letter or sign ("A" opens
   the package marked A, in either case; not ★, and not ? or /, the kit's list of keys). The menu's keys are in the
@@ -18,16 +18,21 @@
 
   A package's config can change how it shows here:
     "menu": { "wide": true, "count": false, "mark": "★", "group": "physical", "heading": "menu.europe",
-              "picture": "maps/france/flag.svg", "review": true }
+              "picture": "maps/france/flag.svg", "review": true, "name": "menu.france" }
     review   a review of the lessons before it: the whole row (starting a row of its own, below the last lesson),
              a ★ in its circle (or its own "mark"), no number, and not counted in "3 of 8 done" (it can be "Next")
     wide     take a whole row (like a review after the lessons it covers)
     count    false: not counted in "3 of 8 done"
     mark     what shows in its circle instead of its number (a letter, a symbol): no number and no number key
     group    the card it's in (any name: see Cards above)
-    heading  a heading in its card it's listed under (a word in lang/); keep packages with the same heading together
-             in edugame.json. A heading with one package gives it the whole row.
-    picture  a picture (a file of the package, like a flag) instead of the numbered circle: no number
+    heading  a heading in its card it's listed under (a word in lang/). A heading with one package gives it the whole
+             row. The headings come in pages.menu.headings' order, then in the order their packages come (without
+             pages.menu.headings, keep packages with the same heading together in edugame.json):
+               "headings": ["menu.europe", "menu.asia", "menu.africa"]
+             With pages.menu.headings, packages with no heading come first in their card.
+    picture  a picture (a file of the package, like a flag) instead of the numbered circle: no number. A picture
+             that can't load is left out.
+    name     its name here (a word in lang/), when that's shorter than its title: "France", not "My game: France"
   "Coming soon": pages.menu.soon lists lines for what's planned, greyed out, not buttons:
     "soon": [{"title": "menu.soon_oceania", "about": "menu.soon", "after": "africa"}]
     (after: the package it follows, or "group" for the end of a card; "heading" to list it under one)
@@ -83,7 +88,7 @@
 
   function render() {
     site = EduGame.site();                     // again, now the save is read: each package's "done"
-    var menu = site.menu || {}, groups = menu.groups || [], soon = menu.soon || [];
+    var menu = site.menu || {}, groups = menu.groups || [], soon = menu.soon || [], headings = menu.headings || [];
     var holder = el("egMenuCards"), cards = {}, order = [];
     while (holder.firstChild) { holder.removeChild(holder.firstChild); }
     cards[""] = card(t("kit.menu_heading"), true);
@@ -98,7 +103,6 @@
       var g = pkg.config && pkg.config.menu && pkg.config.menu.group;
       if (g) { addCard(g, null); }
     });
-    var n = 0;
     function addSoon(where) {
       soon.forEach(function (s) {
         if (where(s)) {
@@ -109,7 +113,7 @@
     }
     var perCard = menu.numbers === "card";
     // "Next": the first package not done after the last one done (or else the first not done) that can be next: a
-    // review, or a numbered package that's counted
+    // review, or a numbered package that's counted (in edugame.json's order)
     function canBeNext(pkg) {
       var o = (pkg.config && pkg.config.menu) || {};
       return !pkg.done && (o.review === true || (!o.mark && !o.picture && o.count !== false));
@@ -118,8 +122,10 @@
     site.packages.forEach(function (pkg, i) { if (pkg.done) { lastDone = i; } });
     site.packages.forEach(function (pkg, i) { if (next === null && i > lastDone && canBeNext(pkg)) { next = pkg; } });
     site.packages.forEach(function (pkg) { if (next === null && canBeNext(pkg)) { next = pkg; } });
-    site.packages.forEach(function (pkg) {
-      var opts = (pkg.config && pkg.config.menu) || {}, c = cards[opts.group || ""] || cards[""];
+    // Where each package shows: its card, then its heading (pages.menu.headings' order, then the order they come;
+    // no heading first), then edugame.json's order
+    var entries = site.packages.map(function (pkg, i) {
+      var opts = (pkg.config && pkg.config.menu) || {};
       if (opts.review) {                       // a review: the whole row, a star, not counted
         var r = { mark: "★" };
         for (var k in opts) { if (opts.hasOwnProperty(k)) { r[k] = opts[k]; } }
@@ -127,6 +133,24 @@
         r.count = false;
         opts = r;
       }
+      return { pkg: pkg, opts: opts, card: cards.hasOwnProperty(opts.group || "") ? opts.group || "" : "", i: i };
+    });
+    var seen = [];
+    entries.forEach(function (e) {
+      var h = e.opts.heading;
+      if (h && headings.indexOf(h) < 0 && seen.indexOf(h) < 0) { seen.push(h); }
+    });
+    function rank(h) { return !h ? -1 : headings.indexOf(h) >= 0 ? headings.indexOf(h) : headings.length + seen.indexOf(h); }
+    if (headings.length) {
+      entries.sort(function (a, b) {
+        return (order.indexOf(a.card) - order.indexOf(b.card)) || (rank(a.opts.heading) - rank(b.opts.heading)) || (a.i - b.i);
+      });
+    } else {
+      entries.sort(function (a, b) { return (order.indexOf(a.card) - order.indexOf(b.card)) || (a.i - b.i); });
+    }
+    var n = 0;
+    entries.forEach(function (e) {
+      var pkg = e.pkg, opts = e.opts, c = cards[e.card];
       var numbered = !opts.mark && !opts.picture;
       if (numbered) { n++; c.number++; }
       if (opts.count !== false && c.counted) { c.n[1]++; if (pkg.done) { c.n[0]++; } }
@@ -140,6 +164,7 @@
         mark = make("span", "eg-menu-picture");
         var img = make("img");
         img.alt = "";
+        img.onerror = function () { this.style.display = "none"; };
         img.src = pkg.url + opts.picture;
         mark.appendChild(img);
       } else {
@@ -148,7 +173,7 @@
       }
       mark.setAttribute("aria-hidden", "true");
       var text = make("span", "eg-menu-text");
-      var name = make("span", "eg-menu-name", pkg.title);
+      var name = make("span", "eg-menu-name", opts.name ? t(opts.name) : pkg.title);
       text.appendChild(name);
       if (pkg.description) { text.appendChild(make("span", "eg-menu-about", pkg.description)); }
       if (pkg === next) {

@@ -418,6 +418,9 @@ def load(folder):
             if key not in default:
                 problems.append("lang/%s.json needs the word %s: the title of a menu card (pages.menu.groups, or a "
                                 "package's menu group)." % (languages[0], key))
+        for key, what in menu_words(data):
+            if key not in default:
+                problems.append("lang/%s.json needs the word %s: %s." % (languages[0], key, what))
     if problems:
         raise ProjectError(problems)
     return Project(folder, data, strings)
@@ -519,6 +522,27 @@ def menu_title_words(data):
     return out
 
 
+def menu_words(data):
+    """The other words the menu shows: [(word, what it is)] for each package's menu "heading" and "name", and the
+    words in pages.menu.headings."""
+    out, seen = [], set()
+    menu = (data.get("pages") or {}).get("menu") if isinstance(data.get("pages"), dict) else None
+    heads = menu.get("headings", []) if isinstance(menu, dict) else []
+    for h in heads if isinstance(heads, list) else []:
+        if isinstance(h, str) and h not in seen:
+            seen.add(h)
+            out.append((h, "a heading in the menu (pages.menu.headings)"))
+    for pkg in data.get("packages", []) or []:
+        opts = ((pkg.get("config") or {}).get("menu") or {}) if isinstance(pkg, dict) else {}
+        for key, what in (("heading", "a heading in the menu (a package's menu heading)"),
+                          ("name", "a package's name in the menu (its menu name)")):
+            w = opts.get(key) if isinstance(opts, dict) else None
+            if isinstance(w, str) and w and w not in seen:
+                seen.add(w)
+                out.append((w, what))
+    return out
+
+
 def mark_key(mark):
     """The key a package's mark is with "mark_keys": one letter or sign that can be typed, in lower case (as the
     menu's menu.js): "A" is "a"; ★, ✓, ?, / and longer marks are no key."""
@@ -569,9 +593,9 @@ def _check_pages(data, folder, problems):
     menu = cfg.get("menu")
     if menu is None:
         return
-    if not isinstance(menu, dict) or [k for k in menu if k not in ("page", "files", "offline", "groups", "soon", "numbers", "number_keys", "mark_keys")]:
+    if not isinstance(menu, dict) or [k for k in menu if k not in ("page", "files", "offline", "groups", "soon", "numbers", "number_keys", "mark_keys", "headings")]:
         problems.append('pages.menu must be like {"page": "menu.html", "files": ["js/menu.js"], "groups": [...], '
-                        '"soon": [...], "numbers": "card", "number_keys": false}.')
+                        '"soon": [...], "headings": [...], "numbers": "card", "number_keys": false}.')
         return
     if menu.get("numbers", "game") not in ("game", "card"):
         problems.append('pages.menu.numbers must be "card" (each card numbered from 1) or "game" (the default: one '
@@ -583,6 +607,17 @@ def _check_pages(data, folder, problems):
         problems.append('pages.menu.mark_keys must be true (a mark of one letter or sign is a key too: "A" opens the '
                         'package marked A) or false (the default).')
     _check_menu_keys(data, menu, problems)
+    heads = menu.get("headings", [])
+    if not isinstance(heads, list) or not all(isinstance(h, str) and h for h in heads) or len(set(heads)) != len(heads):
+        problems.append('pages.menu.headings must list the headings\' words in the order they show, once each, like '
+                        '["menu.europe", "menu.asia"] (a package\'s menu "heading").')
+    for pkg in data.get("packages", []):
+        opts = ((pkg.get("config") or {}).get("menu") or {}) if isinstance(pkg, dict) else {}
+        for key in ("heading", "name", "picture"):
+            if key in opts and (not isinstance(opts[key], str) or not opts[key]):
+                problems.append('%s: config.menu.%s must be %s.' % (pkg.get("id"), key, {
+                    "heading": 'a word in lang/, like "menu.europe"', "name": 'a word in lang/, like "menu.france"',
+                    "picture": 'a file of the package, like "maps/france/flag.svg"'}[key]))
     groups = menu.get("groups", [])
     if not isinstance(groups, list) or not all(isinstance(g, dict) and isinstance(g.get("id"), str)
                                                and isinstance(g.get("title", ""), str) for g in groups):
